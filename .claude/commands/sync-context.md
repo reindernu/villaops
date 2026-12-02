@@ -20,7 +20,7 @@ Scan the repo to see what is actually built, then propose doc updates so the doc
 4. Build a proposal. Edit nothing yet.
    May propose edits to (to describe what exists):
    - CLAUDE.md (current step), api/CLAUDE.md and pwa/CLAUDE.md (structure, commands that exist)
-   - the roadmap doc: tick finished steps
+   - the roadmap doc: update each step's Status line (what is done, what is not; mark anything unverified as "unknown")
    - the technical plan: the folder tree only
    - the database schema doc: to match the migrations
    - the UX plan and the manager and owner flow docs: to match built screens and routes
