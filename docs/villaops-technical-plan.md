@@ -1,8 +1,10 @@
 # VillaOps: Technical Plan
 
+> **Changed 3 Dec 2026 (OpenAPI and DTOs).** OpenAPI stays later, as in D6 (open decision 15 closed): until about 10 endpoints exist, hand-written TypeScript types plus Pest shape tests. DTO contract: `rules()` is `public static` and `BaseData` declares it abstract (3.3, section 8). D5 and D6 now record the Bali Compass evidence for a small Scramble extension that reads DTO rules. `spatie/laravel-data` is closed, not deferred (D5, open decision 2). Extractor vendor name is `reindernu` (open decision 20 closed), installed through a `git` Composer repository entry. Nothing is built yet, so these are design rules, not findings about existing code.
+>
 > **Changed 2 Dec 2026 (skeleton decisions).** PostgreSQL 18. Packages added to the stack: `spatie/laravel-permission` (D8), `spatie/laravel-translatable` and `sentry/sentry-laravel` (installed, not wired). `composer check` no longer runs Pest (D24, open decision 17 closed). Languages: English only, `id` ready (open decision 16 closed). The first skeleton leaves out CI workflows, `lefthook`, `deploy/`, `BaseAction`, `BaseData` and all domain code (4.1). `.env.example` holds DDEV defaults; `.env` holds the real local values and is never committed (4.1).
 >
-> **Changed 2 Dec 2026 (validation).** FormRequests dropped: field rules now live in one place, the DTO's `rules()`, built through `BaseData::fromRequest()` (D5). Added: DTO contract and controller contract (one controller per resource, four steps per method), new enforcement rows and Resource shape tests (3.3, D23), the hand-written TypeScript types convention (D6), and the considered-and-not-chosen record for routes that point straight at Action classes (D28). Section 8 and the open decisions are updated. `spatie/laravel-data` is deferred, not rejected. Nothing is built yet, so these are design rules, not findings about existing code.
+> **Changed 2 Dec 2026 (validation).** FormRequests dropped: field rules now live in one place, the DTO's `rules()`, built through `BaseData::fromRequest()` (D5). Added: DTO contract and controller contract (one controller per resource, four steps per method), new enforcement rows and Resource shape tests (3.3, D23), the hand-written TypeScript types convention (D6), and the considered-and-not-chosen record for routes that point straight at Action classes (D28). Section 8 and the open decisions are updated. `spatie/laravel-data` was deferred at that time (closed 3 Dec 2026). Nothing is built yet, so these are design rules, not findings about existing code.
 >
 > **Changed 2 Dec 2026.** Action contract added (3.3), decision D28 added, D4 wording and `api/CLAUDE.md` essentials (section 8) updated: Actions expose one public `handle()` method, know nothing about HTTP, and run their transaction and audit hook inside `handle()`, so the `lorisleiva/laravel-actions` package can be added later one Action at a time without a big refactor. The package is not installed. Nothing is built yet, so this is a design rule, not a finding about existing code.
 >
@@ -46,7 +48,7 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
 | Files | Spatie MediaLibrary on a private local disk on the VPS |
 | Roles | `spatie/laravel-permission` (D8) |
 | Translated data | `spatie/laravel-translatable` |
-| Receipt extraction | `reinderlab/laravel-data-extractor` (own Composer package, private repo; vendor name to confirm), behind a `ReceiptReader` interface in Costs |
+| Receipt extraction | `reindernu/laravel-data-extractor` (own Composer package, private repo), behind a `ReceiptReader` interface in Costs |
 | Payout import | CSV import per OTA mapping (Booking.com first, Airbnb later) with preview, matching and dedupe |
 | PDFs | DomPDF in the MVP; Browsershot only if DomPDF falls short |
 | Notifications | Later (with the staff app): notification abstraction with an outbox, Web Push (VAPID), WhatsApp Cloud API as fallback. MVP: none, the manager checks the app |
@@ -159,7 +161,7 @@ Read:   Route -> Controller -> Query class -> Resource
 #### DTO contract (one place for field rules, D5)
 
 1. **One DTO per input**: `final`, readonly, constructor-promoted properties, extending `BaseData`.
-2. **`rules()` is the only place field rules exist** for that input. No FormRequests, no inline `validate()`, no rules in Actions or controllers.
+2. **`rules()` is the only place field rules exist** for that input. No FormRequests, no inline `validate()`, no rules in Actions or controllers. `rules()` is `public static`, returns an array, and uses no request, user or database state. `BaseData` declares it as `abstract public static function rules(): array`, so a DTO without a static `rules()` fails to load. Reason: the OpenAPI extension (D6) calls `$dtoClass::rules()` without building an object.
 3. **`fromRequest(Request)`** validates against `rules()` and builds the DTO. A failure throws `ValidationException` (422) before any object exists.
 4. **`fromArray(array)`** validates against the same `rules()`, for callers that are not HTTP: jobs, payout CSV rows, extractor output, and an admin panel if one is added later.
 5. **`validateSubset(array)`** serves PATCH: only the keys that were sent are checked, `required` is ignored, and an absent key stays different from an explicit `null`.
@@ -217,7 +219,7 @@ A page never calls the API directly and never holds business rules; it uses a qu
 
 | Repo | Contents |
 |---|---|
-| `laravel-data-extractor` | Built first (roadmap step 0). Composer package `reinderlab/laravel-data-extractor` (vendor name to confirm) plus a test bench in `workbench/`: profiles (receipt, menu, event), providers (Groq, Gemini, Ollama) behind `ExtractionProvider`, image preparation, result cache, test set and `extractor:score`. Private at first. See the Laravel Extractor technical design. |
+| `laravel-data-extractor` | Built first (roadmap step 0). Composer package `reindernu/laravel-data-extractor` plus a test bench in `workbench/`: profiles (receipt, menu, event), providers (Groq, Gemini, Ollama) behind `ExtractionProvider`, image preparation, result cache, test set and `extractor:score`. Private at first. See the Laravel Extractor technical design. |
 | `villaops` | `api/`: Laravel app, all domains, tests; requires the extractor package through Composer (private GitHub repo). `pwa/`: Quasar PWA; manager and owner roles in the MVP, staff role at stage C. `docs/`: the planning documents. |
 | `website` (existing) | Your Laravel + Livewire site. Not connected in the MVP; consumes the public API from stage B |
 
@@ -477,7 +479,7 @@ pwa/
 Built first (roadmap step 0), while the payout CSV sample is still missing. Full design in the Laravel Extractor technical design doc; the essentials for VillaOps:
 
 - **What it is:** a Composer package with API endpoints (`GET /profiles`, `POST /extract`, `GET /health`, under `extractor/api`, Sanctum plus a throttle). One repo: the package plus a test bench in `workbench/`. Private at first. Its current file structure is unverified until a Claude Code report.
-- **Versioning:** semver Git tags, starting at `v0.1.0`, no `version` field in `composer.json`; on 0.x a breaking change bumps the minor version. `villaops/api/composer.json` has a `vcs` repository entry, requires `^0.1`, and `composer.lock` is committed. `auth.json` is never committed.
+- **Versioning:** semver Git tags, starting at `v0.1.0`, no `version` field in `composer.json`; on 0.x a breaking change bumps the minor version. `villaops/api/composer.json` has a repository entry of type `git` with the SSH URL (`git@github.com:reindernu/laravel-data-extractor.git`; type `vcs` goes through the GitHub API and needs a token), requires `^0.1.0`, and `composer.lock` is committed. The `git` entry was verified locally on 2 Dec 2026; the VPS and CI are unverified. `auth.json` is never committed.
 - **Pipeline per request:** validate, prepare the image (HEIC to JPEG, EXIF rotate and strip, shrink to 1600 px), cache lookup by image hash + profile version + options + provider + model, build prompt, call provider with fallbacks, validate JSON against the profile schema, run result checks (line items vs total, real date), store and return with warnings.
 - **Providers:** Groq (new, free-tier tuning), Gemini (second opinion, free tier), Ollama (unlimited local runs). No paid model; if free tiers fail, the manager types the cost in. Model choice is still open.
 - **Tuning:** a fixed set of about 20 receipts with expected JSON in `tests/fixtures/receipt/`, and `php artisan extractor:score receipt --provider=groq`. Target: 18 of 20 totals exact.
@@ -523,12 +525,12 @@ Each entry: decision, why, what was rejected, and when to revisit.
   - Inputs also arrive from non-HTTP callers (payout CSV rows, extractor output, iCal, jobs) and, if an admin panel is ever added in Filament, from forms. They all validate through `Dto::fromArray()` against the same `rules()`.
   - Partial updates use `validateSubset()`: only the keys that were sent are checked against the same `rules()`, `required` is ignored, and "absent" stays different from "null".
 - **How:** the DTO contract in 3.3. `BaseData` lives in `app/Support/Data` and hydrates readonly constructor properties by reflection (no `new static()` plus assignment). It could become a small shared package with the Jalan Tikus project (open, section 10).
-- **Cost, accepted:** Scramble documents request bodies from FormRequests or from a `validate()` call it can read (unverified, check when the first endpoints exist), so DTO rules need a bridge to appear in OpenAPI (D6). Response documentation is not affected. If the bridge proves awkward, OpenAPI request bodies wait; nothing else in the structure depends on it.
+- **Cost, accepted:** Scramble reads request bodies from FormRequests or a `validate()` call, not from DTO rules, so DTO rules need a bridge to appear in OpenAPI (D6). Evidence from Bali Compass (2 Dec 2026, read-only report): its custom Scramble extension reads a DTO's static `rules()` and converts it with Scramble's `RulesToParameters`; that DTO path is about 30 lines there, and the DTO is found through a 3-entry config map. Unverified: whether `RulesToParameters` is a stable public API across Scramble upgrades. The bridge needs static `rules()` (DTO contract, rule 2) and a way to find the DTO per endpoint (map or attribute, decided at D6 time). Response documentation is not affected. If the bridge proves awkward, OpenAPI request bodies wait; nothing else in the structure depends on it.
 - **Rejected:**
   - FormRequests, for the reasons above. A thin class whose `rules()` only returns `Dto::rules()` is acceptable purely as a documentation bridge if D6 needs it; it must hold no rules of its own.
-  - `spatie/laravel-data` for now: validation behaviour caused trouble in an earlier project (the cause was not recorded), its compatibility with the OpenAPI generator is unchecked, and the inputs here are mostly flat.
+  - `spatie/laravel-data`: closed 3 Dec 2026. Reinder abandoned it in Bali Compass and that refactor was not small. Earlier note: validation behaviour caused trouble in an earlier project (cause not recorded); the inputs here are mostly flat.
   - Rules in the Action: breaks "Actions know nothing about HTTP" and "rules in one place".
-- **Revisit:** Spatie Data if inputs become deeply nested, name mapping gets heavy, or generated TypeScript types from objects become worth a dependency. DTOs keep `rules()` and their shape, so moving one at a time is mostly mechanical. The cheapest check is to try it on one new DTO at that point.
+- **Revisit:** not planned. `spatie/laravel-data` is closed (3 Dec 2026).
 
 ### D6. OpenAPI generated from code, TypeScript client generated from the spec
 
@@ -536,7 +538,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
 - **Why (once added):** frontend and backend cannot drift silently, and Claude Code gets exact types. The spec is committed and diffed in CI, so breaking changes are visible.
 - **Tools:** Scramble for the spec, `openapi-typescript` and `openapi-fetch` for the client.
 - **Hand-written types in the meantime (2 Dec 2026):** one types file per Resource in `pwa/src/services/api/types/`, named after it and changed in the same change as the Resource. Field names stay snake_case as in the JSON, so there is no mapping layer. TypeScript checks the frontend against these files only and cannot see what the server really sends, so the Pest shape test (`AssertableJson` on keys and types) is the real guard against drift.
-- **Plan for generation:** once the first two or three endpoints exist, try Scramble on the real project for response types only. Input types stay hand-written unless the request-body bridge (D5) works. Switching changes only the type imports; the client and query hooks stay as they are. Whether Scramble reads DTO rules, directly or through a delegating class, is unverified.
+- **Plan for generation:** once the first two or three endpoints exist, try Scramble on the real project for response types only. Input types stay hand-written unless the request-body bridge (D5) works. Switching changes only the type imports; the client and query hooks stay as they are. Request bodies: a small Scramble extension that reads the DTO's static `rules()` (D5, Bali Compass evidence). Adding it later is new code, not a refactor, as long as three things hold from the first endpoint: `rules()` is static and context-free; every input has its own DTO; controllers follow the four-step contract (3.3). Open until then: how the extension finds the DTO per endpoint (the DTO is built inside the controller method body, so it cannot be read from the signature; options are a config map or a one-line attribute per method).
 
 ### D7. Authentication: Sanctum personal access tokens per device
 
@@ -890,7 +892,7 @@ Exempt `src/css/quasar.variables.scss` with an override, since that file is wher
   - Validation and authorization already have a home (DTO `rules()` and Policy at the boundary), so the package's `rules()` and `authorize()` add nothing. Only the controller and wrapper boilerplate is saved, and the controller is about three lines.
   - It relies on trait and method-name conventions that are harder for IDEs and Larastan, and it is a third-party dependency to keep compatible with Laravel.
   - It puts HTTP concerns (`asController`) into the domain class, which works against the rule that the domain never sees HTTP (3.3).
-  - The OpenAPI generator (D6) reads controllers; routes that point straight at Action classes, on top of DTO-owned rules, would stack two compatibility questions (unverified).
+  - The OpenAPI generator (D6) reads controllers; routes that point straight at Action classes, on top of DTO-owned rules, would stack two compatibility questions (unverified). Evidence: Bali Compass uses the package and needed a 511-line custom Scramble extension (`ApiDocsExtension`) to document its Actions; which of those lines exist only because of `asController` is unverified.
 - **Considered and not chosen: routes pointing straight at Action classes (2 Dec 2026).** The app is a separate SPA, but the API still needs an HTTP entry class, so the real choice is a controller file or `asController()` inside the Action. A controller method is four lines (Controller contract, 3.3), one controller serves a whole resource and the endpoint generator writes the files, so the saving is small. Moving to the package later is a per-Action change; moving back means pulling `asController()` out into controllers across the codebase. Starting plain keeps the cheap direction open.
 - **Revisit-trigger check (2 Dec 2026):** no operation in this plan needs three entry points. The two-entry cases are receipt extraction (job to `CreateExpense`), iCal sync (job plus a manual sync button), recurring costs (schedule plus manual) and `villaops:add-villa` (command now, HTTP at stage B).
 - **Why the choice is cheap to reverse:** `handle()` is the same in both versions. If the Action contract is followed, adding the package is a per-Action change, and converted and plain Actions can coexist, so there is never a half-converted state.
@@ -915,7 +917,7 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 
 - One shape for every endpoint (3.3, D27): Policy check, DTO, Action for writes; Query class for reads; Resource for responses. Controllers hold no logic, no queries and no `DB` facade. No exceptions for simple resources.
 - Action contract (3.3, D28): an Action has one public method, `handle()`, taking the DTO and the actor. `handle()` and everything it calls know nothing about HTTP: no `Request`, no response, no session, no `Auth` facade. The transaction, actor and audit hook run inside `handle()` through the `BaseAction` helper, never around it. Validation (the DTO's `rules()`) and Policy checks stay at the controller boundary. Jobs, commands and listeners call the same `handle()`. Do not add the `laravel-actions` package or `AsAction` traits; that decision is made only through D28.
-- DTO contract (3.3, D5): one readonly DTO per input extending `BaseData`; `rules()` is the only place field rules exist. No FormRequests, no `validate()` in controllers or Actions. Build DTOs with `fromRequest()` (HTTP), `fromArray()` (jobs, imports) and `validateSubset()` (PATCH).
+- DTO contract (3.3, D5): one readonly DTO per input extending `BaseData`; `rules()` is the only place field rules exist and is `public static`, with no request, user or database state. No FormRequests, no `validate()` in controllers or Actions. Build DTOs with `fromRequest()` (HTTP), `fromArray()` (jobs, imports) and `validateSubset()` (PATCH).
 - Controller contract (3.3, D28): one controller per resource; every method does four things in order: Policy check, `Dto::fromRequest()`, one Action `handle()` or one Query, return a Resource. Inject Actions; no static helpers.
 - Every Resource has a Pest shape test, and its hand-written TypeScript type file in `pwa/src/services/api/types/` changes in the same change (D6).
 - Where to find what: Policy = who, DTO = field rules and typed input, Action = rules and writes, Query = reads, Resource = response shape, Listener or Job = side effects, migration or constraint = data rules.
@@ -968,7 +970,7 @@ After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner lo
 | # | Decision | Default |
 |---|---|---|
 | 1 | ~~PostgreSQL or MySQL~~ | **Closed 29 Nov 2026: PostgreSQL** |
-| 2 | ~~FormRequest plus plain DTOs, or `spatie/laravel-data`~~ | **Closed 2 Dec 2026: DTO-owned rules on an own `BaseData`; no FormRequests; `spatie/laravel-data` deferred (D5)** |
+| 2 | ~~FormRequest plus plain DTOs, or `spatie/laravel-data`~~ | **Closed 2 Dec 2026: DTO-owned rules on an own `BaseData`; no FormRequests; `spatie/laravel-data` closed 3 Dec 2026 (D5)** |
 | 3 | Token auth or Sanctum cookie mode | Tokens, with strict CSP |
 | 4 | ~~Browsershot or DomPDF~~ | **Closed 29 Nov 2026: DomPDF**, Browsershot only if it falls short |
 | 4a | Extractor model | Open. Candidates on free tiers: Groq (Qwen 3.8 27B), Gemini Flash (AI Studio), GLM-4.6V-Flash; Ollama locally. No paid fallback |
@@ -983,14 +985,14 @@ After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner lo
 | 12 | Rector for automated refactors | Not now |
 | 13 | How to enforce "no model writes outside Actions" | PHPStan disallowed-calls rule; Pest arch tests only check dependencies |
 | 14 | Whether the endpoint generator is a custom Artisan command or a stub-only approach | Custom Artisan command with stubs |
-| 15 | OpenAPI timing: the project instructions require it from the start, D6 says later | Open. As written in D6 until decided |
+| 15 | ~~OpenAPI timing~~ | **Closed 3 Dec 2026: later, as in D6 (after about 10 endpoints). The project instructions are changed to match** |
 | 16 | ~~Languages~~ | **Closed 2 Dec 2026: English only at first, every string translatable, `id` ready (empty `id.json`)** |
 | 17 | ~~`composer check` and the full test suite~~ | **Closed 2 Dec 2026: `composer check` runs Pint, Larastan and `composer audit` only. Claude Code never runs Pest; Reinder runs it before a commit** |
 | 18 | `composer.dev.json` for local extractor work | Open. Recommended: not now |
 | 19 | Switch off the extractor's routes inside the API | Open. Package support unverified |
-| 20 | Composer vendor name (`reinderlab` is a placeholder) | Open |
+| 20 | ~~Composer vendor name~~ | **Closed 3 Dec 2026: `reindernu`** |
 | 21 | Free error tracker | **Partly closed 2 Dec 2026:** `sentry/sentry-laravel` installed, DSN empty, not wired in `bootstrap/app.php`. Open: confirm its free plan is enough before wiring it |
 | 22 | `laravel-actions` package | **Closed 2 Dec 2026: not installed (D28)**; revisit only on the D28 trigger |
-| 23 | How DTO rules appear in OpenAPI request bodies (Scramble) | Open. Options in D5 and D6; request bodies wait if the bridge is awkward |
+| 23 | How DTO rules appear in OpenAPI request bodies (Scramble) | Open until D6. Approach: small Scramble extension reading static `rules()` (D5, D6); request bodies wait if it proves awkward |
 | 24 | Share `BaseData` with the Jalan Tikus project as a small package | Open |
 | 25 | How the `Role` enum, Sanctum token abilities and `spatie/laravel-permission` roles relate | Open. Decide at the migration step |

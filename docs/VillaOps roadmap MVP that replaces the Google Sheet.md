@@ -4,7 +4,7 @@ Nov 29, 2026 · @Reinder
 
 > **Changed 1 Dec 2026.** One `villaops` repository with `api/` and `pwa/`; one web address; hosting on the existing Hostinger VPS without Forge or Ploi; receipts and PDFs stored locally on the VPS with backups to Backblaze; everything free, so no paid extractor model.
 
-> **Changed 2 Dec 2026.** Every build step now has a **Status** line, kept up to date by `/sync-context`. OpenAPI generated from code is back in the MVP, as in the technical plan (the 29 Nov cut is reversed).
+> **Changed 2 Dec 2026.** Every build step now has a **Status** line, kept up to date by `/sync-context`. OpenAPI generation stays after the MVP (about 10 endpoints), as in the technical plan, D6.
 
 ## Goal
 
@@ -73,9 +73,9 @@ Five modules for one villa. Items marked (guess) are my reading and need your ye
 
 **Hosting:** the existing Hostinger VPS, managed by you, without Forge or Ploi. One web address: `/api` goes to Laravel, everything else to the app. Receipts and PDFs are stored on the VPS; database and files are backed up to Backblaze.
 
-**Stack kept:** Laravel API with Actions as the single write door, Quasar PWA, PostgreSQL, money in minor units, client UUIDs, Pest tests on real Postgres, OpenAPI generated from code and committed (as in the technical plan).
+**Stack kept:** Laravel API with Actions as the single write door, Quasar PWA, PostgreSQL, money in minor units, client UUIDs, Pest tests on real Postgres.
 
-**Stack cut:** endpoint generators, Redis, web push, WhatsApp, offline queue, staging with demo data.
+**Stack cut:** OpenAPI generation (hand-written TypeScript types and Pest shape tests until then), endpoint generators, Redis, web push, WhatsApp, offline queue, staging with demo data.
 
 ## Build order
 
@@ -131,6 +131,7 @@ After the MVP, villas go live in widening rings, and each ring has to work befor
 | Automatic payout fetching | After stage C, if Booking.com offers it | A monthly upload takes a minute |
 | Offline write queue | When a real failure shows up | A retry button is enough to start |
 | Typed tax lines | After an accountant check | PB1 is 0% for Agapanthus |
+| OpenAPI generation (Scramble) | After about 10 endpoints | Hand-written types plus Pest shape tests guard drift until then. Needs static DTO `rules()` (technical plan, D5 and D6) |
 | Endpoint generators (scaffolding) | After about 10 endpoints | Generators should copy a pattern that exists |
 | Browsershot | When DomPDF falls short | No Node or Chromium on the server |
 | Signup, billing, auto FX | Stage D | SaaS work |
@@ -170,7 +171,6 @@ Business plan v2 replaces v1. Move v1 to an `archive/` folder before any repo ex
 
 - [ ] **Sample payout CSV:** asked again on 29 Nov, no answer yet. It's up to the management company, so we wait. Steps 1 and 3 wait for it; steps 2 and 4 can start without it.
 - [ ] **Extractor model:** Gemini lagged and Qwen 3 was messy. You want to test on free tiers first. Candidates: Gemini Flash on the AI Studio free tier (free-tier data is used by Google), Qwen 3.8 27B on Groq, and GLM-4.6V-Flash on Z.ai. Prompt tuning needs many runs, so tune on a fixed set of about 20 receipts with the correct answers written down, and cache results by image, prompt and model so a rerun only calls the API when the prompt changes. Groq for iteration, Gemini as a second opinion, local Ollama for unlimited runs. Restaurant menus belong to the extractor package, not the VillaOps roadmap. No paid fallback (decided 1 Dec): if free tiers fail, the manager types the cost in. Needed before step 4.
-- [ ] **OpenAPI generator (added 2 Dec):** the API uses no FormRequests (rules live in the DTOs, authorization in policies). Before the first endpoint step, check that the chosen generator can read request shapes from the DTOs without FormRequests. FormRequests are ruled out (your decision); if the generator cannot do it, decide then. Verify, do not assume.
 
 **Also answered on 29 Nov:** website API out of the MVP. The management company has agreed to use the app, as long as it means less work. Their biggest time sink is manual work: receipts, a simple cost form with prefilled items, seeing bookings from iCal, and the monthly invoice, which they now make by hand.
 
