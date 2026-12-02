@@ -1,0 +1,9 @@
+parameters:
+    paths:
+        - app
+        - database
+        - routes
+        - tests
+    level: 6
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: true

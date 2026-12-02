@@ -1,0 +1,15 @@
+name: villaops
+type: laravel
+docroot: api/public
+php_version: "8.4"
+webserver_type: nginx-fpm
+nodejs_version: "24"
+database:
+  type: postgres
+  version: "18"
+composer_version: "2"
+composer_root: api
+web_extra_daemons:
+  - name: quasar-dev
+    command: "npx quasar dev -m pwa --hostname 0.0.0.0 --port 9000"
+    directory: /var/www/html/pwa

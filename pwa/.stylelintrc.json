@@ -1,0 +1,21 @@
+{
+  "extends": ["stylelint-config-standard-scss", "stylelint-config-recommended-vue/scss"],
+  "plugins": ["stylelint-declaration-strict-value"],
+  "rules": {
+    "scale-unlimited/declaration-strict-value": [
+      ["/color$/", "fill", "stroke"],
+      { "ignoreValues": ["transparent", "inherit", "currentColor"] }
+    ],
+    "selector-class-pattern": null,
+    "max-nesting-depth": 3
+  },
+  "overrides": [
+    {
+      "files": ["**/quasar.variables.scss"],
+      "rules": {
+        "scale-unlimited/declaration-strict-value": null,
+        "scss/dollar-variable-empty-line-before": null
+      }
+    }
+  ]
+}
