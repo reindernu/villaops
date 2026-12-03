@@ -46,17 +46,20 @@ ddev composer <args>                        # Composer (uses composer_root: api)
 - Ask if a database change is needed.
 - Ask if anything outside the current task scope is needed.
 
+## What is built (step 2)
+
+- `app/Domains/Shared/` — BaseAction, BaseData, BelongsToAccount, CurrentAccount, ProblemDetails, ForceJson middleware, SharedServiceProvider, extensions + currencies migrations, CurrencySeeder
+- `app/Domains/Identity/` — Account + User models, Role enum, LoginData, LoginAction, LogoutAction, MeQuery, UserResource, LoginResource, ResolveAccount middleware, AuthController, MeController, IdentityServiceProvider, accounts + users + personal_access_tokens + permission tables migrations, AccountFactory, UserFactory, RoleSeeder
+- `app/Domains/Property/` — Property model, PropertyAccess enum, PropertiesQuery, PropertyPolicy, PropertyController, PropertyResource, PropertyServiceProvider, properties + property_user migrations, PropertyFactory
+- `routes/api/v1.php` — POST /auth/login, POST /auth/logout, GET /me, GET /properties
+- `config/villaops.php`, `config/permission.php`
+- `tests/Arch/ArchTest.php`, `tests/Policy/RoleMatrixTest.php`
+- `database/seeders/` — CurrencySeeder, RoleSeeder, AgapanthusSeeder
+
 ## What is NOT built yet
 
-The structures named in the technical plan do not exist until a feature builds them:
-
-- Domain folders (`app/Domains/`)
-- Models, Actions, DTOs, Queries, Resources, Policies
-- Controllers and middleware
-- Routes (`routes/api/v1.php`)
-- `BaseAction`, `BaseData`, `CoreServiceProvider`
-- `config/villaops.php`
-- Arch tests in `tests/Arch/`
-- Any seeder beyond `DatabaseSeeder`
+- Booking, Costs, Ledger, Operations, Statements domains
+- `villaops:make-endpoint` generator
+- `ReceiptReader` interface
 
 See `api/CLAUDE.md` and `pwa/CLAUDE.md` for domain-specific rules.
