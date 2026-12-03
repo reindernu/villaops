@@ -1,5 +1,7 @@
 # Business Plan: VillaOps (v2)
 
+> **Changed 3 Dec 2026 (logins and design files).** Section 1.5: design is Google Stitch HTML plus `DESIGN.md`. Section 4.7: owner links removed. Section 5.3: Claude Code follows `DESIGN.md` and the Stitch HTML for looks, using Quasar components; no screenshots. Phase table row 4: owner links removed.
+>
 > **Changed 29 Nov 2026.** v2 now replaces v1, which moved to `archive/`. The roadmap doc of 29 Nov is the current plan for scope and build order; where this plan differs, the roadmap wins. Updated here: PostgreSQL (not MySQL); the management company holds the money and is the main user, the owner is read-only; income comes from the monthly Booking.com payout CSV (Airbnb later) and counts on the payout date; iCal is calendar only; the fee is 15% of income, posted once; PB1 is 0% (the owner pays it via their own NPWP); the owner balance carries over; the receipt extractor is the `laravel-data-extractor` package; the website API is out of the MVP; three repos (`villaops-api`, `villaops-app`, `laravel-data-extractor`); no paid third-party software. The phase table in section 7 is replaced by the roadmap's steps 0 to 7 and stages A to D. Sections 3.1, 3.2, 3.4, 3.5, 4.2, 7, 8 and 9 were touched; the rest (vision, market, staff operations) still reads as the long-term plan; pricing (section 6) is unchanged and out of scope until stage D.
 
 Updated to reflect the decisions made during the architecture and UX sessions. Companion documents: `villaops-ux-ui-plan.md`, `villaops-flows-manager.md`, `villaops-flows-staff.md`, `villaops-flows-owner.md`.
@@ -50,7 +52,7 @@ All roles span multiple villas.
 
 - **Lead architect and developer:** full-stack engineer (Laravel, Vue).
 - **AI coding partner:** Claude Code for scaffolding Actions, DTOs, migrations, tests and Vue pages.
-- **Design:** Claude Design for the visual system and key screens, handed to Claude Code as the visual reference (Claude Code does not call the design tool itself).
+- **Design:** Google Stitch for the visual system and key screens, kept in `docs/design/stitch/` (HTML, for looks only) and `docs/design/DESIGN.md` (style guide and design tokens). Claude Code reads these as the visual reference.
 
 ---
 
@@ -203,7 +205,7 @@ Every write goes through one door: the domain **Actions**, reached only through 
 
 - Scoped by `account_id` and `property_id` on every table from day one, so the product can become multi-tenant without a migration.
 - Owners see only their villas; staff see only their tasks and, in the Team view, colleagues at villas where they have a task that week.
-- Tokens per device, revocable by the manager; owner links are signed and revocable.
+- Tokens per device, revocable by the manager.
 
 ---
 
@@ -225,9 +227,9 @@ Two shared templates cover nearly everything: a dashboard stack (Today, Money, o
 
 ### 5.3 Design process
 
-1. Visual system and key screens in **Claude Design** (prompt prepared separately).
-2. Iterate there until the look is right.
-3. Hand screenshots and design tokens to Claude Code with the instruction to match them using Quasar components and flag anything Quasar cannot build.
+1. Visual system and key screens produced in **Google Stitch**; results kept in `docs/design/stitch/` (HTML) and `docs/design/DESIGN.md` (style guide and design tokens).
+2. Iterate until the look is right.
+3. Claude Code follows `DESIGN.md` and the Stitch HTML for looks, using Quasar components and flagging anything Quasar cannot build. No screenshots; no separate tokens file.
 4. Build the three most important screens first (Today, Inbox, Add expense) as a mock-data prototype and review it on a real phone.
 
 Quasar has no chart component (use Chart.js or ECharts) and no multi-villa timeline in core (verify the QCalendar extension before relying on it).
@@ -271,7 +273,7 @@ Time estimates are indicative only. Recalibrate after the first prototype, becau
 | **1. Costs and ledger** | Get your own books right | Categories, vendors, expenses with receipt capture, recurring templates, ledger, period overviews, payout CSV import |
 | **2. Booking and website** | Availability you can trust | Bookings, holds with expiry, iCal in and out, public availability API, website calendar, booking requests into the Inbox, rate plans |
 | **3. Operations** | Staff run on the app | Tasks (booking, recurring, manual), planning board, staff Today and Week (Mine and Team), cancellation and cover flow, days off, push with WhatsApp fallback |
-| **4. Statements and owner view** | Close the month | Owner statements, management invoices, period lock, PDF sharing, owner links and later logins |
+| **4. Statements and owner view** | Close the month | Owner statements, management invoices, period lock, PDF sharing, owner logins |
 | **5. Pilots and SaaS readiness** | Prove it beyond your villa | 2 to 3 pilot managers, multi-tenant hardening, onboarding, subscription billing, multi-currency auto-conversion |
 
 Deferred until after phase 4: WhatsApp dispatch beyond the notification fallback, Stripe billing, self-serve signup, the embeddable widget, offline sync beyond the receipt and task queue.

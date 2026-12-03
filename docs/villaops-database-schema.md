@@ -1,5 +1,7 @@
 # VillaOps: Database Schema and ERD
 
+> **Changed 3 Dec 2026 (logins and design files).** `users`: role column removed (roles live in the spatie/laravel-permission tables); `email` is `citext NOT NULL` unique across all accounts; `password` is `NOT NULL` for every role; phone is not used for login. `personal_access_tokens`: `revoked_at` removed, `abilities` column stays unused, 90-day lifetime, logout deletes the token. `login_challenges` and `access_links` tables removed. Role enum adds `superuser`. Sections 3, 6, 7, 8 and 14 updated to reflect the domain names `Shared/Identity/Property` and `Money`.
+>
 > **Changed 29 Nov 2026.** Aligned with the roadmap and the money model. Main changes: PostgreSQL settled; `property_id` on every villa-scoped table (including `booking_payments`, `payout_imports`, `payout_import_rows`, `owner_payouts`); per-villa settings on `properties` (fee rule, PB1 rate 0%, float 5,000,000 IDR, payout CSV mapping); payout CSV import reworked as the source of income (payout date, reservation-number matching, row `dedupe_key`, file hash); new `payment_fee` ledger type; prefilled `cost_items` without a price; `owner_payouts` and the running owner balance are in the first build; the management fee posts once at finalize; statements carry opening balance, payouts and closing balance; revenue no longer posts when a booking becomes `booked`. Hold, staff and notification tables stay in the schema but are marked **later**. The MVP runs one account and one villa; nothing here assumes only one. Later on 29 Nov: `expenses` aligned with the extractor's receipt JSON (drafts may lack amount and category, new `merchant_name`, a mapping table under 6.2, JPEG conversion for receipt photos).
 
 PostgreSQL schema for the Laravel API. Companion documents: `villaops-technical-plan.md`, `villaops_business_plan_v2.md`, `villaops-flows-*.md`.
@@ -8,12 +10,12 @@ Contents
 
 1. Conventions
 2. Overview ERD
-3. Core domain
+3. Shared, Identity and Property domains
 4. Booking domain
 5. Operations domain
-6. Costs domain
-7. Ledger domain
-8. Statements domain
+6. Money domain: Costs
+7. Money domain: Ledger
+8. Money domain: Statements
 9. Infrastructure tables
 10. Cross-cutting constraints and triggers (SQL)
 11. Enum reference
@@ -103,7 +105,7 @@ In the MVP the staff, task, hold and notification parts of this diagram are **la
 
 ---
 
-## 3. Core domain
+## 3. Shared, Identity and Property domains
 
 ### 3.1 ERD
 
@@ -119,11 +121,9 @@ erDiagram
     PROPERTIES ||--o{ PROPERTY_OWNERS : "owned by"
     PROPERTIES ||--o{ COMMISSION_RULES : "has rules"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : "has devices"
-    USERS ||--o{ LOGIN_CHALLENGES : "signs in with"
     USERS ||--o{ PUSH_SUBSCRIPTIONS : registers
     USERS ||--|| NOTIFICATION_SETTINGS : configures
     USERS ||--o{ NOTIFICATION_PREFERENCES : sets
-    OWNERS ||--o{ ACCESS_LINKS : "receives links"
     CURRENCIES ||--o{ FX_RATES : "quoted in"
     ACCOUNTS {
         uuid id PK
@@ -134,7 +134,6 @@ erDiagram
     USERS {
         uuid id PK
         uuid account_id FK
-        string role
         string email
         string phone
     }
@@ -192,11 +191,10 @@ accounts
 users
   id                         uuid PK
   account_id                 uuid FK accounts
-  role                       varchar(20)             -- manager | staff | owner  (MVP: manager = the management company, all input; owner = read-only)
   name                       varchar(160)
-  email                      citext?                 -- UQ per account when not null
-  phone                      varchar(32)?            -- E.164, used for WhatsApp login and alerts
-  password                   varchar(255)?           -- managers and owners (MVP); staff log in by link or PIN later
+  email                      citext NOT NULL         -- unique across all accounts (roles live in the spatie/laravel-permission tables)
+  phone                      varchar(32)?            -- E.164, for alerts only; not used for login
+  password                   varchar(255) NOT NULL   -- all roles (superuser, manager, staff, owner)
   locale                     varchar(10)
   active                     boolean                 -- false = cannot log in
   email_verified_at          timestamptz?
@@ -311,36 +309,10 @@ personal_access_tokens                                -- Sanctum, device tokens
   tokenable_id               uuid                    -- uuidMorphs
   name                       varchar(120)            -- device label
   token                      varchar(64) UQ          -- hashed
-  abilities                  text?                   -- role abilities
+  abilities                  text?                   -- Sanctum column; stays unused (no role abilities)
   last_used_at               timestamptz?
-  expires_at                 timestamptz?
-  revoked_at                 timestamptz?
+  expires_at                 timestamptz?            -- 90-day lifetime; logout deletes the token
   created_at, updated_at     timestamptz
-
-login_challenges                                      -- later (staff): magic links and WhatsApp PINs
-  id                         uuid PK
-  user_id                    uuid FK users
-  purpose                    varchar(12)             -- invite | login
-  channel                    varchar(10)             -- whatsapp | email | link
-  token_hash                 varchar(64)
-  pin_hash                   varchar(64)?
-  attempts                   smallint
-  expires_at                 timestamptz
-  consumed_at                timestamptz?
-  created_at                 timestamptz
-
-access_links                                          -- later: signed owner links (MVP owners log in with a password)
-  id                         uuid PK
-  account_id                 uuid FK accounts
-  owner_id                   uuid FK owners
-  subject_type               varchar(30)             -- statement | invoice | portal
-  subject_id                 uuid?
-  token_hash                 varchar(64) UQ
-  expires_at                 timestamptz
-  revoked_at                 timestamptz?
-  last_used_at               timestamptz?
-  created_by                 uuid FK users
-  created_at                 timestamptz
 
 notification_settings                                 -- later (with the staff app): one row per user
   user_id                    uuid PK FK users
@@ -370,7 +342,7 @@ push_subscriptions                                    -- later
   created_at                 timestamptz
 ```
 
-Indexes and rules: `users (account_id, role)`, `users (account_id, email)` unique where email is not null, `users (account_id, phone)`, `properties (account_id, slug)` unique, `property_user (user_id)`, `personal_access_tokens (tokenable_type, tokenable_id)`.
+Indexes and rules: `users (email)` unique, `users (account_id, phone)`, `properties (account_id, slug)` unique, `property_user (user_id)`, `personal_access_tokens (tokenable_type, tokenable_id)`.
 
 ---
 
@@ -769,7 +741,7 @@ Constraints and indexes:
 
 ---
 
-## 6. Costs domain
+## 6. Money domain: Costs
 
 ### 6.1 ERD
 
@@ -990,7 +962,7 @@ Constraints and indexes:
 
 ---
 
-## 7. Ledger domain
+## 7. Money domain: Ledger
 
 ### 7.1 ERD
 
@@ -1149,7 +1121,7 @@ Constraints and indexes:
 
 ---
 
-## 8. Statements domain
+## 8. Money domain: Statements
 
 ### 8.1 ERD
 
@@ -1492,7 +1464,7 @@ Notes:
 
 | Enum | Values |
 |---|---|
-| Role | manager, staff, owner |
+| Role | superuser, manager, staff, owner |
 | Booking kind | stay, block |
 | Booking status | requested, reserved, booked, completed, settled, declined, expired, cancelled |
 | Booking source | airbnb, booking_com, vrbo, direct_website, direct_whatsapp, manual, other |
@@ -1581,10 +1553,10 @@ At this data size, avoid extra indexes until a query needs one; every index slow
 - `nights` as a generated column: `->storedAs('check_out - check_in')` or raw SQL.
 - Money columns: `$table->bigInteger('amount_minor')`; no unsigned types in Postgres.
 - Add the CHECK constraints for enums in migrations, and keep the PHP enum in sync.
-- Migration order follows the dependency rule: Core, Booking, Operations, Costs, Ledger, Statements, then constraints that point backwards (for example `ledger_periods.statement_id`).
+- Migration order follows the dependency rule: Shared, Identity, Property, Booking, Operations, Money, then constraints that point backwards (for example `ledger_periods.statement_id`).
 - Use real Postgres in tests so constraints, triggers and `ILIKE` behave like production.
 - Tests to write with the schema: overlapping booking insert fails, ledger update and delete fail, posting into a locked period fails, finalized statement edits fail, duplicate `dedupe_key` fails, the same payout CSV imported twice posts nothing new, finalizing twice posts one fee, villa A's owner cannot read villa B's rows, and the October 2026 golden test. Concurrent holds produce one winner (later, with holds).
-- MVP migrations: Core (without staff, login challenges, access links, notifications), Booking (without rate plans), Costs (with `cost_items`), Ledger (with payout imports), Statements (with `owner_payouts`, without `management_invoices`). Seed Agapanthus: account, property with settings, commission rule 1500 bp `net_of_ota`, PB1 tax type at 0, cost categories and prefilled cost items.
+- MVP migrations: Shared and Identity (without notifications), Property, Booking (without rate plans), Money: Costs (with `cost_items`), Ledger (with payout imports), Statements (with `owner_payouts`, without `management_invoices`). Seed Agapanthus: account, property with settings, commission rule 1500 bp `net_of_ota`, PB1 tax type at 0, cost categories and prefilled cost items.
 
 ---
 

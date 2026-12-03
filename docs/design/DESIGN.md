@@ -3,6 +3,8 @@ name: "Bali Villa Ops — Design System"
 description: "Calm, sunlight-legible mobile-first design system for Bali villa management and field staff operations, built for Vue + Quasar."
 ---
 
+> **Changed 3 Dec 2026 (logins and design files).** This file is the design tokens file. No separate tokens file exists. Cards are allowed from 1024px; the flat-list rule applies below 1024px only.
+
 ## Overview
 
 Bali Villa Ops is a calm, flat, sunlight-legible work tool for villa managers and field staff (cleaners, pool technicians, gardeners) working one-handed on phones. Built for **Vue 3 + Quasar**.
@@ -11,7 +13,7 @@ Bali Villa Ops is a calm, flat, sunlight-legible work tool for villa managers an
 
 Follow these rules on every screen without exception:
 
-- **Mobile layout:** Flat, full-width lists, no cards. Sections are a heading plus `32px` vertical space (`2xl`); list rows use faint `1px` inset dividers (`outline-variant`).
+- **Mobile layout (below 1024px):** Flat, full-width lists, no cards. From 1024px, cards are allowed. Sections are a heading plus `32px` vertical space (`2xl`); list rows use faint `1px` inset dividers (`outline-variant`).
 - **Containers:** Use bordered or tinted containers only for bottom sheets, form fields, notices/banners, and staff access notes.
 - **Inputs:** Always filled (`surface-container-low`), light tint, `10px` radius, no heavy outline.
 - **Chips:** Unselected chips are tinted (`surface-container-low` or semantic `-bg`) with no outline. Selected chips use solid `primary` fill with `on-primary` text and a leading check icon.
@@ -28,7 +30,7 @@ Follow these rules on every screen without exception:
 | --- | --- | --- |
 | Page shell & top bar | `q-layout`, `q-header`, `q-page` | Flat `surface` background, `16px` horizontal padding, no header drop shadow. |
 | Bottom navigation | `q-footer`, `q-tabs`, `q-tab` | Fixed bottom bar on `surface`, active tab uses `primary` ink and icon. |
-| Section list & rows | `q-list`, `q-item`, `q-separator` | Full-width flat rows (`min-height: 44px`), no cards; use `q-separator inset` (`outline-variant`). |
+| Section list & rows | `q-list`, `q-item`, `q-separator` | Full-width flat rows (`min-height: 44px`) below 1024px, no cards; cards allowed from 1024px. Use `q-separator inset` (`outline-variant`). |
 | Form inputs & selects | `q-input`, `q-select` (`filled`) | Always `filled` on `surface-container-low`, `10px` radius, no `outlined` prop or heavy border. |
 | Filter & choice chips | `q-chip` | Unselected: tinted fill, no border. Selected: solid `primary` fill, `on-primary` text, check icon. |
 | Primary action button | `q-btn` (`unelevated`) | Solid `primary` fill, `on-primary` text, `10px` radius, `min-height: 44px`, verb-first label. |
@@ -220,7 +222,7 @@ spacing:
 
 ## Elevation & Depth
 
-Screens are flat on `surface` with full-width list rows separated by faint `1px` inset dividers (`outline-variant`) and `32px` section spacing—no cards and no drop shadows on page content. Only floating action buttons (`q-fab`), bottom sheets (`q-dialog`), and sticky action bars use subtle ambient elevation.
+Screens below 1024px are flat on `surface` with full-width list rows separated by faint `1px` inset dividers (`outline-variant`) and `32px` section spacing—no cards and no drop shadows on page content. Cards are allowed from 1024px. Only floating action buttons (`q-fab`), bottom sheets (`q-dialog`), and sticky action bars use subtle ambient elevation.
 
 ## Shapes
 

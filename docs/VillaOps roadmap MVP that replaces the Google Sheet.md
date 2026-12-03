@@ -2,6 +2,8 @@
 
 Nov 29, 2026 · @Reinder
 
+> **Changed 3 Dec 2026 (logins and design files).** Superuser and staff logins are in the MVP (step 2, Core row, "Who uses it"). Staff screens (tasks, planning) remain at stage C.
+>
 > **Changed 1 Dec 2026.** One `villaops` repository with `api/` and `pwa/`; one web address; hosting on the existing Hostinger VPS without Forge or Ploi; receipts and PDFs stored locally on the VPS with backups to Backblaze; everything free, so no paid extractor model.
 
 > **Changed 2 Dec 2026.** Every build step now has a **Status** line, kept up to date by `/sync-context`. OpenAPI generation stays after the MVP (about 10 endpoints), as in the technical plan, D6.
@@ -12,7 +14,9 @@ The MVP replaces the management company's Google Sheet for Villa Agapanthus, wit
 
 **Who uses it:**
 
+- **Superuser (Reinder):** full access; passes every policy but never bypasses Action rules or database constraints.
 - **Manager (the villa management company):** imports the monthly payout CSV, logs costs, closes the month, records transfers to you.
+- **Staff:** logs in now and sees one empty screen. Staff screens (tasks, planning) are at stage C.
 - **Owner (you):** read-only view of bookings, costs and finalized statements.
 
 **Done means:**
@@ -61,7 +65,7 @@ Five modules for one villa. Items marked (guess) are my reading and need your ye
 
 | Module | In the MVP | Left out for now |
 | --- | --- | --- |
-| Core | One account, one villa (multi-villa ready in data), manager and owner roles. Sanctum token auth. English only. | Villa switcher, add-villa screen, staff logins, signup, billing |
+| Core | One account, one villa (multi-villa ready in data), manager, staff, superuser and owner logins. Sanctum token auth. English only. | Villa switcher, add-villa screen, staff screens, signup, billing |
 | Payout import | Upload the monthly Booking.com payout CSV, preview the rows, match them to bookings, confirm. Duplicate rows rejected. Airbnb CSV as a second mapping once the villa is listed. | Automatic fetching from Booking.com |
 | Calendar | iCal import per feed every 15 minutes, a month calendar of stays, overlap flags. Direct bookings added by hand. | Holds, booking requests, rate plans, staff tasks |
 | Expenses | Add expense with receipt photo, extracted by your Laravel extractor into a draft the manager confirms. Prefilled cost items without a price (laundry, cleaning, pool, garden, electricity and so on), so the manager taps an item and types only the amount. Categories, vendors. | Offline queue, typed tax lines |
@@ -85,7 +89,7 @@ Step 0 comes first: the extractor is built as its own package with API endpoints
 
 1. **Golden test.** Turn the October check into a test: the October payout CSV, October costs, and the expected result of 16,261,013 IDR. Gate: the test exists and fails because there is no code yet. It lives in `villaops`, so while the CSV is missing, step 2 goes first.
    - **Status:** not started; waits for the sample payout CSV (see Still open).
-2. **Skeleton.** The `villaops` repo, CI with Pint, PHPStan and ESLint, auth, account, villa with its settings, manager and owner roles with access tests, deploy to the Hostinger VPS, backups to Backblaze with a tested restore before real data. Gate: the manager logs in on a phone.
+2. **Skeleton.** The `villaops` repo, CI with Pint, PHPStan and ESLint, auth, account, villa with its settings, manager, staff, superuser and owner logins with access tests, deploy to the Hostinger VPS, backups to Backblaze with a tested restore before real data. Gate: the manager logs in on a phone.
    - **Status:** framework skeleton committed on branch `feature/skeleton` (Laravel 13, PHP 8.4, PostgreSQL 18, Quasar PWA, DDEV, local lint and static checks, extractor `v0.1.0`). Not started: CI, auth, account and villa settings, roles with access tests, VPS deploy, Backblaze backups.
 3. **Payout CSV import.** Upload, preview, match, confirm, dedupe. Gate: the October CSV imports and its income total matches the sheet.
    - **Status:** not started; waits for the sample payout CSV.

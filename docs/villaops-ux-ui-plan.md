@@ -1,5 +1,7 @@
 # VillaOps: UX/UI Plan (Quasar, mobile-first)
 
+> **Changed 3 Dec 2026 (logins and design files).** All roles log in with email and password. Magic link and PIN login for staff removed. Signed owner links removed. Staff logs in now; staff screens (Today, Week, Me) are at stage C.
+>
 > **Changed 29 Nov 2026.** MVP scope from the roadmap: two roles (manager = the management company, all input; owner = read-only), one villa, no villa switcher. Manager tabs become Today · Calendar · Costs · Money · More; new pages for receipt capture, the cost form with prefilled cost items, and the payout CSV upload; the invoice PDF is generated at month close. Holds, website requests, rate plans, tasks, the staff app and notifications are **later** (stages B and C); their specs below are kept for then. Sections 1, 2, 6.1, 6.2, 6.3, 7, 9 and 10 were updated; the rest is unchanged.
 
 Scope: the standalone Vue 3 + Quasar PWA that talks to the Laravel API. Three roles (manager, staff, owner), all spanning multiple villas.
@@ -37,9 +39,10 @@ Every role logs in. All use the same API (Sanctum tokens); the role decides whic
 
 | Role | Login | Notes |
 |---|---|---|
-| Manager | Email and password (passkey later) | Full access on phone and laptop |
-| Staff (later) | Magic link or a PIN sent over WhatsApp | Long-lived device token so they are not logged out daily. Push permission asked once, after install. |
-| Owner | Email and password (signed links later) | Read-only: no write endpoints at all |
+| Superuser | Email and password | Passes every policy; sees the same empty screen as the manager until features are built. |
+| Manager | Email and password (passkey later) | Full access on phone and laptop. |
+| Staff (screens at stage C) | Email and password | Logs in now and sees one empty screen. Staff screens (Today, Week, Me) come at stage C. Long-lived device token. |
+| Owner | Email and password | Read-only: no write endpoints at all. |
 
 ---
 

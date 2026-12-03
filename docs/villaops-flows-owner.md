@@ -1,6 +1,8 @@
 # VillaOps: Owner flows
 
-> **Changed 29 Nov 2026.** The owner view is now strictly **read-only**. The management company holds the money and does all the input; the owner (Reinder, for Agapanthus) supervises. The owner sees bookings, costs with receipts, the running owner balance, transfers and finalized statements with the invoice PDF, and can change nothing. Login is email and password from the start (signed links and magic links are later). One villa in the MVP; the multi-villa overview is kept for stage B. The separate management invoice is gone from the MVP: the 15% fee is one line on the monthly statement PDF.
+> **Changed 3 Dec 2026 (logins and design files).** Login is email and password for all roles. Signed owner links and magic-link login removed; passkeys remain a later option.
+>
+> **Changed 29 Nov 2026.** The owner view is now strictly **read-only**. The management company holds the money and does all the input; the owner (Reinder, for Agapanthus) supervises. The owner sees bookings, costs with receipts, the running owner balance, transfers and finalized statements with the invoice PDF, and can change nothing. Login is email and password. One villa in the MVP; the multi-villa overview is kept for stage B. The separate management invoice is gone from the MVP: the 15% fee is one line on the monthly statement PDF.
 
 All flows for the villa owner role (read-only), in Mermaid. Owners use a phone mostly and never see input screens, staff tools or other owners' data. Companion files: `villaops-flows-manager.md`, `villaops-flows-staff.md`.
 
@@ -32,7 +34,7 @@ flowchart TD
 
 - The owner role has no write endpoints at all; the policy matrix tests this.
 - An owner sees only their own villas. A test checks that one villa's owner never sees another villa.
-- Later: signed statement links for owners without a login, magic-link login, passkeys.
+- Later: passkeys.
 
 ---
 
@@ -159,4 +161,4 @@ flowchart TD
 
 - Whether owners see guest first names in the calendar (default: no).
 - Whether the provisional month shows the fee estimate or only income and costs (default: shows the estimate, labelled).
-- Later: signed links for owners without a login, the work schedule (stage C), owner-stay block requests.
+- Later: the work schedule (stage C), owner-stay block requests.

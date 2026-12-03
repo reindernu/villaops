@@ -1,5 +1,9 @@
 # VillaOps: Technical Plan
 
+> **Changed 3 Dec 2026 (logins and design files).** All roles (superuser, manager, staff, owner) log in with email and password. Magic-link and PIN login removed from Identity Actions and the PWA identity domain. `docs/design/` holds `DESIGN.md` (style guide and design tokens) and `stitch/` (HTML, for looks only); no screenshots and no separate tokens file. D7, D19, D26, section 4.1 and section 5 updated.
+>
+> **Changed 3 Dec 2026 (domain layout and logins).** Domains are now `Shared`, `Identity`, `Property`, `Booking`, `Operations` and `Money`; they replace `Core`, `Costs`, `Ledger` and `Statements`. Each domain holds its own files, including routes, migrations, factories and seeders (3.1, 4.1, 5). Migrations use normal Laravel timestamp names. The PWA mirrors the domains in `src/domains/`, with types per domain (3.3, 6). Visual design comes from Google Stitch in `docs/design/`, for looks only (D19). Logins are needed for superuser, manager, staff and owner (D7, D8). Device tokens and the request flow are unchanged. Decisions 3 and 25 to 31 in section 10 are closed: package roles only, a superuser, staff logins now, tests inside domains. These are design rules; existing code is unverified.
+>
 > **Changed 3 Dec 2026 (OpenAPI and DTOs).** OpenAPI stays later, as in D6 (open decision 15 closed): until about 10 endpoints exist, hand-written TypeScript types plus Pest shape tests. DTO contract: `rules()` is `public static` and `BaseData` declares it abstract (3.3, section 8). D5 and D6 now record the Bali Compass evidence for a small Scramble extension that reads DTO rules. `spatie/laravel-data` is closed, not deferred (D5, open decision 2). Extractor vendor name is `reindernu` (open decision 20 closed), installed through a `git` Composer repository entry. Nothing is built yet, so these are design rules, not findings about existing code.
 >
 > **Changed 2 Dec 2026 (skeleton decisions).** PostgreSQL 18. Packages added to the stack: `spatie/laravel-permission` (D8), `spatie/laravel-translatable` and `sentry/sentry-laravel` (installed, not wired). `composer check` no longer runs Pest (D24, open decision 17 closed). Languages: English only, `id` ready (open decision 16 closed). The first skeleton leaves out CI workflows, `lefthook`, `deploy/`, `BaseAction`, `BaseData` and all domain code (4.1). `.env.example` holds DDEV defaults; `.env` holds the real local values and is never committed (4.1).
@@ -42,13 +46,13 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
 | Language and framework | PHP 8.4, Laravel (13 per plan) |
 | Database | PostgreSQL 18 (settled, see D1) |
 | Cache, queue, locks | Database queue and cache driver in the MVP; Redis later, when volume justifies it |
-| Auth | Laravel Sanctum, per-device personal access tokens with role abilities |
+| Auth | Laravel Sanctum, per-device personal access tokens without role abilities, 90-day lifetime |
 | Validation and input | DTO-owned rules: one readonly DTO per input with `rules()`, built by `BaseData::fromRequest()`; no FormRequests (D5) |
-| API contract | MVP: hand-written TypeScript types next to the typed client, one file per Resource, pinned by a Pest shape test. Later (after about 10 endpoints): response types generated from the Resources through OpenAPI (Scramble); input types stay hand-written unless the request-body bridge works (D5, D6) |
+| API contract | MVP: hand-written TypeScript types in the app's domain folders, one file per Resource, pinned by a Pest shape test. Later (after about 10 endpoints): response types generated from the Resources through OpenAPI (Scramble); input types stay hand-written unless the request-body bridge works (D5, D6) |
 | Files | Spatie MediaLibrary on a private local disk on the VPS |
 | Roles | `spatie/laravel-permission` (D8) |
 | Translated data | `spatie/laravel-translatable` |
-| Receipt extraction | `reindernu/laravel-data-extractor` (own Composer package, private repo), behind a `ReceiptReader` interface in Costs |
+| Receipt extraction | `reindernu/laravel-data-extractor` (own Composer package, private repo), behind a `ReceiptReader` interface in Money |
 | Payout import | CSV import per OTA mapping (Booking.com first, Airbnb later) with preview, matching and dedupe |
 | PDFs | DomPDF in the MVP; Browsershot only if DomPDF falls short |
 | Notifications | Later (with the staff app): notification abstraction with an outbox, Web Push (VAPID), WhatsApp Cloud API as fallback. MVP: none, the manager checks the app |
@@ -69,7 +73,7 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
 ```
                     Laravel API  (/api/v1)   [villaops/api]
        Actions + DTOs, policies at the boundary, one write door
-   Core | Booking | Operations | Costs | Ledger | Statements
+   Shared | Identity | Property | Booking | Operations | Money
         |            |              |            |
      PostgreSQL   Local disk    Queue workers (database driver) + scheduler
                                                   |
@@ -84,19 +88,32 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
  owner (read-only)                                                 -> Groq / Gemini / Ollama
 
  Backups: database and files -> Backblaze.
- Later: staff role (stage C), website public API (stage B), outbound iCal, notifications.
+ Later: staff screens (stage C), website public API (stage B), outbound iCal, notifications.
 ```
 
 ### 3.1 Dependency rule between domains
 
 ```
-Statements -> Ledger -> Costs -> Operations -> Core
-                          \-----> Booking ----> Core
+Money -> Operations -> Property -> Identity -> Shared
+  \----> Booking ----> Property
 ```
 
-- Lower layers never import higher ones. **Booking imports nothing from Costs, Ledger, Statements or Operations.**
+| Domain | Holds |
+|---|---|
+| `Shared` | Only what several domains really use: base classes, value objects, scoping traits, common middleware, currencies |
+| `Identity` | Accounts, users, roles, login, basic personal details. There is no separate Profile domain |
+| `Property` | Villas, villa access, owners, rates |
+| `Booking` | Reservations, availability, guests, iCal |
+| `Operations` | Cleaning and maintenance: tasks and scheduling (later, stage C) |
+| `Money` | Income, expenses, receipts, ledger, payout imports, statements |
+
+- Lower layers never import higher ones. **Booking imports nothing from Money or Operations.**
+- A higher domain may call a lower one directly, in the same transaction.
 - Where a lower layer must trigger something above it, it dispatches an event (for example `BookingConfirmed`), and the higher domain listens.
+- Normal Eloquent relations and foreign keys across domains are allowed, pointing downwards.
 - Operations is independent of Booking. Its `BookingTaskGenerator` is a listener that can be removed without breaking it.
+- Costs, ledger and statements are one domain now, so there is no enforced boundary between them.
+- Domains organise the code. They are not plug-and-play packages.
 - Enforced by Pest architecture tests, not by convention.
 
 ### 3.2 Single write door
@@ -129,16 +146,18 @@ Read:   Route -> Controller -> Query class -> Resource
 
 #### Where to find what
 
+All paths are inside the domain, `api/app/Domains/<Domain>/`.
+
 | Looking for | It is in |
 |---|---|
 | Who may do this | Policy |
 | Input validation (field rules) and the typed input | DTO (`Data/`): `rules()` plus `fromRequest()` |
 | A business rule, or any write | Action (`Actions/`) |
 | A list, a filter or a read | Query class (`Queries/`) |
-| The response shape | Resource (`Http/Resources/`) |
+| The response shape | Resource (`Http/Resources/V1/`) |
 | A side effect in response to something | Listener or Job |
-| A data rule that must never be broken | Migration or database constraint |
-| The route and its middleware | `api/routes/api/v1.php`, grouped by domain |
+| A data rule that must never be broken | Migration (`Database/Migrations/`) or database constraint |
+| The route and its middleware | `routes.php`, included from `api/routes/api/v1.php` |
 
 #### Rules
 
@@ -173,12 +192,12 @@ Read:   Route -> Controller -> Query class -> Resource
 1. **One controller per resource**, with a method per endpoint (`store`, `confirm`, `cancel`), not one controller per endpoint. The API still needs an HTTP entry class even though the app is a separate SPA.
 2. **Every method does exactly four things, in this order:** check the Policy; `Dto::fromRequest($request)`; call one Action's `handle($dto, $actor)` or one Query; return a Resource.
 3. **Actions are injected** (method or constructor injection), never called through static helpers.
-4. **Routes are grouped per domain** in `routes/api/v1.php`, so repointing one route to an Action class (the D28 conversion) is a one-line change.
+4. **Routes live in the domain's `routes.php`**, included from `routes/api/v1.php`, so repointing one route to an Action class (the D28 conversion) is a one-line change.
 5. **Converting later** means moving those four steps into the Action's `asController()` and deleting the controller method. The DTO and `handle()` do not change.
 
 #### What keeps the shape cheap
 
-- **Base classes:** `BaseAction` (a helper that runs a closure in a transaction with the explicit actor and audit hook, called from inside `handle()`; see Action contract rule 3), `BaseData` (DTO base) and a small `BaseCrudAction` for plain master-data resources, so a simple Action is a few lines.
+- **Base classes (in `Shared`):** `BaseAction` (a helper that runs a closure in a transaction with the explicit actor and audit hook, called from inside `handle()`; see Action contract rule 3), `BaseData` (DTO base) and a small `BaseCrudAction` for plain master-data resources, so a simple Action is a few lines.
 - **A generator (later, after about 10 endpoints):** `php artisan villaops:make-endpoint <Domain> <Resource>` creates the DTO, Action, Query, Resource, Policy, route entry and a test skeleton in one run, from custom stubs. It is built once a hand-written pattern exists to copy; in the MVP the first endpoints are written by hand in the same shape.
 - **A written map:** the table above lives in `api/CLAUDE.md`, so Claude Code puts new code in the same place every time.
 
@@ -202,12 +221,13 @@ The architecture tests are what keep this honest: a controller with logic cannot
 
 | Looking for | It is in |
 |---|---|
-| A screen bound to a route | `pages/<role>/` |
-| Reusable UI | `components/` |
-| Server data and mutations | `services/queries/` (Vue Query hooks over the typed client) |
+| A screen bound to a route | `domains/<domain>/pages/`; `pages/` only for screens that combine domains (Today, Overview) and 404 |
+| Reusable UI | `domains/<domain>/` first; `components/` once a second domain uses it |
+| Server data and mutations | `domains/<domain>/queries.ts` (Vue Query hooks) |
+| A domain's API calls and types | `domains/<domain>/api.ts` and `domains/<domain>/types/` |
+| The API client itself | `boot/api.ts`, one typed client for the whole app |
 | Shared client-side behaviour | `composables/` |
-| UI and session state | `stores/` (Pinia) |
-| The API itself | `services/api/` (hand-written typed client in the MVP; generated from OpenAPI later, then never edited by hand) |
+| App state such as the session | A Pinia store in the owning domain (`domains/identity/store.ts`) |
 | Statuses, navigation, categories | `config/` |
 | Colors and spacing | `css/quasar.variables.scss` |
 
@@ -220,7 +240,7 @@ A page never calls the API directly and never holds business rules; it uses a qu
 | Repo | Contents |
 |---|---|
 | `laravel-data-extractor` | Built first (roadmap step 0). Composer package `reindernu/laravel-data-extractor` plus a test bench in `workbench/`: profiles (receipt, menu, event), providers (Groq, Gemini, Ollama) behind `ExtractionProvider`, image preparation, result cache, test set and `extractor:score`. Private at first. See the Laravel Extractor technical design. |
-| `villaops` | `api/`: Laravel app, all domains, tests; requires the extractor package through Composer (private GitHub repo). `pwa/`: Quasar PWA; manager and owner roles in the MVP, staff role at stage C. `docs/`: the planning documents. |
+| `villaops` | `api/`: Laravel app, all domains, tests; requires the extractor package through Composer (private GitHub repo). `pwa/`: Quasar PWA; manager and owner screens in the MVP, staff screens at stage C. `docs/`: the planning documents and the design. |
 | `website` (existing) | Your Laravel + Livewire site. Not connected in the MVP; consumes the public API from stage B |
 
 **Why one repo for the API and app (changed 1 Dec):** you build with Claude Code, and one repo lets it see both sides of a feature, so an endpoint and its screen can change together. One prompt may cover both folders, API first. The two stay separate projects: the app talks to Laravel only through `/api/v1` and shares no code with it.
@@ -231,9 +251,9 @@ A page never calls the API directly and never holds business rules; it uses a qu
 
 ### 4.1 Starting structure (`villaops`, roadmap step 2)
 
-These are the files the skeleton starts with. Feature folders and classes are added when the feature is built (sections 5 and 6 are the full map); no empty folders in advance. Items marked `(gen)` come from the Laravel or Quasar installer, whose exact file names depend on the installed version, so the installer wins over this list. `deploy/` is a proposal to confirm in the skeleton spec.
+These are the folders and files of roadmap step 2. Feature folders and classes are added when the feature is built (sections 5 and 6 are the full map); no empty folders in advance. Items marked `(gen)` come from the Laravel or Quasar installer, whose exact file names depend on the installed version, so the installer wins over this list. `deploy/` is a proposal to confirm in the skeleton spec.
 
-**First skeleton (2 Dec 2026) leaves out:** `.github/workflows/`, `lefthook.yml`, `deploy/`, `BaseAction`, `BaseData`, the domain folders, middleware, models and Core code. Everything else above is added when its step is built. `.env.example` holds DDEV defaults and empty secrets; `api/.env` holds the real local values (generated `APP_KEY`) and is never committed or synced.
+**First skeleton (2 Dec 2026) leaves out:** `.github/workflows/`, `lefthook.yml`, `deploy/`, `BaseAction`, `BaseData`, the domain folders, middleware, models and domain code. Everything else above is added when its step is built. `.env.example` holds DDEV defaults and empty secrets; `api/.env` holds the real local values (generated `APP_KEY`) and is never committed or synced.
 
 ```
 villaops/
@@ -248,6 +268,7 @@ villaops/
 ├── CLAUDE.md                    repo layout, shared rules, where to look
 ├── README.md                    local setup and commands
 ├── docs/                        copies of the project docs; business plan v1 is never copied
+│   ├── design/                  DESIGN.md (style guide and design tokens), stitch/ (HTML, for looks only)
 │   ├── villaops-technical-plan.md
 │   ├── villaops-database-schema.md
 │   ├── villaops-ux-ui-plan.md
@@ -270,35 +291,24 @@ villaops/
 │   ├── pint.json                D24
 │   ├── phpstan.neon             D24
 │   ├── app/
-│   │   ├── Domains/Core/
-│   │   │   ├── Models/          Account, User, Property
-│   │   │   ├── Enums/           Role, Currency
-│   │   │   ├── Actions/
-│   │   │   ├── Queries/
-│   │   │   ├── Data/
-│   │   │   ├── Policies/
-│   │   │   ├── Support/         account and property scoping traits
-│   │   │   └── Http/            Controllers (including auth), Resources/V1
-│   │   ├── Support/
-│   │   │   ├── Actions/         BaseAction
-│   │   │   └── Data/            BaseData
-│   │   ├── Http/Middleware/     ResolveAccount, EnsureRole, IdempotencyKey, ForceJson
-│   │   └── Providers/           AppServiceProvider (gen), CoreServiceProvider
-│   ├── bootstrap/               (gen; registers the v1 routes)
+│   │   ├── Domains/
+│   │   │   ├── Shared/          base classes, scoping, common middleware, currencies
+│   │   │   ├── Identity/        accounts, users, roles, login
+│   │   │   └── Property/        villas and villa access
+│   │   └── Providers/           AppServiceProvider (gen)
+│   ├── bootstrap/               (gen; registers the v1 routes and the domain providers)
 │   ├── config/                  (gen), villaops.php
 │   ├── database/
-│   │   ├── migrations/
-│   │   ├── factories/
+│   │   ├── migrations/          (gen) framework tables only
 │   │   └── seeders/             DatabaseSeeder (gen), AgapanthusSeeder
 │   ├── public/                  (gen) web root for /api
 │   ├── routes/
-│   │   ├── api/v1.php
+│   │   ├── api/v1.php           includes each domain's routes.php
 │   │   ├── console.php          (gen)
 │   │   └── web.php              (gen)
 │   ├── storage/                 (gen) private uploads live here, outside public/
-│   └── tests/
+│   └── tests/                   cross-domain tests only; domain tests live in app/Domains/<Name>/Tests
 │       ├── Arch/
-│       ├── Feature/Core/
 │       ├── Policy/
 │       ├── Pest.php
 │       └── TestCase.php         (gen)
@@ -319,19 +329,15 @@ villaops/
     ├── tests/
     └── src/
         ├── App.vue              (gen)
-        ├── boot/                api client, session, i18n
+        ├── boot/                api client, auth, i18n
         ├── config/              nav.ts
-        ├── layouts/             MainLayout.vue
-        ├── router/              index.ts, routes.ts with role guards
-        ├── pages/
-        │   ├── auth/            LoginPage.vue
-        │   ├── manager/         TodayPage.vue
-        │   └── owner/           OverviewPage.vue
-        ├── stores/              session
-        ├── services/
-        │   ├── api/             typed client and types
-        │   └── queries/         session hooks
-        ├── i18n/                index.ts, en.json
+        ├── layouts/             MainLayout.vue, AuthLayout.vue
+        ├── router/              index.ts, routes.ts, role guards
+        ├── pages/               TodayPage.vue, OverviewPage.vue, 404
+        ├── domains/
+        │   ├── identity/        api.ts, queries.ts, store.ts, routes.ts, types/, pages/LoginPage.vue
+        │   └── property/        api.ts, queries.ts, types/
+        ├── i18n/                index.ts, en.json, id.json (empty)
         └── css/                 app.scss, quasar.variables.scss
 ```
 
@@ -346,78 +352,72 @@ The full map, filled in as features are built.
 ```
 api/
 ├── app/
-│   ├── Domains/                   every domain has the same layout: Models, Enums, Actions, Queries, Data, Policies, Events, Listeners, Jobs, Http (Controllers, Resources); see 3.3
-│   │   ├── Core/
-│   │   │   ├── Models/            Account, User, Property, Owner, StaffMember, NotificationPreference, PushSubscription
-│   │   │   ├── Enums/             Role, Currency
-│   │   │   ├── Actions/
-│   │   │   ├── Data/              DTOs (readonly, rules(), built by BaseData)
-│   │   │   ├── Policies/
+│   ├── Domains/                   every domain has the same layout; folders are created only when used:
+│   │   │                          Models, Enums, Actions, Queries, Data, Policies, Events, Listeners, Jobs,
+│   │   │                          Http (Controllers, Middleware, Resources/V1), Providers,
+│   │   │                          Database (Migrations, Factories, Seeders), Tests, routes.php; see 3.3
+│   │   ├── Shared/
+│   │   │   ├── Actions/           BaseAction (transaction, actor, audit helper called inside handle()), BaseCrudAction for master data
+│   │   │   ├── Data/              BaseData
 │   │   │   ├── Support/           Money, DateRange, account and property scoping traits
-│   │   │   └── Http/ (Controllers, Resources)
+│   │   │   ├── Http/Middleware/   ForceJson, IdempotencyKey
+│   │   │   ├── Console/           villaops:make-endpoint generator (later)
+│   │   │   ├── Notifications/     later, with the staff app: channels (Web Push, WhatsApp) and outbox
+│   │   │   └── Database/          currencies
+│   │   ├── Identity/
+│   │   │   ├── Models/            Account, User, NotificationPreference and PushSubscription (later)
+│   │   │   ├── Enums/             Role
+│   │   │   ├── Actions/           Login, Logout (device-token management later)
+│   │   │   └── Http/              auth controllers, ResolveAccount middleware
+│   │   ├── Property/
+│   │   │   ├── Models/            Property, Owner, RatePlan (later, stage B)
+│   │   │   ├── Actions/           SetRatePlan (later, stage B)
+│   │   │   └── Console/           villaops:add-villa (seed command until the stage B screen)
 │   │   ├── Booking/
-│   │   │   ├── Models/            Booking, Block, RatePlan, IcalFeed
+│   │   │   ├── Models/            Booking, Block, IcalFeed
 │   │   │   ├── Enums/             BookingStatus, PaymentState, BookingSource
 │   │   │   ├── Actions/           MVP: CreateDirectBooking, CancelBooking, CheckAvailability, ImportIcalFeed, BlockDates
-│   │   │   │                      later (stage B): CreateHold, AcceptRequest, ConfirmBooking, ExtendHold, ReleaseHold, SetRatePlan
-│   │   │   ├── Data/
+│   │   │   │                      later (stage B): CreateHold, AcceptRequest, ConfirmBooking, ExtendHold, ReleaseHold
 │   │   │   ├── Events/            BookingConfirmed, BookingChanged, BookingCancelled, HoldExpired
 │   │   │   ├── Jobs/              SyncIcalFeed, ExpireHolds
 │   │   │   ├── Services/          IcalParser, IcalExporter, AvailabilityCalculator
-│   │   │   ├── Policies/
-│   │   │   └── Http/ (Controllers, Resources, PublicApi/)
+│   │   │   └── Http/              also PublicApi/ (later)
 │   │   ├── Operations/            later (stage C): staff scheduling on top of the iCal calendar
-│   │   │   ├── Models/            Task, TaskType, TaskAssignment, RecurringTaskRule, TaskTrigger,
+│   │   │   ├── Models/            StaffMember, Task, TaskType, TaskAssignment, RecurringTaskRule, TaskTrigger,
 │   │   │   │                      TaskChecklistItem, TaskPhoto, TaskEvent, UnavailableDay
 │   │   │   ├── Actions/           CreateTask, AssignTask, AcceptTask, StartTask, CompleteTask, CancelTask,
 │   │   │   │                      ReassignTask, FindAvailableStaff, MaterialiseRecurringTasks, SetDaysOff
 │   │   │   ├── Listeners/         BookingTaskGenerator, FlagTasksOnBookingChange
 │   │   │   ├── Jobs/              MaterialiseRecurringTasks, SendTaskReminders
 │   │   │   └── Notifications/
-│   │   ├── Costs/
-│   │   │   ├── Models/            Category, CostItem (prefilled, no price), Vendor, CostTemplate, Expense, ExpenseTax, Receipt
-│   │   │   ├── Actions/           CreateExpense, ConfirmExpense, RejectDraft, GenerateRecurringCosts, AttachReceipt
-│   │   │   ├── Contracts/         ReceiptReader (interface)
-│   │   │   ├── Services/          ExtractorReceiptReader (wraps laravel-data-extractor), FakeReceiptReader for tests
-│   │   │   └── Jobs/              GenerateRecurringCosts, ExtractReceipt
-│   │   ├── Ledger/
-│   │   │   ├── Models/            LedgerEntry, LedgerPeriod, PayoutImport, PayoutImportRow, OwnerPayout
-│   │   │   ├── Actions/           ImportPayoutCsv (parse + preview), ConfirmPayoutImport, PostRevenue, PostExpense,
-│   │   │   │                      PostManagementFee, RecordOwnerPayout, ReverseEntry, LockPeriod, PostAdjustment
-│   │   │   ├── Services/          PayoutCsvMappings (BookingComMapping, AirbnbMapping later), OwnerBalance,
-│   │   │   │                      PeriodReport, OccupancyReport
-│   │   │   └── Listeners/         PostLedgerOnExpenseConfirmed (no listener on booking confirmation: money comes from payouts)
-│   │   └── Statements/
-│   │       ├── Models/            OwnerStatement, StatementLine
-│   │       ├── Actions/           BuildStatement (repeatable preview, posts nothing), FinalizeStatement (posts the fee once, locks the month)
-│   │       └── Services/          InvoicePdfRenderer (DomPDF)
-│   ├── Support/
-│   │   ├── Actions/               BaseAction (transaction, actor, audit helper called inside handle()), BaseCrudAction for master data
-│   │   └── Data/                  BaseData
-│   ├── Console/Commands/          villaops:add-villa (seed command until the stage B screen), villaops:make-endpoint generator (later)
-│   ├── Http/
-│   │   ├── Middleware/            ResolveAccount, EnsureRole, IdempotencyKey, ForceJson
-│   │   └── Controllers/Auth/      Login, DeviceTokens (MagicLink, PinLogin later with staff)
-│   ├── Notifications/             later, with the staff app
-│   │   ├── Channels/              WebPushChannel, WhatsAppChannel
-│   │   └── Outbox/                NotificationOutbox model and sender
-│   └── Providers/                 one service provider per domain, registering routes, policies, listeners
+│   │   └── Money/
+│   │       ├── Models/            Category, CostItem (prefilled, no price), Vendor, CostTemplate, Expense, ExpenseTax, Receipt,
+│   │       │                      LedgerEntry, LedgerPeriod, PayoutImport, PayoutImportRow, OwnerPayout,
+│   │       │                      CommissionRule, OwnerStatement, StatementLine
+│   │       ├── Actions/           CreateExpense, ConfirmExpense, RejectDraft, GenerateRecurringCosts, AttachReceipt,
+│   │       │                      ImportPayoutCsv (parse + preview), ConfirmPayoutImport, PostRevenue, PostExpense,
+│   │       │                      PostManagementFee, RecordOwnerPayout, ReverseEntry, LockPeriod, PostAdjustment,
+│   │       │                      BuildStatement (repeatable preview, posts nothing), FinalizeStatement (posts the fee once, locks the month)
+│   │       ├── Contracts/         ReceiptReader (interface)
+│   │       ├── Services/          ExtractorReceiptReader (wraps laravel-data-extractor), FakeReceiptReader for tests,
+│   │       │                      PayoutCsvMappings (BookingComMapping, AirbnbMapping later), OwnerBalance,
+│   │       │                      PeriodReport, OccupancyReport, InvoicePdfRenderer (DomPDF)
+│   │       ├── Jobs/              GenerateRecurringCosts, ExtractReceipt
+│   │       └── Listeners/         PostLedgerOnExpenseConfirmed (no listener on booking confirmation: money comes from payouts)
+│   └── Providers/                 AppServiceProvider; each domain's provider lives in its own Providers/ folder
 ├── stubs/                         later: custom stubs used by the endpoint generator
 ├── routes/
-│   ├── api/v1.php                 authenticated routes, grouped by domain
+│   ├── api/v1.php                 authenticated routes: includes each domain's routes.php
 │   └── api/public.php             later (stage B): unauthenticated, rate-limited availability and booking-request routes
 ├── database/
-│   ├── migrations/                one folder, files named by domain and table
-│   ├── factories/
-│   └── seeders/                   AgapanthusSeeder (account, villa, settings, prefilled cost items), CostItemSeeder
+│   ├── migrations/                framework tables only (cache, jobs)
+│   └── seeders/                   AgapanthusSeeder (spans domains: account, villa, settings, logins; cost items later)
 ├── config/villaops.php            app-wide defaults only (time zone, iCal poll interval); per-villa values live in property settings
 ├── resources/views/pdf/           owner invoice (monthly statement) Blade template for DomPDF
-├── tests/
+├── tests/                         cross-domain tests only; domain tests live in app/Domains/<Name>/Tests
 │   ├── Arch/                      boundary and write-door rules
 │   ├── Golden/                    October 2026 golden test: payout CSV + costs -> 16,261,013 IDR
-│   ├── Feature/<Domain>/          API tests per domain
 │   ├── Policy/                    role by endpoint matrix, including "owner of villa A never sees villa B"
-│   ├── Ledger/                    invariants, fee posted once, owner balance carry-over
 │   ├── fixtures/payouts/          sample Booking.com payout CSVs (anonymised)
 │   └── Unit/
 ├── openapi/openapi.json           later, once Scramble is added
@@ -428,42 +428,38 @@ api/
 
 CI workflows, `lefthook.yml` and `docs/` (with `docs/adr/`, one short file per decision, once there is one) sit at the repo root.
 
-Migrations stay in one folder because splitting them per domain creates ordering problems and one app does not need the isolation. Tables are not prefixed for the same reason; if the code is ever packaged for distribution, that is the moment to prefix.
+**Migrations live in their domain** (changed 3 Dec 2026), loaded by the domain's service provider, with normal Laravel timestamp names. The timestamps give one run order across domains, so a table is always created after the tables it references. Factories and seeders also live in their domain. Laravel's default factory discovery may not find factories in domain folders (unverified; confirm in the installed version). Tables are not prefixed; if the code is ever packaged for distribution, that is the moment to prefix.
 
 ---
 
 ## 6. Frontend file structure (`villaops/pwa`)
 
-The full map, filled in as features are built.
+The full map, filled in as features are built. The domains mirror the backend; Quasar's own folders keep what is app-wide. Imports use `@/`. Folders are created only when something goes in them.
 
 ```
 pwa/
 ├── src/
-│   ├── boot/                  session, api client, i18n, dark mode, error handling
+│   ├── boot/                  api client (one typed client), auth, i18n, dark mode, error handling
 │   ├── config/                nav.ts (per role), statuses.ts, categories.ts
-│   ├── layouts/               MainLayout.vue (one layout for all roles)
-│   ├── router/                routes.ts with role guards
-│   ├── pages/
-│   │   ├── manager/           Today, Calendar, Costs (receipt capture, cost form), Payouts (CSV upload), Month (close, invoice PDF), More
-│   │   ├── staff/             later (stage C): Today, Week, Me
-│   │   ├── owner/             read-only: Overview, Calendar, Costs, Statements
-│   │   └── auth/              Login (MagicLink, Pin later with staff)
-│   ├── components/
-│   │   ├── lists/             ResponsiveList, EmptyState
-│   │   ├── status/            StatusChip
-│   │   ├── forms/             ExpenseForm (cost-item chips + amount), DirectBookingForm, PayoutImportPreview
-│   │   ├── sheets/            DateRangeSheet
-│   │   └── common/            Money, VillaTag (VillaSwitcher later, stage B)
-│   ├── composables/           useVilla (single villa in the MVP, ready for a switcher)
-│   ├── stores/                session, villa, ui (Pinia)
-│   ├── services/
-│   │   ├── api/               typed client wrapper (generated from OpenAPI later)
-│   │   ├── queries/           Vue Query hooks per resource (useExpenses, usePayoutImports, ...)
-│   │   └── offline/           later: Dexie schema and replay logic
-│   ├── i18n/                  en.json in the MVP (id.json with the staff app)
+│   ├── layouts/               MainLayout.vue, AuthLayout.vue
+│   ├── router/                routes.ts (combines the domain routes), role guards
+│   ├── pages/                 only screens that combine domains: Today, Overview, and 404
+│   ├── components/            shared only (second domain uses it): ResponsiveList, EmptyState, StatusChip, Money, DateRangeSheet
+│   ├── composables/           shared behaviour, for example useVilla (single villa in the MVP, ready for a switcher)
+│   ├── stores/                Pinia setup only
+│   ├── platform/              wrappers for camera, files, push, storage (Capacitor later)
+│   ├── domains/               each: api.ts, queries.ts, types/, routes.ts, pages/, components/, store.ts only for app state
+│   │   ├── identity/          Login, session store
+│   │   ├── property/          villa data, VillaTag (VillaSwitcher later, stage B)
+│   │   ├── booking/           Calendar, DirectBookingForm
+│   │   ├── money/             Costs (receipt capture, cost form), Payouts (CSV upload and preview), Month (close, invoice PDF), Statements
+│   │   └── operations/        later (stage C): staff Today, Week, Me
+│   ├── offline/               later: Dexie schema and replay logic
+│   ├── i18n/                  en.json in the MVP, id.json empty until the staff app
 │   ├── css/                   quasar.variables.scss, status palette tokens
 │   └── mock/                  mock data and a mock service layer for the prototype phase
 ├── src-pwa/                   service worker and manifest (precache; queue replay and push handler later)
+├── src-capacitor/             later
 ├── tests/                     Vitest unit and component tests
 ├── e2e/                       Playwright, mobile viewport first
 ├── eslint.config.js           flat config, bans raw fetch, no any
@@ -471,6 +467,8 @@ pwa/
 ├── .stylelintrc.json          forbids hard-coded colors outside the variables file
 └── CLAUDE.md                  conventions: use the typed client only, status palette, ResponsiveList, tap budgets
 ```
+
+The service worker does not cache API responses at first. Check VueUse and Quasar components before building your own.
 
 ---
 
@@ -484,7 +482,7 @@ Built first (roadmap step 0), while the payout CSV sample is still missing. Full
 - **Providers:** Groq (new, free-tier tuning), Gemini (second opinion, free tier), Ollama (unlimited local runs). No paid model; if free tiers fail, the manager types the cost in. Model choice is still open.
 - **Tuning:** a fixed set of about 20 receipts with expected JSON in `tests/fixtures/receipt/`, and `php artisan extractor:score receipt --provider=groq`. Target: 18 of 20 totals exact.
 - **Server needs:** PHP Imagick with ImageMagick and libheif for HEIC.
-- **How VillaOps uses it:** `villaops/api` requires the package and calls it only through the `ReceiptReader` interface in Costs. A queued `ExtractReceipt` job sends the photo; the result becomes a `draft` expense the manager confirms. If the extractor later runs as its own service, only the `ReceiptReader` implementation changes (to an HTTP call).
+- **How VillaOps uses it:** `villaops/api` requires the package and calls it only through the `ReceiptReader` interface in Money. A queued `ExtractReceipt` job sends the photo; the result becomes a `draft` expense the manager confirms. If the extractor later runs as its own service, only the `ReceiptReader` implementation changes (to an HTTP call).
 - **Secrets:** no `.env` in any repo. The Gemini key from the uploaded zip must be rotated before the repo exists.
 
 ---
@@ -505,11 +503,11 @@ Each entry: decision, why, what was rejected, and when to revisit.
 - **Cost:** you build list and form screens yourself and must keep the API strict. Mitigated by generated types, shared `ResponsiveList` and `ResourceForm` components, and Claude Code for repetitive screens.
 - **Rejected:** Filament or Livewire for the admin (poor mobile fit, and writes bypass Actions), Inertia (server-driven, couples the UI to Laravel, not reusable by other clients).
 
-### D3. One Laravel app, domains as folders (modular monolith)
+### D3. One Laravel app, domains as folders (modular monolith) (changed 3 Dec 2026)
 
-- **Why:** one deployable, one test suite, no network boundaries between domains, and the structure that can be split later because of the one-way dependency rule.
-- **Rejected:** microservices (operational overhead for a solo developer), separate Composer packages now (two codebases to keep in sync with no consumer yet).
-- **Revisit:** if the booking calendar ever needs to be distributed as code to other people, lift Booking out; the dependency rule makes that cheap.
+- **Why:** one deployable, one test suite, no network boundaries between domains, everything about one subject in one place, and each business rule once, in an Action.
+- **Rejected:** microservices (operational overhead for a solo developer), separate Composer packages now (two codebases to keep in sync with no consumer yet); the earlier `Core`, `Costs`, `Ledger`, `Statements` split with central migrations, factories and routes (domain files ended up scattered, and `Core` covered everything).
+- **Revisit:** if the booking calendar ever needs to be distributed as code to other people. It depends on Property, Identity and Shared, so lifting it out is not free.
 
 ### D4. Everything writes through Actions, enforced by tests
 
@@ -524,7 +522,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
   - FormRequests are HTTP-only. Store, Update and Patch variants of the same input each restate the same rules, so rules scatter and overlap across files.
   - Inputs also arrive from non-HTTP callers (payout CSV rows, extractor output, iCal, jobs) and, if an admin panel is ever added in Filament, from forms. They all validate through `Dto::fromArray()` against the same `rules()`.
   - Partial updates use `validateSubset()`: only the keys that were sent are checked against the same `rules()`, `required` is ignored, and "absent" stays different from "null".
-- **How:** the DTO contract in 3.3. `BaseData` lives in `app/Support/Data` and hydrates readonly constructor properties by reflection (no `new static()` plus assignment). It could become a small shared package with the Jalan Tikus project (open, section 10).
+- **How:** the DTO contract in 3.3. `BaseData` lives in `app/Domains/Shared/Data` and hydrates readonly constructor properties by reflection (no `new static()` plus assignment). It could become a small shared package with the Jalan Tikus project (open, section 10).
 - **Cost, accepted:** Scramble reads request bodies from FormRequests or a `validate()` call, not from DTO rules, so DTO rules need a bridge to appear in OpenAPI (D6). Evidence from Bali Compass (2 Dec 2026, read-only report): its custom Scramble extension reads a DTO's static `rules()` and converts it with Scramble's `RulesToParameters`; that DTO path is about 30 lines there, and the DTO is found through a 3-entry config map. Unverified: whether `RulesToParameters` is a stable public API across Scramble upgrades. The bridge needs static `rules()` (DTO contract, rule 2) and a way to find the DTO per endpoint (map or attribute, decided at D6 time). Response documentation is not affected. If the bridge proves awkward, OpenAPI request bodies wait; nothing else in the structure depends on it.
 - **Rejected:**
   - FormRequests, for the reasons above. A thin class whose `rules()` only returns `Dto::rules()` is acceptable purely as a documentation bridge if D6 needs it; it must hold no rules of its own.
@@ -537,23 +535,27 @@ Each entry: decision, why, what was rejected, and when to revisit.
 - **Status: later.** Cut from the MVP; added after about 10 endpoints exist. Until then, the app keeps hand-written TypeScript types next to a small typed client, and each Resource has a feature test that pins its shape.
 - **Why (once added):** frontend and backend cannot drift silently, and Claude Code gets exact types. The spec is committed and diffed in CI, so breaking changes are visible.
 - **Tools:** Scramble for the spec, `openapi-typescript` and `openapi-fetch` for the client.
-- **Hand-written types in the meantime (2 Dec 2026):** one types file per Resource in `pwa/src/services/api/types/`, named after it and changed in the same change as the Resource. Field names stay snake_case as in the JSON, so there is no mapping layer. TypeScript checks the frontend against these files only and cannot see what the server really sends, so the Pest shape test (`AssertableJson` on keys and types) is the real guard against drift.
+- **Hand-written types in the meantime (2 Dec 2026, path changed 3 Dec):** one types file per Resource in `pwa/src/domains/<domain>/types/`, named after it and changed in the same change as the Resource. Field names stay snake_case as in the JSON, so there is no mapping layer. TypeScript checks the frontend against these files only and cannot see what the server really sends, so the Pest shape test (`AssertableJson` on keys and types) is the real guard against drift.
 - **Plan for generation:** once the first two or three endpoints exist, try Scramble on the real project for response types only. Input types stay hand-written unless the request-body bridge (D5) works. Switching changes only the type imports; the client and query hooks stay as they are. Request bodies: a small Scramble extension that reads the DTO's static `rules()` (D5, Bali Compass evidence). Adding it later is new code, not a refactor, as long as three things hold from the first endpoint: `rules()` is static and context-free; every input has its own DTO; controllers follow the four-step contract (3.3). Open until then: how the extension finds the DTO per endpoint (the DTO is built inside the controller method body, so it cannot be read from the signature; options are a config map or a one-line attribute per method).
 
 ### D7. Authentication: Sanctum personal access tokens per device
 
-- **Why:** a future Capacitor shell will need tokens, and per-device tokens can be revoked individually (lost phone, a staff member leaving). Token abilities carry the role.
-- **Login methods (MVP):** manager and owner by email and password. Staff by magic link or a WhatsApp PIN comes with the staff app (stage C).
-- **Tradeoff:** a token in browser storage is exposed to XSS. Mitigations: strict Content Security Policy, no third-party scripts, tokens only in IndexedDB, revocation, and sensible lifetimes.
-- **Alternative:** Sanctum cookie mode (HttpOnly cookies), possible now that the app and API share one web address. Stronger against XSS, but needs CSRF handling; revisit if a security review prefers it.
+- **Why:** a future Capacitor shell will need tokens, and per-device tokens can be revoked individually (lost phone, a staff member leaving). Tokens carry no role abilities.
+- **Logins (changed 3 Dec 2026):** superuser, manager, staff and owner all use email and password; email is unique across all accounts. Logout deletes the token; there is no `revoked_at`. Login and logout need no `Idempotency-Key`. Passkeys may come later.
+- **Tradeoff:** a token in browser storage is exposed to XSS. Mitigations: strict Content Security Policy, no third-party scripts, tokens only in IndexedDB, revocation, and a 90-day token lifetime.
+- **Alternative:** Sanctum cookie mode (HttpOnly cookies), possible now that the app and API share one web address. Stronger against XSS, but needs CSRF handling; revisit if a security review prefers it. Considered again on 3 Dec 2026 and not chosen, so login is built once.
 
-### D8. Roles and access: `spatie/laravel-permission`, policies, and property assignment (changed 2 Dec 2026)
+### D8. Roles and access: `spatie/laravel-permission`, policies, and property assignment (changed 3 Dec 2026)
 
 - **Decision:** `spatie/laravel-permission` (v7) is installed in the skeleton. Its migration and config are not published until the migration step. Chosen by Reinder on 2 Dec 2026; the reason is not recorded here.
 - **How:** policies per model, a `property_user` pivot controlling which villas a user may see, and a global scope on every domain model so account and property scoping cannot be forgotten.
-- **Needed at the migration step:** users have UUID v7 keys, and the package expects integer user keys by default, so its migration needs a UUID type for the model column and `model_morph_key` set to match. Roles per account may use the package's teams mode with `account_id`. Both are decided with the migration.
-- **MVP roles:** manager (the villa management company: all input) and owner (read-only: bookings, costs, finalized statements of their own villas). The owner role has no write endpoints at all, enforced by the policy matrix. Staff comes at stage C.
-- **Open:** how the `Role` enum, Sanctum token abilities and the package's roles relate (open decision 25).
+- **Needed at the migration step:** users have UUID v7 keys, and the package expects integer user keys by default, so its migration needs a UUID type for the model column and `model_morph_key` set to match. The package's teams mode stays off.
+- **Roles:**
+  - **superuser:** Reinder; always exists. Passes every Policy, but never bypasses Action rules or database constraints.
+  - **manager:** the villa management company, all input.
+  - **staff:** logs in now and sees one empty screen. Staff features come at stage C.
+  - **owner:** read-only (bookings, costs, finalized statements of their own villas). No write endpoints at all, enforced by the policy matrix.
+- **Source of truth:** the package's roles only. There is no `users.role` column and there are no token abilities. The `Role` enum names the package roles.
 
 ### D9. Multi-tenancy: single database, `account_id` and `property_id` everywhere
 
@@ -564,7 +566,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
 
 ### D10. Money, currency and time
 
-- **Money:** integer minor units plus a currency code, never floats. A `Money` value object in Core. Each ledger row stores the original amount, currency, the fx rate used and the base-currency amount, so statements are reproducible and never re-converted at today's rate.
+- **Money:** integer minor units plus a currency code, never floats. A `Money` value object in Shared. Each ledger row stores the original amount, currency, the fx rate used and the base-currency amount, so statements are reproducible and never re-converted at today's rate.
 - **Dates:** a stay is a half-open range of dates (check-in inclusive, check-out exclusive), stored as `date`, not datetime. Timestamps are stored in UTC; the property time zone (Asia/Makassar) is applied for display and for jobs such as expiry and reminders.
 - **FX rates:** entered or captured manually at first; an automatic provider comes in a later phase.
 - **Revenue date:** revenue, OTA commission and payment fees post on the payout date from the CSV (cash basis), never on check-in or on booking confirmation. Occupancy is a separate report that counts nights and never touches the ledger.
@@ -651,7 +653,7 @@ Database queue driver in the MVP; Redis and Horizon once volume justifies them. 
 - **i18n:** `vue-i18n` set up from the start, English only in the MVP (manager and owner). Indonesian is added with the staff app, because staff default to Bahasa Indonesia. `id.json` exists empty from the skeleton, so every string is translatable and Indonesian can be added without refactoring.
 - **Charts:** Quasar has none; use Chart.js or ECharts for the Money page.
 - **Rejected:** PrimeVue and Vuetify (weaker mobile defaults), a shadcn-style setup (more to build), Ionic Vue (weaker for dense desktop tables).
-- **Design:** visual system and key screens come from Claude Design, then Claude Code implements them with Quasar components.
+- **Design (changed 3 Dec 2026):** the design comes from Google Stitch and is kept in `docs/design/`: `DESIGN.md` (style guide and design tokens) and `stitch/` (HTML, for looks only). No screenshots; no separate tokens file. The HTML is **for looks only**: Claude Code builds with Quasar components, installs no Tailwind and copies no markup. Screens are checked against the MVP scope before use.
 
 ### D20. Offline strategy: deliberately small
 
@@ -870,9 +872,8 @@ Exempt `src/css/quasar.variables.scss` with an override, since that file is wher
 
 ### D26. Security baseline
 
-- Rate limiting per token and per IP, stricter on login (and on PIN and the public group once they exist), and on the extraction endpoint, since every uncached call spends provider quota.
+- Rate limiting per token and per IP, stricter on login and on the public group once it exists, and on the extraction endpoint, since every uncached call spends provider quota.
 - Strict CSP, no third-party scripts in the PWA, HTTPS only, secure headers.
-- PIN attempts limited with lockout, signed links with expiry and revocation.
 - Receipts and PDFs only through signed URLs.
 - Owner and staff scoping tested by the policy matrix.
 
@@ -915,18 +916,19 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 
 **API (`api/`)**
 
+- Domains are `Shared`, `Identity`, `Property`, `Booking`, `Operations`, `Money`. A domain's files, including routes, migrations, factories and seeders, live inside it. Create a folder only when it is used. `Shared` holds only what several domains really use.
+- Dependencies point one way (3.1): Money > Operations > Property > Identity > Shared, and Money > Booking > Property. Booking must not import Money or Operations.
 - One shape for every endpoint (3.3, D27): Policy check, DTO, Action for writes; Query class for reads; Resource for responses. Controllers hold no logic, no queries and no `DB` facade. No exceptions for simple resources.
 - Action contract (3.3, D28): an Action has one public method, `handle()`, taking the DTO and the actor. `handle()` and everything it calls know nothing about HTTP: no `Request`, no response, no session, no `Auth` facade. The transaction, actor and audit hook run inside `handle()` through the `BaseAction` helper, never around it. Validation (the DTO's `rules()`) and Policy checks stay at the controller boundary. Jobs, commands and listeners call the same `handle()`. Do not add the `laravel-actions` package or `AsAction` traits; that decision is made only through D28.
 - DTO contract (3.3, D5): one readonly DTO per input extending `BaseData`; `rules()` is the only place field rules exist and is `public static`, with no request, user or database state. No FormRequests, no `validate()` in controllers or Actions. Build DTOs with `fromRequest()` (HTTP), `fromArray()` (jobs, imports) and `validateSubset()` (PATCH).
 - Controller contract (3.3, D28): one controller per resource; every method does four things in order: Policy check, `Dto::fromRequest()`, one Action `handle()` or one Query, return a Resource. Inject Actions; no static helpers.
-- Every Resource has a Pest shape test, and its hand-written TypeScript type file in `pwa/src/services/api/types/` changes in the same change (D6).
+- Every Resource has a Pest shape test, and its hand-written TypeScript type file in `pwa/src/domains/<domain>/types/` changes in the same change (D6).
 - Where to find what: Policy = who, DTO = field rules and typed input, Action = rules and writes, Query = reads, Resource = response shape, Listener or Job = side effects, migration or constraint = data rules.
 - Once the generator exists, create new resources with `php artisan villaops:make-endpoint <Domain> <Resource>`, never by hand-copying files. Until then, copy the shape of the first hand-written endpoint exactly.
 - Revenue only comes from payout imports or manual direct-booking payments; iCal never posts money. The management fee posts only in `FinalizeStatement`.
 - Every per-villa value (fee rate, PB1 rate, float, currency, CSV mapping) is read from property settings, never hard-coded.
 - Receipt extraction only through the `ReceiptReader` interface; never call the extractor package directly from controllers or Actions.
 - Domain models are written only in Actions; run the arch tests before finishing any task.
-- Booking must not import Costs, Ledger, Operations or Statements.
 - Money is an integer plus currency; dates are half-open ranges; times are UTC.
 - Every write endpoint accepts an `Idempotency-Key` and a client UUID where created on the phone.
 - Named actions for important transitions; never a raw status patch.
@@ -936,12 +938,16 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 
 **App (`pwa/`)**
 
-- Use only the typed API client and the query hooks in `services/queries`. Pages never call the API directly and hold no business rules.
+- Domain code lives in `domains/<domain>/` (`api.ts`, `queries.ts`, `types/`, `routes.ts`, `pages/`, `components/`). `pages/` holds only screens that combine domains and 404. A component moves to `components/` when a second domain uses it. Import with `@/`. Create a folder only when it is used.
+- One typed API client in `boot/`. Pages never call the API directly and hold no business rules; they use the domain's query hooks.
+- Stores only for app state such as the session; server data stays in Vue Query.
 - The owner role is read-only: owner pages show no add, edit or delete actions.
-- Where to find what: pages in `pages/<role>/`, UI in `components/`, server data in `services/queries/`, shared behaviour in `composables/`, state in `stores/`, constants in `config/`, colors in `quasar.variables.scss`.
+- Where to find what: shared UI in `components/`, shared behaviour in `composables/`, constants in `config/`, colors in `quasar.variables.scss`, device features in `platform/`.
+- Design in `docs/design/` is for looks only: Quasar components, no Tailwind, no copied markup.
 - Statuses and colors come from `config/statuses.ts`; never color-only.
 - Lists use `ResponsiveList`; forms open in dialogs; no horizontal scrolling at 390px.
 - Role navigation comes from `config/nav.ts`.
+- Every string is translatable.
 - Anything money-affecting requires online; failed uploads show a retry button (offline queue later).
 - No raw `fetch`, no `any`, no hard-coded colors outside `quasar.variables.scss`.
 - Run `npm run check` (ESLint, Stylelint, Prettier, `vue-tsc`, Vitest) before reporting any task done; generated API client output is excluded from lint and format.
@@ -954,7 +960,7 @@ This follows the roadmap. Reinder checks steps 1 to 6; the management company ge
 
 0. **Extractor package** (`laravel-data-extractor`, section 6a): repo, Groq provider and shared base, image preparation, cache, test set and `extractor:score`, prompt tuning, API hardening. Runs while the payout CSV is still missing. Gate: VillaOps can call it.
 1. **Golden test:** the October 2026 payout CSV, October costs, expected result 16,261,013 IDR. Gate: the test exists and fails. It lives in `villaops`, so while the CSV is missing, step 2 goes first.
-2. **Skeleton:** the `villaops` repo (section 4.1), CI (Pint, PHPStan, ESLint), auth, account, villa with its settings, manager and owner roles with access tests, Quasar shell, deploy to the Hostinger VPS, backups to Backblaze with a tested restore before real data. Gate: the manager logs in on a phone.
+2. **Skeleton:** the `villaops` repo (section 4.1), CI (Pint, PHPStan, ESLint), auth, account, villa with its settings, superuser, manager, staff and owner logins with access tests, Quasar shell, deploy to the Hostinger VPS, backups to Backblaze with a tested restore before real data. Gate: the manager logs in on a phone.
 3. **Payout CSV import:** upload, preview, match, confirm, dedupe, `source` column. Gate: the October CSV imports and its income total matches the sheet.
 4. **Expenses:** receipt photo, extraction into drafts, prefilled cost items, categories, vendors, recurring costs. Gate: October's costs match the sheet's cost total.
 5. **Ledger and statement:** fee at finalize, owner balance, float, transfers, invoice PDF, month lock. Gate: the golden test passes, and finalizing twice cannot post the fee twice.
@@ -971,7 +977,7 @@ After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner lo
 |---|---|---|
 | 1 | ~~PostgreSQL or MySQL~~ | **Closed 29 Nov 2026: PostgreSQL** |
 | 2 | ~~FormRequest plus plain DTOs, or `spatie/laravel-data`~~ | **Closed 2 Dec 2026: DTO-owned rules on an own `BaseData`; no FormRequests; `spatie/laravel-data` closed 3 Dec 2026 (D5)** |
-| 3 | Token auth or Sanctum cookie mode | Tokens, with strict CSP |
+| 3 | ~~Token auth or Sanctum cookie mode~~ | **Closed 3 Dec 2026: device tokens, with strict CSP (D7)** |
 | 4 | ~~Browsershot or DomPDF~~ | **Closed 29 Nov 2026: DomPDF**, Browsershot only if it falls short |
 | 4a | Extractor model | Open. Candidates on free tiers: Groq (Qwen 3.8 27B), Gemini Flash (AI Studio), GLM-4.6V-Flash; Ollama locally. No paid fallback |
 | 4b | Booking.com payout CSV columns | Open until the management company sends a sample |
@@ -995,4 +1001,10 @@ After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner lo
 | 22 | `laravel-actions` package | **Closed 2 Dec 2026: not installed (D28)**; revisit only on the D28 trigger |
 | 23 | How DTO rules appear in OpenAPI request bodies (Scramble) | Open until D6. Approach: small Scramble extension reading static `rules()` (D5, D6); request bodies wait if it proves awkward |
 | 24 | Share `BaseData` with the Jalan Tikus project as a small package | Open |
-| 25 | How the `Role` enum, Sanctum token abilities and `spatie/laravel-permission` roles relate | Open. Decide at the migration step |
+| 25 | ~~How the `Role` enum, token abilities and package roles relate~~ | **Closed 3 Dec 2026: package roles only, no `users.role`, no token abilities, teams off** |
+| 26 | ~~May Booking call Money directly~~ | **Closed 3 Dec 2026: no. Money may use Booking, never the reverse** |
+| 27 | ~~Where domain tests live~~ | **Closed 3 Dec 2026: inside each domain; architecture, golden and role-matrix tests stay in `api/tests`** |
+| 28 | ~~What the superuser may do~~ | **Closed 3 Dec 2026: passes every Policy, never bypasses Action rules or constraints** |
+| 29 | ~~Staff login~~ | **Closed 3 Dec 2026: email and password now, one empty screen** |
+| 30 | ~~Email uniqueness~~ | **Closed 3 Dec 2026: unique across all accounts** |
+| 31 | ~~Token lifetime~~ | **Closed 3 Dec 2026: 90 days** |
