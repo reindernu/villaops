@@ -1,19 +1,25 @@
 <template>
-  <div class="fullscreen bg-blue text-white text-center q-pa-md flex flex-center">
+  <div class="fullscreen text-center q-pa-xl flex flex-center error-not-found">
     <div>
-      <div style="font-size: 30vh">404</div>
-
-      <div class="text-h2" style="opacity: 0.4">Oops. Nothing here...</div>
-
-      <q-btn
-        class="q-mt-xl"
-        color="white"
-        text-color="blue"
-        unelevated
-        to="/"
-        label="Go Home"
-        no-caps
-      />
+      <div class="error-code">404</div>
+      <p class="text-h6 q-mb-xl">Page not found.</p>
+      <q-btn unelevated to="/" :label="'Go home'" no-caps />
     </div>
   </div>
 </template>
+
+<script setup lang="ts"></script>
+
+<style lang="scss" scoped>
+.error-not-found {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+.error-code {
+  font-size: 20vw;
+  font-weight: 700;
+  color: var(--color-outline-variant);
+  line-height: 1;
+}
+</style>

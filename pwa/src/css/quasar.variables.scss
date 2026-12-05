@@ -1,25 +1,72 @@
-// Quasar Sass (& SCSS) Variables
-// --------------------------------------------------
-// To customize the look and feel of this app, you can override
-// the Sass/SCSS variables found in Quasar's source Sass/SCSS files.
+// Quasar core variables — mapped from DESIGN.md light theme
+$primary: #004534;
+$secondary: #4c6359;
+$accent: #004534;
+$dark: #191c1b;
+$dark-page: #111412;
+$positive: #047857;
+$negative: #b91c1c;
+$info: #1d4ed8;
+$warning: #b45309;
 
-// Check documentation for full list of Quasar variables
+// Spacing scale (4px base grid)
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+$spacing-xl: 24px;
+$spacing-2xl: 32px;
+$spacing-tap-min: 44px;
 
-// Your own variables (that are declared here) and Quasar's own
-// ones will be available out of the box in your .vue/.scss/.sass files
+// Border radii
+$rounded-sm: 6px;
+$rounded: 10px;
+$rounded-md: 12px;
+$rounded-lg: 16px;
+$rounded-xl: 24px;
+$rounded-full: 9999px;
 
-// It's highly recommended to change the default colors
-// to match your app's branding.
-// Tip: Use the "Theme Builder" on Quasar's documentation website.
+// Light theme design tokens as CSS custom properties
+:root {
+  --color-primary: #004534;
+  --color-on-primary: #fff;
+  --color-primary-container: #1b5e4a;
+  --color-on-primary-container: #fff;
+  --color-secondary: #4c6359;
+  --color-on-secondary: #fff;
+  --color-secondary-container: #cee9dc;
+  --color-on-secondary-container: #1e352c;
+  --color-error: #b91c1c;
+  --color-on-error: #fff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #7f1d1d;
+  --color-background: #f7f6f1;
+  --color-on-background: #191c1b;
+  --color-surface: #f7f6f1;
+  --color-surface-container-lowest: #fff;
+  --color-surface-container-low: #f0efe8;
+  --color-surface-container: #eae8e0;
+  --color-surface-container-high: #e3e1d8;
+  --color-surface-container-highest: #dcdad0;
+  --color-on-surface: #191c1b;
+  --color-on-surface-variant: #404944;
+  --color-outline: #707974;
+  --color-outline-variant: #d6d4ca;
 
-$primary: #1976d2;
-$secondary: #26a69a;
-$accent: #9c27b0;
-
-$dark: #1d1d1d;
-$dark-page: #121212;
-
-$positive: #21ba45;
-$negative: #c10015;
-$info: #31ccec;
-$warning: #f2c037;
+  // Status colours
+  --color-status-requested: #b45309;
+  --color-status-requested-bg: #fef3c7;
+  --color-status-requested-text: #78350f;
+  --color-status-reserved: #1d4ed8;
+  --color-status-reserved-bg: #dbeafe;
+  --color-status-reserved-text: #1e3a8a;
+  --color-status-booked: #047857;
+  --color-status-booked-bg: #d1fae5;
+  --color-status-booked-text: #064e3b;
+  --color-status-closed: #57534e;
+  --color-status-closed-bg: #e7e5e4;
+  --color-status-closed-text: #292524;
+  --color-status-unassigned: #b91c1c;
+  --color-status-unassigned-bg: #fee2e2;
+  --color-status-unassigned-text: #7f1d1d;
+}

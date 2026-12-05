@@ -1,7 +1,5 @@
 # VillaOps PWA — Claude Code Rules
 
-Nothing below is built yet. These are the contracts for future code.
-
 ## App list (plan section 8)
 
 The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setup, PWA mode).
@@ -14,17 +12,36 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 ## Where to find what
 
-| What                | Where                           |
-| ------------------- | ------------------------------- |
-| Pages               | `pages/<role>/`                 |
-| UI components       | `components/`                   |
-| Server data         | `services/queries/`             |
-| Shared behaviour    | `composables/`                  |
-| State               | `stores/`                       |
-| Constants           | `config/`                       |
-| Colors              | `src/css/quasar.variables.scss` |
-| Statuses and colors | `config/statuses.ts`            |
-| Role navigation     | `config/nav.ts`                 |
+| What                | Where                                     |
+| ------------------- | ----------------------------------------- |
+| Pages               | `pages/<role>/`                           |
+| UI components       | `components/`                             |
+| Server data         | `domains/<domain>/queries.ts`             |
+| Shared behaviour    | `composables/`                            |
+| State               | `stores/` (Pinia) or `domains/*/store.ts` |
+| Constants           | `config/`                                 |
+| Colors              | `src/css/quasar.variables.scss`           |
+| Statuses and colors | `config/statuses.ts`                      |
+| Role navigation     | `config/nav.ts`                           |
+
+## What is built (step 2, PWA part)
+
+- `src/boot/api.ts` — typed fetch client (`request<T>`), `ApiError`, `queryClient`; registers Vue Query; only place `fetch` is used
+- `src/boot/auth.ts` — loads token, last user, last villa from IndexedDB before first route guard runs
+- `src/platform/storage.ts` — IndexedDB via idb-keyval: token, last\_user, last\_villa
+- `src/domains/identity/store.ts` — Pinia session store (`useIdentityStore`): token, user, setSession, clearSession, updateUser, setFromStorage
+- `src/domains/identity/api.ts` — login, logout, getMe
+- `src/domains/identity/queries.ts` — `useMe()` Vue Query hook
+- `src/domains/identity/pages/LoginPage.vue` — login screen (four states: default, loading, error, offline)
+- `src/domains/property/api.ts` — getProperties
+- `src/domains/property/queries.ts` — `usePropertiesQuery()` Vue Query hook
+- `src/composables/useVilla.ts` — `useVilla()`: first property or stored last villa; `initStoredVilla`, `clearStoredVilla`
+- `src/router/guards.ts` — `homeForRole(role)`, `registerGuards(router)`
+- `src/layouts/AuthLayout.vue` — shell for `/login`
+- `src/layouts/MainLayout.vue` — authenticated shell: villa name header, logout with confirm dialog, refreshes `/me` on mount
+- `src/pages/TodayPage.vue` — home for superuser, manager, staff (empty state)
+- `src/pages/OverviewPage.vue` — home for owner (empty state)
+- `src/components/ScreenState.vue` — shared loading/empty/error/offline display
 
 ## UI rules
 
@@ -35,7 +52,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 ## Code rules
 
-- No raw `fetch` — use the typed API client only
+- No raw `fetch` — use the typed API client only (`@/boot/api` → `request<T>`)
 - No `any` TypeScript type
 - No hard-coded colors outside `quasar.variables.scss`
 - Anything money-affecting requires online; failed uploads show a retry button

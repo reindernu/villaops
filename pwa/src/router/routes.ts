@@ -1,17 +1,16 @@
 import type { RouteRecordRaw } from 'vue-router'
+import identityRoutes from '@/domains/identity/routes'
 
 const routes: RouteRecordRaw[] = [
+  ...identityRoutes,
   {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     children: [
-      { path: '', component: () => import('@/pages/IndexPage.vue') },
-      { path: 'second', component: () => import('@/pages/SecondPage.vue') },
+      { path: 'today', component: () => import('@/pages/TodayPage.vue') },
+      { path: 'overview', component: () => import('@/pages/OverviewPage.vue') },
     ],
   },
-
-  // Always leave this as last one,
-  // but you can also remove it
   {
     path: '/:catchAll(.*)*',
     component: () => import('@/pages/ErrorNotFound.vue'),

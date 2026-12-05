@@ -1,5 +1,7 @@
-import enUS from './en-US'
+import en from './en.json'
+import id from './id.json'
 
 export default {
-  'en-US': enUS,
+  en,
+  id,
 }
