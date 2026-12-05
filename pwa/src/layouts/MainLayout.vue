@@ -116,4 +116,27 @@ async function doLogout(): Promise<void> {
   min-width: 280px;
   border-radius: $rounded-lg;
 }
+
+// Desktop: centred surface box, sticky header inside it.
+// Quasar always renders q-header as position:fixed, so we override to sticky
+// and cancel the resulting padding-top that QPageContainer injects via inline style.
+@media (width >= 1024px) {
+  .q-layout {
+    max-width: 1024px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--color-surface);
+    box-shadow: 0 0 48px rgb(0 0 0 / 16%);
+  }
+
+  .app-header {
+    position: sticky !important;
+    top: 0;
+    background: var(--color-surface-container-lowest);
+  }
+
+  :deep(.q-page-container) {
+    padding-top: 0 !important;
+  }
+}
 </style>

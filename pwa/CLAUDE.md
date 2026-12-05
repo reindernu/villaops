@@ -43,6 +43,10 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/pages/OverviewPage.vue` — home for owner (empty state)
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
 
+## Desktop layout (≥ 1024px)
+
+Dark-green body, centred surface box, and sticky header are set in `src/layouts/MainLayout.vue` (authenticated) and `src/layouts/AuthLayout.vue` (login card); the body background override is in `src/css/app.scss`.
+
 ## UI rules
 
 - Lists use `ResponsiveList`

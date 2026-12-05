@@ -36,3 +36,42 @@ body {
   font-size: 16px;
   line-height: 24px;
 }
+
+// Desktop shell: dark-green body behind the centred surface box
+@media (width >= 1024px) {
+  body {
+    background: var(--color-primary);
+  }
+}
+
+// Dense single-line inputs: Quasar's dense defaults are calibrated for 40px.
+// The app uses 48px (min-height set on login-input). Raise control and marginal
+// to 48px so the append (password toggle) fills the box, then re-centre text:
+// (48 − 28px line-height) / 2 = 10px. Labeled fields keep Quasar's own padding.
+.q-field--dense:not(.q-field--auto-height) {
+  .q-field__control,
+  .q-field__marginal {
+    height: 48px;
+  }
+
+  &:not(.q-field--labeled) .q-field__native {
+    padding: 10px 0;
+  }
+}
+
+// Autofill: cover the whole .q-field__control box uniformly in all states.
+// ::before is Quasar's filled-variant overlay — rgba(0,0,0,.12) at opacity:1 on focus
+// and rgba(0,0,0,.05) on hover — which darkens the padding and append areas around the
+// inner input. Setting it transparent removes that darkening without touching ::after
+// (the focus underline). The inset box-shadow matches the native input area.
+.q-field__control:has(input:autofill) {
+  background-color: var(--color-autofill-bg) !important;
+
+  &::before {
+    background: transparent !important;
+  }
+}
+
+.q-field__native:autofill {
+  box-shadow: 0 0 0 1000px var(--color-autofill-bg) inset !important;
+}

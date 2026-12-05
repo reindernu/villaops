@@ -53,6 +53,9 @@ $rounded-full: 9999px;
   --color-outline: #707974;
   --color-outline-variant: #d6d4ca;
 
+  // Browser autofill highlight (Chrome-approximate; covers the whole field box)
+  --color-autofill-bg: #e8f0fe;
+
   // Status colours
   --color-status-requested: #b45309;
   --color-status-requested-bg: #fef3c7;
