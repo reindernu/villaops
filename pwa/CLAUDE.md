@@ -6,7 +6,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 ## Architecture rules
 
-- Use only the typed API client and query hooks in `services/queries`
+- Use only the typed API client and query hooks in `domains/<domain>/queries.ts`
 - Pages never call the API directly and hold no business rules
 - The owner role is read-only: no add, edit or delete actions on owner pages
 
@@ -14,20 +14,18 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 | What                | Where                                     |
 | ------------------- | ----------------------------------------- |
-| Pages               | `pages/<role>/`                           |
+| Pages               | `domains/<domain>/pages/` (role pages); `pages/` (Today, Overview, 404) |
 | UI components       | `components/`                             |
 | Server data         | `domains/<domain>/queries.ts`             |
 | Shared behaviour    | `composables/`                            |
 | State               | `stores/` (Pinia) or `domains/*/store.ts` |
-| Constants           | `config/`                                 |
 | Colors              | `src/css/quasar.variables.scss`           |
-| Statuses and colors | `config/statuses.ts`                      |
-| Role navigation     | `config/nav.ts`                           |
 
 ## What is built (step 2, PWA part)
 
 - `src/boot/api.ts` — typed fetch client (`request<T>`), `ApiError`, `queryClient`; registers Vue Query; only place `fetch` is used
 - `src/boot/auth.ts` — loads token, last user, last villa from IndexedDB before first route guard runs
+- `src/boot/i18n.ts` — sets up vue-i18n with `en.json` and empty `id.json`
 - `src/platform/storage.ts` — IndexedDB via idb-keyval: token, last\_user, last\_villa
 - `src/domains/identity/store.ts` — Pinia session store (`useIdentityStore`): token, user, setSession, clearSession, updateUser, setFromStorage
 - `src/domains/identity/api.ts` — login, logout, getMe
@@ -36,12 +34,13 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/domains/property/api.ts` — getProperties
 - `src/domains/property/queries.ts` — `usePropertiesQuery()` Vue Query hook
 - `src/composables/useVilla.ts` — `useVilla()`: first property or stored last villa; `initStoredVilla`, `clearStoredVilla`
-- `src/router/guards.ts` — `homeForRole(role)`, `registerGuards(router)`
+- `src/router/guards.ts` — `homeForRole(role)`, `registerGuards(router)`; guards `/today` (superuser, manager, staff) and `/overview` (owner)
 - `src/layouts/AuthLayout.vue` — shell for `/login`
 - `src/layouts/MainLayout.vue` — authenticated shell: villa name header, logout with confirm dialog, refreshes `/me` on mount
 - `src/pages/TodayPage.vue` — home for superuser, manager, staff (empty state)
 - `src/pages/OverviewPage.vue` — home for owner (empty state)
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
+- `src/components/ConfirmDialog.vue` — base confirmation dialog, opened with `$q.dialog`
 
 ## Desktop layout (≥ 1024px)
 
@@ -49,7 +48,6 @@ Dark-green body, centred surface box, and sticky header are set in `src/layouts/
 
 ## UI rules
 
-- Lists use `ResponsiveList`
 - Forms open in dialogs
 - Every confirmation uses `ConfirmDialog` via `$q.dialog` — never an inline `q-dialog`
 - No horizontal scrolling at 390px

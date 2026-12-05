@@ -92,7 +92,7 @@ Step 0 comes first: the extractor is built as its own package with API endpoints
 1. **Golden test.** Turn the October check into a test: the October payout CSV, October costs, and the expected result of 16,261,013 IDR. Gate: the test exists and fails because there is no code yet. It lives in `villaops`, so while the CSV is missing, step 2 goes first.
    - **Status:** not started; waits for the sample payout CSV (see Still open).
 2. **Skeleton.** The `villaops` repo, CI with Pint, PHPStan and ESLint, auth, account, villa with its settings, manager, staff, superuser and owner logins with access tests, deploy to the Hostinger VPS, backups to Backblaze with a tested restore before real data. Gate: the manager logs in on a phone.
-   - **Status:** API done: Account, User, roles (superuser / manager / staff / owner), login, logout, /me, /properties, role matrix tests — committed on `feature/auth-core`. PWA done (uncommitted, same branch): typed client, Pinia session store, router guards, login screen (four states), layouts, TodayPage, OverviewPage. Open: CI, VPS deploy, Backblaze backups.
+   - **Status:** login, account, villa and roles committed (API and app); CI, deploy and backups not done
 3. **Payout CSV import.** Upload, preview, match, confirm, dedupe. Gate: the October CSV imports and its income total matches the sheet.
    - **Status:** not started; waits for the sample payout CSV.
 4. **Expenses.** Receipt photo, extraction into drafts, categories, vendors, recurring costs. Owner-paid costs (`paid_by = owner`): no ledger entry, superuser-only, invisible to the owner login, balance, statement and fee (D32). Gate: October's costs entered from receipts match the sheet's cost total.

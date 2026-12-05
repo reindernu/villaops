@@ -219,6 +219,8 @@ All paths are inside the domain, `api/app/Domains/<Domain>/`.
 
 The architecture tests are what keep this honest: a controller with logic cannot merge, because CI fails. See D27 for the reasoning.
 
+Later: the Actions architecture tests must include the Property domain once it has Actions.
+
 #### Frontend equivalent
 
 | Looking for | It is in |
@@ -332,7 +334,10 @@ villaops/
     └── src/
         ├── App.vue              (gen)
         ├── boot/                api client, auth, i18n
-        ├── config/              nav.ts
+        ├── composables/         useVilla
+        ├── stores/              Pinia setup only
+        ├── platform/            storage.ts (IndexedDB via idb-keyval)
+        ├── components/          ScreenState.vue, ConfirmDialog.vue
         ├── layouts/             MainLayout.vue, AuthLayout.vue
         ├── router/              index.ts, routes.ts, role guards
         ├── pages/               TodayPage.vue, OverviewPage.vue, 404
@@ -959,6 +964,7 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 - Statuses and colors come from `config/statuses.ts`; never color-only.
 - Lists use `ResponsiveList`; forms open in dialogs; no horizontal scrolling at 390px.
 - Role navigation comes from `config/nav.ts`.
+- Every confirmation uses ConfirmDialog, opened with `$q.dialog`. Other dialogs and sheets are not affected.
 - Every string is translatable.
 - Anything money-affecting requires online; failed uploads show a retry button (offline queue later).
 - No raw `fetch`, no `any`, no hard-coded colors outside `quasar.variables.scss`.

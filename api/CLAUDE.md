@@ -49,6 +49,8 @@ app/Domains/
 
 **Seeders**: `DatabaseSeeder` → CurrencySeeder → RoleSeeder → AgapanthusSeeder (idempotent; never overwrites passwords; reads all config from `VILLAOPS_*` env keys)
 
+The seeder matches users by email only. If two logins in .env share an email, or the email already belongs to an existing user, that user is silently reused. Later: the seeder refuses this.
+
 **Config**: `config/villaops.php` (VILLAOPS_* env keys) · `config/permission.php` (`model_morph_key: model_uuid`, `teams: false`)
 
 **Tests**: `tests/Arch/ArchTest.php` · `tests/Policy/RoleMatrixTest.php`

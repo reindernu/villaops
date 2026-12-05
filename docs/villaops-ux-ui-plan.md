@@ -29,11 +29,11 @@ Scope: the standalone Vue 3 + Quasar PWA that talks to the Laravel API. Three ro
 | Staff (later, stage C) | Phone only | Today · Week · Me | Narrow centered column |
 | Owner | Phone, read-only | Overview · Calendar · Costs · Statements | Centered column |
 
-**Header (all roles):** villa name left (switcher QBtnDropdown at stage B), notifications right (later).
+**Header (all roles):** villa name left (switcher QBtnDropdown at stage B), account avatar top-right (later step, see DESIGN.md), notifications right (later).
 
 **Manager FAB (QFab + QFabAction):** Snap receipt · Add cost · Add direct booking · Block dates. (Add task later.)
 
-Layout: `QLayout` with `QHeader`, `QPageContainer`, `QFooter` + `QTabs` on mobile; `QDrawer` on `$q.screen.gt.sm`.
+Layout: `QLayout` with `QHeader`, `QPageContainer`, `QFooter` + `QTabs` on mobile; `QDrawer` on `$q.screen.gt.sm`. From 1024px: centred shell (max 1024px) on a `primary` backdrop; header inside the shell. See `DESIGN.md`.
 
 ### Login and access
 
@@ -48,7 +48,7 @@ Every role logs in. All use the same API (Sanctum tokens); the role decides whic
 
 #### Login screen (as built)
 
-App name: **VillaOps**. Fields: email (type `email`), password with show/hide toggle. Submit button label: **Sign in**. No "Remember me" checkbox. No "Forgot password?" link.
+App name: **VillaOps**. Fields: email (type `email`, placeholder "Enter email, e.g. gede@villaops.net"), password with show/hide toggle (placeholder "Enter password"). Submit button label: **Sign in**. No "Remember me" checkbox. No "Forgot password?" link.
 
 | State | Message shown |
 |---|---|
@@ -130,6 +130,7 @@ requested ──▶ reserved ──▶ booked ──▶ completed ──▶ sett
 | **Infinite lists** | `QInfiniteScroll` | Cursor pagination from the API. |
 | **Refresh** | `QPullToRefresh` | On all lists. |
 | **Empty state** | text + `QBtn` | One line plus the primary action. |
+| **Confirm** | `ConfirmDialog` via `$q.dialog` | Title, message, Cancel (tinted) + action (primary or error), equal-width buttons; tap outside or Escape = Cancel. |
 
 ---
 
@@ -234,7 +235,7 @@ MOBILE                          DESKTOP
 │ Tasks today         │         └────┴──────────────────────────────┘
 │  ▸ Clean B · Wayan  │
 ├─────────────────────┤
-│ Today Cal Tasks $ ⋯ │  [+]
+│ Today Cal Costs $ ⋯ │  [+]
 └─────────────────────┘
 ```
 
@@ -256,7 +257,7 @@ MOBILE                          DESKTOP
 │ └─────────────────┘ │         Tap row: detail in the right pane
 │ tap card → sheet ↑  │
 ├─────────────────────┤
-│ Today Cal Tasks $ ⋯ │  [+]
+│ Today Cal Costs $ ⋯ │  [+]
 └─────────────────────┘
 ```
 

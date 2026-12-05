@@ -42,6 +42,7 @@ Follow these rules on every screen without exception:
 | Form inputs & selects | `q-input`, `q-select` (`filled`) | Always `filled` on `surface-container-low`, `10px` radius, no `outlined` prop or heavy border. |
 | Filter & choice chips | `q-chip` | Unselected: tinted fill, no border. Selected: solid `primary` fill, `on-primary` text, check icon. |
 | Primary action button | `q-btn` (`unelevated`) | Solid `primary` fill, `on-primary` text, `10px` radius, `min-height: 44px`, verb-first label. |
+| Buttons (all) | `q-btn` | Normal case, not uppercase; `text-transform: none` set globally in `app.scss`. |
 | Destructive / rare action | `q-btn` (`flat`) or `q-menu` + `q-dialog` | Text link or overflow menu item only; always open a confirmation `q-dialog` before acting. |
 | Quick-create "+" button | `q-fab`, `q-fab-action` | Floating bottom-right `primary` FAB expanding to `New booking` and `Add expense`. |
 | Bottom sheets & forms | `q-dialog` (`position="bottom"` or `maximized`) | `16px` top radius on `surface`, `16px` padding, sticky primary action at bottom. |
