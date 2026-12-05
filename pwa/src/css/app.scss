@@ -37,6 +37,12 @@ body {
   line-height: 24px;
 }
 
+// Buttons: normal case across the whole app (Quasar defaults to uppercase)
+.q-btn {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 // Desktop shell: dark-green body behind the centred surface box
 @media (width >= 1024px) {
   body {
@@ -74,4 +80,10 @@ body {
 
 .q-field__native:autofill {
   box-shadow: 0 0 0 1000px var(--color-autofill-bg) inset !important;
+}
+
+// Placeholder text color across all Quasar inputs
+.q-field__native::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 1;
 }

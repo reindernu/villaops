@@ -3,7 +3,7 @@
     <div>
       <div class="error-code">404</div>
       <p class="text-h6 q-mb-xl">Page not found.</p>
-      <q-btn unelevated to="/" :label="'Go home'" no-caps />
+      <q-btn unelevated to="/" :label="'Go home'" />
     </div>
   </div>
 </template>

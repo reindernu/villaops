@@ -86,6 +86,7 @@
             type="email"
             filled
             dense
+            :placeholder="t('auth.email_placeholder')"
             autocomplete="email"
             :disable="isLoading || isOffline"
             :error="errorType === 'credentials'"
@@ -102,6 +103,7 @@
             :type="showPassword ? 'text' : 'password'"
             filled
             dense
+            :placeholder="t('auth.password_placeholder')"
             autocomplete="current-password"
             :disable="isLoading || isOffline"
             :error="errorType === 'credentials'"

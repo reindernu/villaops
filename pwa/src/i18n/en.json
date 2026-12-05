@@ -5,7 +5,9 @@
   "auth": {
     "tagline": "Sign in to manage villas and daily shifts.",
     "email": "Email",
+    "email_placeholder": "Enter email, e.g. gede{'@'}villaops.net",
     "password": "Password",
+    "password_placeholder": "Enter password",
     "show_password": "Show password",
     "hide_password": "Hide password",
     "sign_in": "Sign in",
