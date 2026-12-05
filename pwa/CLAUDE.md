@@ -51,6 +51,7 @@ Dark-green body, centred surface box, and sticky header are set in `src/layouts/
 
 - Lists use `ResponsiveList`
 - Forms open in dialogs
+- Every confirmation uses `ConfirmDialog` via `$q.dialog` — never an inline `q-dialog`
 - No horizontal scrolling at 390px
 - Statuses and colors come from `config/statuses.ts` — never color-only
 

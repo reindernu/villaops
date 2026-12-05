@@ -10,7 +10,7 @@
           icon="sym_r_logout"
           :aria-label="t('nav.logout')"
           class="app-toolbar__logout"
-          @click="showLogoutDialog = true"
+          @click="openLogoutDialog"
         />
       </q-toolbar>
     </q-header>
@@ -18,50 +18,28 @@
     <q-page-container>
       <router-view />
     </q-page-container>
-
-    <q-dialog v-model="showLogoutDialog">
-      <q-card class="logout-dialog">
-        <q-card-section>
-          <p class="text-body-lg">{{ t('nav.logout_confirm') }}</p>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat :label="t('nav.logout_cancel')" @click="showLogoutDialog = false" />
-          <q-btn
-            unelevated
-            color="negative"
-            :label="t('nav.logout_confirm_btn')"
-            :loading="loggingOut"
-            @click="
-              () => {
-                void doLogout()
-              }
-            "
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
   </q-layout>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useQuasar } from 'quasar'
 import { useIdentityStore } from '@/domains/identity/store'
 import { useMe } from '@/domains/identity/queries'
 import { logout as logoutApi } from '@/domains/identity/api'
 import { queryClient } from '@/boot/api'
 import { useVilla, clearStoredVilla } from '@/composables/useVilla'
 import { homeForRole } from '@/router/guards'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
 const { t } = useI18n()
+const $q = useQuasar()
 const router = useRouter()
 const route = useRoute()
 const identityStore = useIdentityStore()
 const { villa } = useVilla()
-
-const showLogoutDialog = ref(false)
-const loggingOut = ref(false)
 
 const { data: freshUser } = useMe()
 
@@ -74,8 +52,21 @@ watch(freshUser, (newUser) => {
   }
 })
 
+function openLogoutDialog(): void {
+  $q.dialog({
+    component: ConfirmDialog,
+    componentProps: {
+      title: t('nav.logout_title'),
+      message: t('nav.logout_message'),
+      actionLabel: t('nav.logout'),
+      destructive: true,
+    },
+  }).onOk(() => {
+    void doLogout()
+  })
+}
+
 async function doLogout(): Promise<void> {
-  loggingOut.value = true
   try {
     await logoutApi()
   } catch {
@@ -84,8 +75,6 @@ async function doLogout(): Promise<void> {
   await identityStore.clearSession()
   clearStoredVilla()
   queryClient.clear()
-  showLogoutDialog.value = false
-  loggingOut.value = false
   void router.push('/login')
 }
 </script>
@@ -110,11 +99,6 @@ async function doLogout(): Promise<void> {
 
 .app-toolbar__logout {
   color: var(--color-on-surface-variant);
-}
-
-.logout-dialog {
-  min-width: 280px;
-  border-radius: $rounded-lg;
 }
 
 // Desktop: centred surface box, sticky header inside it.

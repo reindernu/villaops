@@ -18,11 +18,13 @@
       "server": "Something went wrong. Please try again."
     }
   },
+  "confirm": {
+    "cancel": "Cancel"
+  },
   "nav": {
     "logout": "Log out",
-    "logout_confirm": "Are you sure you want to log out?",
-    "logout_cancel": "Cancel",
-    "logout_confirm_btn": "Log out"
+    "logout_title": "Log out?",
+    "logout_message": "You'll need to sign in again to view villas and tasks."
   },
   "page": {
     "today": "Today",
