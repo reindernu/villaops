@@ -150,8 +150,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-light-surface text-light-on-surface font-body">
-  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-light-primary text-light-on-surface font-body">
+  <div class="min-h-[1024px] w-full max-w-[1024px] mx-auto flex bg-light-surface shadow-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Left Navigation Drawer -->
     <aside class="w-64 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant p-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -186,12 +186,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </a>
         </nav>
       </div>
-      <div class="px-sm pt-lg border-t border-light-outline-variant flex items-center gap-sm">
-        <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">DK</div>
-        <div>
-          <div class="font-label text-label-lg">Dewi K.</div>
-          <div class="font-label text-label-md text-light-on-surface-variant">Operations Lead</div>
-        </div>
+      <div class="px-sm pt-lg border-t border-light-outline-variant flex items-center justify-between gap-sm">
+        <button type="button" aria-label="Account menu" class="flex items-center gap-sm text-left min-h-tap-min rounded px-xs hover:bg-light-surface-container-low flex-1 min-w-0">
+          <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">DK</div>
+          <div class="min-w-0">
+            <div class="font-label text-label-lg text-light-on-surface truncate">Dewi K.</div>
+            <div class="font-label text-label-md text-light-on-surface-variant truncate">Operations Lead</div>
+          </div>
+        </button>
+        <button type="button" aria-label="Log out" title="Log out" class="w-tap-min h-tap-min rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-error shrink-0">
+          <span class="material-symbols-rounded text-[20px]" aria-hidden="true">logout</span>
+        </button>
       </div>
     </aside>
 
@@ -219,7 +224,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </header>
 
       <!-- Two-Column Dashboard Content -->
-      <main class="flex-1 py-xl flex flex-col gap-2xl max-w-[1024px]">
+      <main class="flex-1 py-xl flex flex-col gap-2xl w-full max-w-[1024px] mx-auto">
 
         <!-- Attention Banner -->
         <section class="mx-xl px-lg py-md bg-light-status-requested-bg border-y border-light-outline-variant/60 flex items-center justify-between">

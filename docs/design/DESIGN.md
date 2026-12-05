@@ -3,6 +3,8 @@ name: "Bali Villa Ops — Design System"
 description: "Calm, sunlight-legible mobile-first design system for Bali villa management and field staff operations, built for Vue + Quasar."
 ---
 
+> **Changed 5 Dec 2026 (desktop framing and account).** From 1024px the app sits in a centred shell, at most `1024px` wide, on a `primary` backdrop, with a white header; Login is a card on that backdrop. Dark backdrop and account rules are recorded for later steps.
+>
 > **Changed 5 Dec 2026 (login screen components).** Login screen component mapping added to Quasar Component Mapping: filled inputs, unelevated primary button labelled "Sign in", password show/hide via `:type` binding, inline `error` prop for field-level messages.
 >
 > **Changed 3 Dec 2026 (logins and design files).** This file is the design tokens file. No separate tokens file exists. Cards are allowed from 1024px; the flat-list rule applies below 1024px only.
@@ -23,15 +25,19 @@ Follow these rules on every screen without exception:
 - **Calendar bars:** All stay bars share the same fixed height (`24px`), `4px` radius, semantic tinted fill (`status-*-bg`), and `1px` border (`status-*`), with `status-*-text` for the label. `Requested` bars use a `1px dashed` border.
 - **Status:** Every status indicator must include a text label alongside its colour and icon—never colour alone.
 - **Readability & currency:** Staff-facing text is at least `14px` (`body-md` / `label-lg`). Indonesian Rupiah (`Rp 450.000`) uses `tabular-nums` and never wraps (`white-space: nowrap`).
-- **Dark mode:** Uses the `dark` colour set verbatim with identical layout, spacing, and content—no new borders or surface containers.
+- **Dark mode:** Uses the `dark` colour set verbatim with identical layout, spacing, and content—no new borders or surface containers beyond the desktop shell's side borders. From 1024px the backdrop around the shell is `primary-container` (`#1B5E4A`); the shell is `surface` with `outline-variant` side borders and a `surface-container-low` header. (Later step.)
+- **Desktop framing (from 1024px):** The whole shell (header and workspace, later also the `256px` left drawer) is at most `1024px` wide, centred, full window height, on `surface` with a soft shadow. The backdrop around it is `primary` (`#004534`). The header sits inside the shell, white (`surface-container-lowest`) with a `1px` `outline-variant` bottom line.
+- **Account (later step):** Account is never a bottom tab. Mobile places an initials avatar button in the top-right header that opens an Account bottom sheet; desktop places a profile popover and a standalone `logout` icon in the sidebar footer. `Log out` always asks for confirmation.
+- **Login:** Flat and cardless below 1024px. From 1024px a centred `surface` card with `16px` radius and soft shadow on the `primary` backdrop. No sign-up and no social login.
 - **Screen states:** Every screen must handle four states: loading (`q-skeleton`), empty, error (with retry action), and offline (with sync status notice).
 
 ## Quasar Component Mapping
 
 | UI element | Quasar component | Rule |
 | --- | --- | --- |
-| Page shell & top bar | `q-layout`, `q-header`, `q-page` | Flat `surface` background, `16px` horizontal padding, no header drop shadow. |
+| Page shell & top bar | `q-layout`, `q-header`, `q-page` | Flat `surface` background, `16px` horizontal padding, no header drop shadow. From 1024px: centred shell, max `1024px`, white header with bottom line. |
 | Bottom navigation | `q-footer`, `q-tabs`, `q-tab` | Fixed bottom bar on `surface`, active tab uses `primary` ink and icon. |
+| Account & log out (later step) | `q-avatar`, `q-menu`, `q-dialog` | Mobile top-right avatar opens a bottom sheet; desktop sidebar footer opens a popover plus a standalone `logout` icon; `Log out` always opens a confirmation `q-dialog`. |
 | Section list & rows | `q-list`, `q-item`, `q-separator` | Full-width flat rows (`min-height: 44px`) below 1024px, no cards; cards allowed from 1024px. Use `q-separator inset` (`outline-variant`). |
 | Form inputs & selects | `q-input`, `q-select` (`filled`) | Always `filled` on `surface-container-low`, `10px` radius, no `outlined` prop or heavy border. |
 | Filter & choice chips | `q-chip` | Unselected: tinted fill, no border. Selected: solid `primary` fill, `on-primary` text, check icon. |
@@ -42,7 +48,7 @@ Follow these rules on every screen without exception:
 | Notices & access notes | `q-banner` | Tinted container (`surface-container-low` or semantic `-bg`), `12px` radius, `14px+` text. |
 | Calendar stay bars | Evaluate QCalendar before building a custom component (check half-day bars) | Fixed `24px` height, `4px` radius, `status-*-bg` fill, `status-*-text` label, `1px` `status-*` border (`dashed` for `Requested`). |
 | Loading, empty, error, offline | `q-skeleton`, `q-banner`, `q-btn` | Every screen implements all 4 states; error/offline banners include a retry or sync action. |
-| Login screen | `q-input` (filled, with password toggle via `:type` binding and an icon-slot button), `q-btn` (unelevated primary, label "Sign in") | No "Remember me" checkbox. No "Forgot password?" link. Field-level errors use `q-input` `:error` and `:error-message` props. Form-level errors (wrong credentials, 429, server error, offline) render as plain text above the submit button. |
+| Login screen | `q-input` (filled, with password toggle via `:type` binding and an icon-slot button), `q-btn` (unelevated primary, label "Sign in") | No "Remember me" checkbox. No "Forgot password?" link. Field-level errors use `q-input` `:error` and `:error-message` props. Form-level errors (wrong credentials, 429, server error, offline) render as plain text above the submit button. Flat below 1024px; card from 1024px. No sign-up or social login. |
 
 ## Colors
 
@@ -210,7 +216,7 @@ typography:
 
 ## Layout & Spacing
 
-Mobile screens target `390px` width with `16px` horizontal page padding and a `4px` base grid (`4px`, `8px`, `12px`, `16px`, `24px`, `32px`). All interactive tap targets (buttons, list rows, chips, tab items) are at least `44px` tall. Desktop (`1280px`) uses a persistent `256px` left navigation drawer (`q-drawer`) paired with a two-column grid (`24px` gutter).
+Mobile screens target `390px` width with `16px` horizontal page padding and a `4px` base grid (`4px`, `8px`, `12px`, `16px`, `24px`, `32px`). All interactive tap targets (buttons, list rows, chips, tab items) are at least `44px` tall. From 1024px a centred shell, at most `1024px` wide, is framed by `primary` in light mode and `primary-container` in dark mode. Later, the shell holds a persistent `256px` left navigation drawer (`q-drawer`) paired with a two-column grid (`24px` gutter).
 
 ```yaml
 spacing:
@@ -225,7 +231,7 @@ spacing:
 
 ## Elevation & Depth
 
-Screens below 1024px are flat on `surface` with full-width list rows separated by faint `1px` inset dividers (`outline-variant`) and `32px` section spacing—no cards and no drop shadows on page content. Cards are allowed from 1024px. Only floating action buttons (`q-fab`), bottom sheets (`q-dialog`), and sticky action bars use subtle ambient elevation.
+Screens below 1024px are flat on `surface` with full-width list rows separated by faint `1px` inset dividers (`outline-variant`) and `32px` section spacing—no cards and no drop shadows on page content. Cards are allowed from 1024px, and the desktop shell and login card have a soft shadow. Below 1024px, only floating action buttons (`q-fab`), bottom sheets (`q-dialog`), and sticky action bars use subtle ambient elevation.
 
 ## Shapes
 
