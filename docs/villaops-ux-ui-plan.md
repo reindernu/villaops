@@ -1,5 +1,7 @@
 # VillaOps: UX/UI Plan (Quasar, mobile-first)
 
+> **Changed 5 Dec 2026 (login screen spec).** Login screen documented as built: no "Remember me" or "Forgot password?", button "Sign in", inline error messages for all states (section 2).
+>
 > **Changed 3 Dec 2026 (logins and design files).** All roles log in with email and password. Magic link and PIN login for staff removed. Signed owner links removed. Staff logs in now; staff screens (Today, Week, Me) are at stage C.
 >
 > **Changed 29 Nov 2026.** MVP scope from the roadmap: two roles (manager = the management company, all input; owner = read-only), one villa, no villa switcher. Manager tabs become Today · Calendar · Costs · Money · More; new pages for receipt capture, the cost form with prefilled cost items, and the payout CSV upload; the invoice PDF is generated at month close. Holds, website requests, rate plans, tasks, the staff app and notifications are **later** (stages B and C); their specs below are kept for then. Sections 1, 2, 6.1, 6.2, 6.3, 7, 9 and 10 were updated; the rest is unchanged.
@@ -43,6 +45,20 @@ Every role logs in. All use the same API (Sanctum tokens); the role decides whic
 | Manager | Email and password (passkey later) | Full access on phone and laptop. |
 | Staff (screens at stage C) | Email and password | Logs in now and sees one empty screen. Staff screens (Today, Week, Me) come at stage C. Long-lived device token. |
 | Owner | Email and password | Read-only: no write endpoints at all. |
+
+#### Login screen (as built)
+
+App name: **VillaOps**. Fields: email (type `email`), password with show/hide toggle. Submit button label: **Sign in**. No "Remember me" checkbox. No "Forgot password?" link.
+
+| State | Message shown |
+|---|---|
+| Empty field on submit | Below the field: "Email is required" / "Password is required" |
+| Wrong credentials | Form level: "Incorrect email or password" |
+| Too many attempts (429) | Form level: "Too many attempts. Try again later." |
+| Offline | Form level: "You appear to be offline" |
+| Server error (5xx) | Form level: "Something went wrong. Please try again." |
+
+All messages are inline, never modal. The screen has four states: default, loading (request in flight), error (failed attempt), offline. See `src/domains/identity/pages/LoginPage.vue`.
 
 ---
 

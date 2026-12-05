@@ -3,6 +3,8 @@ name: "Bali Villa Ops — Design System"
 description: "Calm, sunlight-legible mobile-first design system for Bali villa management and field staff operations, built for Vue + Quasar."
 ---
 
+> **Changed 5 Dec 2026 (login screen components).** Login screen component mapping added to Quasar Component Mapping: filled inputs, unelevated primary button labelled "Sign in", password show/hide via `:type` binding, inline `error` prop for field-level messages.
+>
 > **Changed 3 Dec 2026 (logins and design files).** This file is the design tokens file. No separate tokens file exists. Cards are allowed from 1024px; the flat-list rule applies below 1024px only.
 
 ## Overview
@@ -40,6 +42,7 @@ Follow these rules on every screen without exception:
 | Notices & access notes | `q-banner` | Tinted container (`surface-container-low` or semantic `-bg`), `12px` radius, `14px+` text. |
 | Calendar stay bars | Evaluate QCalendar before building a custom component (check half-day bars) | Fixed `24px` height, `4px` radius, `status-*-bg` fill, `status-*-text` label, `1px` `status-*` border (`dashed` for `Requested`). |
 | Loading, empty, error, offline | `q-skeleton`, `q-banner`, `q-btn` | Every screen implements all 4 states; error/offline banners include a retry or sync action. |
+| Login screen | `q-input` (filled, with password toggle via `:type` binding and an icon-slot button), `q-btn` (unelevated primary, label "Sign in") | No "Remember me" checkbox. No "Forgot password?" link. Field-level errors use `q-input` `:error` and `:error-message` props. Form-level errors (wrong credentials, 429, server error, offline) render as plain text above the submit button. |
 
 ## Colors
 

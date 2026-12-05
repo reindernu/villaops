@@ -53,6 +53,29 @@ app/Domains/
 
 **Tests**: `tests/Arch/ArchTest.php` · `tests/Policy/RoleMatrixTest.php`
 
+## Test seeding and env keys
+
+`tests/TestCase.php` `setUp()` runs `CurrencySeeder` and `RoleSeeder` before every test. It does **not** run `AgapanthusSeeder`; tests that need seeded users use `UserFactory` with `->assignRole()`.
+
+`AgapanthusSeeder` reads account and login details from `VILLAOPS_*` env keys (never hard-coded values):
+
+| Key | Purpose |
+|---|---|
+| `VILLAOPS_ACCOUNT_NAME` | Account name |
+| `VILLAOPS_PROPERTY_NAME` | Property name |
+| `VILLAOPS_SUPERUSER_NAME` | Superuser display name |
+| `VILLAOPS_SUPERUSER_EMAIL` | Superuser email |
+| `VILLAOPS_SUPERUSER_PASSWORD` | Superuser password (≥ 12 chars) |
+| `VILLAOPS_MANAGER_NAME` | Manager display name |
+| `VILLAOPS_MANAGER_EMAIL` | Manager email |
+| `VILLAOPS_MANAGER_PASSWORD` | Manager password |
+| `VILLAOPS_STAFF_NAME` | Staff display name |
+| `VILLAOPS_STAFF_EMAIL` | Staff email |
+| `VILLAOPS_STAFF_PASSWORD` | Staff password |
+| `VILLAOPS_OWNER_NAME` | Owner display name |
+| `VILLAOPS_OWNER_EMAIL` | Owner email |
+| `VILLAOPS_OWNER_PASSWORD` | Owner password |
+
 ## API list (plan section 8)
 
 The API (`api/`) follows one shape for every endpoint. No exceptions for simple resources.

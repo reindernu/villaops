@@ -1,5 +1,7 @@
 # VillaOps: Database Schema and ERD
 
+> **Changed 5 Dec 2026 (owner-paid costs, step 2 columns).** Section 1: step 2 marker added listing tables migrated in the skeleton; `audit_logs` convention note updated. Section 12: new posting rule — an expense with `paid_by = owner` posts nothing, taking precedence over the bearer-based rules. Section 14: `audit_logs` migration moved to step 4 (Expenses).
+>
 > **Changed 3 Dec 2026 (logins and design files).** `users`: role column removed (roles live in the spatie/laravel-permission tables); `email` is `citext NOT NULL` unique across all accounts; `password` is `NOT NULL` for every role; phone is not used for login. `personal_access_tokens`: `revoked_at` removed, `abilities` column stays unused, 90-day lifetime, logout deletes the token. `login_challenges` and `access_links` tables removed. Role enum adds `superuser`. Sections 3, 6, 7, 8 and 14 updated to reflect the domain names `Shared/Identity/Property` and `Money`.
 >
 > **Changed 29 Nov 2026.** Aligned with the roadmap and the money model. Main changes: PostgreSQL settled; `property_id` on every villa-scoped table (including `booking_payments`, `payout_imports`, `payout_import_rows`, `owner_payouts`); per-villa settings on `properties` (fee rule, PB1 rate 0%, float 5,000,000 IDR, payout CSV mapping); payout CSV import reworked as the source of income (payout date, reservation-number matching, row `dedupe_key`, file hash); new `payment_fee` ledger type; prefilled `cost_items` without a price; `owner_payouts` and the running owner balance are in the first build; the management fee posts once at finalize; statements carry opening balance, payouts and closing balance; revenue no longer posts when a booking becomes `booked`. Hold, staff and notification tables stay in the schema but are marked **later**. The MVP runs one account and one villa; nothing here assumes only one. Later on 29 Nov: `expenses` aligned with the extractor's receipt JSON (drafts may lack amount and category, new `merchant_name`, a mapping table under 6.2, JPEG conversion for receipt photos).
@@ -46,8 +48,9 @@ Reading the column lists: `name type` is NOT NULL unless the type ends in `?`. `
 | Timestamps | `created_at timestamptz`, `updated_at timestamptz` on mutable tables. Append-only tables have `created_at` only. |
 | Deletion | No soft deletes on financial or operational records. Use a status (`cancelled`, `voided`, `archived`). Master data uses `archived_at timestamptz?`. |
 | Emails | `citext` extension so `A@x.com` and `a@x.com` are the same. |
-| Audit | Every Action writes `audit_logs`. Ledger and event tables are append-only. |
+| Audit | Every Action writes `audit_logs` once the table exists (step 4, Expenses). Ledger and event tables are append-only. |
 | Files | Spatie MediaLibrary `media` table (uuid morph). Receipts, task photos, PDFs and payout files are media rows. |
+| Step 2 marker | Tables migrated in the step 2 (skeleton + auth) migrations: `currencies`, `accounts`, `users`, `personal_access_tokens`, permission package tables (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`), `properties`, `property_user`. All other tables follow their domain step or are marked **later**. Within step 2 tables, columns that belong to a later feature are listed here for the design but may be added in a later migration. |
 
 Morph aliases (short names): `booking`, `expense`, `task`, `property`, `statement`, `invoice`, `payout_import`, `user`.
 
@@ -1513,6 +1516,7 @@ Revenue is cash basis: it counts on the date the money arrives (the payout date)
 | PB1, only if `pb1_rate_bp` > 0 | `tax` -amount, party `tax_authority` (Agapanthus: rate 0, nothing posts) | Same as the revenue |
 | Refund | `adjustment` -amount | Date paid back |
 | Booking cancelled | Nothing, unless money had arrived: then a refund `adjustment` | Date paid back |
+| Expense confirmed (`paid_by = owner`, any bearer) | **Nothing.** No ledger entry is posted. Owner-paid costs never appear in the owner balance, statement, PDF or management fee. This takes precedence over the bearer rules below. Superuser-only to create or see. | n/a |
 | Expense confirmed (bearer owner) | `expense` -amount | `incurred_on` |
 | Expense confirmed (bearer manager) | `expense` recorded with party `manager`, outside the owner's net | `incurred_on` |
 | Statement built (preview) | **Nothing.** It can be rebuilt any number of times | |
@@ -1556,7 +1560,7 @@ At this data size, avoid extra indexes until a query needs one; every index slow
 - Migration order follows the dependency rule: Shared, Identity, Property, Booking, Operations, Money, then constraints that point backwards (for example `ledger_periods.statement_id`).
 - Use real Postgres in tests so constraints, triggers and `ILIKE` behave like production.
 - Tests to write with the schema: overlapping booking insert fails, ledger update and delete fail, posting into a locked period fails, finalized statement edits fail, duplicate `dedupe_key` fails, the same payout CSV imported twice posts nothing new, finalizing twice posts one fee, villa A's owner cannot read villa B's rows, and the October 2026 golden test. Concurrent holds produce one winner (later, with holds).
-- MVP migrations: Shared and Identity (without notifications), Property, Booking (without rate plans), Money: Costs (with `cost_items`), Ledger (with payout imports), Statements (with `owner_payouts`, without `management_invoices`). Seed Agapanthus: account, property with settings, commission rule 1500 bp `net_of_ota`, PB1 tax type at 0, cost categories and prefilled cost items.
+- MVP migrations: Shared and Identity (without notifications), Property, Booking (without rate plans), Money: Costs (with `cost_items`), Ledger (with payout imports), Statements (with `owner_payouts`, without `management_invoices`). The `audit_logs` table is in step 4 (Expenses); steps 2 and 3 do not write audit entries. Seed Agapanthus: account, property with settings, commission rule 1500 bp `net_of_ota`, PB1 tax type at 0, cost categories and prefilled cost items.
 
 ---
 

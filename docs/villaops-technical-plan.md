@@ -1,5 +1,7 @@
 # VillaOps: Technical Plan
 
+> **Changed 5 Dec 2026 (owner-paid costs, corrections).** New decision D32: expenses with `paid_by = owner` post no ledger entry and are invisible to the owner login; superuser-only (section 7, section 10). D8: `spatie/laravel-permission` corrected to `^8.5` (not v7); `User` and `Account` are not wrapped in the `BelongsToAccount` global scope. D22: `audit_logs` is not migrated until step 4 (Expenses). D24: the fetch exception is an inline `// eslint-disable-next-line` comment in `src/boot/api.ts`. D26: specific login rate limits added.
+>
 > **Changed 3 Dec 2026 (logins and design files).** All roles (superuser, manager, staff, owner) log in with email and password. Magic-link and PIN login removed from Identity Actions and the PWA identity domain. `docs/design/` holds `DESIGN.md` (style guide and design tokens) and `stitch/` (HTML, for looks only); no screenshots and no separate tokens file. D7, D19, D26, section 4.1 and section 5 updated.
 >
 > **Changed 3 Dec 2026 (domain layout and logins).** Domains are now `Shared`, `Identity`, `Property`, `Booking`, `Operations` and `Money`; they replace `Core`, `Costs`, `Ledger` and `Statements`. Each domain holds its own files, including routes, migrations, factories and seeders (3.1, 4.1, 5). Migrations use normal Laravel timestamp names. The PWA mirrors the domains in `src/domains/`, with types per domain (3.3, 6). Visual design comes from Google Stitch in `docs/design/`, for looks only (D19). Logins are needed for superuser, manager, staff and owner (D7, D8). Device tokens and the request flow are unchanged. Decisions 3 and 25 to 31 in section 10 are closed: package roles only, a superuser, staff logins now, tests inside domains. These are design rules; existing code is unverified.
@@ -547,8 +549,8 @@ Each entry: decision, why, what was rejected, and when to revisit.
 
 ### D8. Roles and access: `spatie/laravel-permission`, policies, and property assignment (changed 3 Dec 2026)
 
-- **Decision:** `spatie/laravel-permission` (v7) is installed in the skeleton. Its migration and config are not published until the migration step. Chosen by Reinder on 2 Dec 2026; the reason is not recorded here.
-- **How:** policies per model, a `property_user` pivot controlling which villas a user may see, and a global scope on every domain model so account and property scoping cannot be forgotten.
+- **Decision:** `spatie/laravel-permission` (^8.5) is installed in the skeleton. Its migration and config are not published until the migration step. Chosen by Reinder on 2 Dec 2026; the reason is not recorded here.
+- **How:** policies per model, a `property_user` pivot controlling which villas a user may see, and a global scope on every domain model except `User` and `Account` (the scope roots, not the scoped objects) so account and property scoping cannot be forgotten.
 - **Needed at the migration step:** users have UUID v7 keys, and the package expects integer user keys by default, so its migration needs a UUID type for the model column and `model_morph_key` set to match. The package's teams mode stays off.
 - **Roles:**
   - **superuser:** Reinder; always exists. Passes every Policy, but never bypasses Action rules or database constraints.
@@ -673,7 +675,7 @@ Database queue driver in the MVP; Redis and Horizon once volume justifies them. 
 
 ### D22. Concurrency, audit and data retention
 
-- Audit trail on tasks, expenses, bookings and statements: who did what and when, written inside the Action.
+- Audit trail on tasks, expenses, bookings and statements: who did what and when, written inside the Action. The `audit_logs` table is migrated in step 4 (Expenses); Actions written before that step do not write audit entries.
 - Guest personal data is kept minimal (name, contact, dates), with a retention rule decided before launch, because guests may come from the EU.
 
 ### D23. Testing strategy
@@ -799,7 +801,7 @@ export default [
 ]
 ```
 
-The raw-`fetch` ban enforces the rule that the typed client is the only way to call the API. The API client wrapper file is the single exception. Once a client is generated, exclude its output from ESLint and Prettier.
+The raw-`fetch` ban enforces the rule that the typed client is the only way to call the API. The single exception is `src/boot/api.ts`, where an inline `// eslint-disable-next-line no-restricted-syntax` comment suppresses the rule at the one `fetch` call. Once a client is generated, exclude its output from ESLint and Prettier.
 
 `.prettierrc`:
 
@@ -872,7 +874,7 @@ Exempt `src/css/quasar.variables.scss` with an override, since that file is wher
 
 ### D26. Security baseline
 
-- Rate limiting per token and per IP, stricter on login and on the public group once it exists, and on the extraction endpoint, since every uncached call spends provider quota.
+- Rate limiting per token and per IP. Login endpoint: 5 attempts per minute per email+IP pair, 20 per hour per email address, 20 per minute per IP. Stricter on the public API group once it exists, and on the extraction endpoint, since every uncached call spends provider quota.
 - Strict CSP, no third-party scripts in the PWA, HTTPS only, secure headers.
 - Receipts and PDFs only through signed URLs.
 - Owner and staff scoping tested by the policy matrix.
@@ -907,6 +909,16 @@ Exempt `src/css/quasar.variables.scss` with an override, since that file is wher
   5. Check that the route still appears in the generated OpenAPI spec.
 - **Unverified (check at conversion time):** Scramble support for Action-class routes; the package's current Laravel 13 support; `run()` and `make()` behaviour.
 - **Rejected:** installing the package now for consistency with another project (the technical gain here is small); logic in controllers or models (breaks D27); a `BaseAction` wrapper around `handle()` (bypassed by the package).
+
+### D32. Owner-paid costs: `paid_by = owner` posts no ledger entry (closed 5 Dec 2026)
+
+- **Decision:** an expense where `paid_by = owner` posts no ledger entry when confirmed, regardless of its `bearer`. Owner-paid costs are invisible to the owner balance, the owner statement, the PDF and the management fee calculation.
+- **Who may access them:** superuser only. The manager cannot list, open, create or modify an expense with `paid_by = owner`. The owner login never sees them. Only the superuser gets the "paid by me" choice in the expense form.
+- **Why:** these are costs the owner pays directly, not through the management float. Including them in the managed-account ledger would corrupt the owner balance and inflate the fee basis.
+- **Corrections:** void the expense and create a new one, same as for other expenses. No second table or ledger track.
+- **Required tests:** (a) confirming an expense with `paid_by = owner` posts zero ledger entries; (b) the manager cannot list, open or set `paid_by = owner` on any expense.
+- **Later, not in step 4:** a summary screen showing the villa's result minus owner-paid costs for a period.
+- **Relationship to bearer rules:** `paid_by = owner` takes precedence. The bearer-based posting rules in database schema section 12 apply only when `paid_by != owner`.
 
 ---
 
@@ -1008,3 +1020,4 @@ After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner lo
 | 29 | ~~Staff login~~ | **Closed 3 Dec 2026: email and password now, one empty screen** |
 | 30 | ~~Email uniqueness~~ | **Closed 3 Dec 2026: unique across all accounts** |
 | 31 | ~~Token lifetime~~ | **Closed 3 Dec 2026: 90 days** |
+| 32 | ~~Owner-paid costs: `paid_by = owner` posts no ledger entry~~ | **Closed 5 Dec 2026: confirmed (D32)** |
