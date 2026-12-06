@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH for private Composer package
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.EXTRACTOR_DEPLOY_KEY }}" > ~/.ssh/extractor_deploy_key
+          chmod 600 ~/.ssh/extractor_deploy_key
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C8okz4Il28zxGHSe' >> ~/.ssh/known_hosts
+          printf '%s\n' 'Host github.com' >> ~/.ssh/config
+          printf '%s\n' '  IdentityFile ~/.ssh/extractor_deploy_key' >> ~/.ssh/config
+          printf '%s\n' '  StrictHostKeyChecking yes' >> ~/.ssh/config
+          chmod 600 ~/.ssh/config
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+
+      - name: Prepare .env
+        working-directory: api
+        run: cp .env.example .env
+
+      - name: Install dependencies
+        working-directory: api
+        run: composer install --prefer-dist --no-interaction
+
+      - name: Run composer check
+        working-directory: api
+        run: composer check
+
+  pwa:
+    name: PWA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        working-directory: pwa
+        run: npm ci
+
+      - name: Check
+        working-directory: pwa
+        run: npm run check
+
+      - name: Build
+        working-directory: pwa
+        run: npm run build

@@ -1,0 +1,35 @@
+name: Security Audit
+
+on:
+  pull_request:
+  schedule:
+    - cron: '0 9 * * 1'  # Monday 09:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+
+      - name: composer audit (from lock file)
+        working-directory: api
+        run: composer audit --locked
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: npm audit (critical only)
+        working-directory: pwa
+        run: npm audit --audit-level=critical

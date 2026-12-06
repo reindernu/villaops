@@ -56,6 +56,15 @@ ddev composer <args>                        # Composer (uses composer_root: api)
 - `tests/Arch/ArchTest.php`, `tests/Policy/RoleMatrixTest.php`
 - `database/seeders/` — CurrencySeeder, RoleSeeder, AgapanthusSeeder
 
+## CI
+
+Two workflows run on GitHub Actions (free tier, within the free allowance):
+
+- `.github/workflows/ci.yml` — triggers on push to `dev` and `main`; cancels superseded runs on the same branch. API job: PHP 8.4, `composer install`, `composer check` (Pint + Larastan + `composer audit`). PWA job: Node 24, `npm ci`, `npm run check`, `npm run build`. The private Composer package is fetched via the repo secret `EXTRACTOR_DEPLOY_KEY` (read-only SSH deploy key for `reindernu/laravel-data-extractor`).
+- `.github/workflows/security-audit.yml` — triggers on pull requests and every Monday 09:00 UTC. Runs `composer audit --locked` and `npm audit --audit-level=critical`. No deploy key needed (audit reads the lock file without installing packages).
+
+The workflows cannot run until `dev` or `main` is pushed to the remote.
+
 ## What is NOT built yet
 
 - Booking, Costs, Ledger, Operations, Statements domains
