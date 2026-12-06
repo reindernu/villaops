@@ -36,9 +36,11 @@ jobs:
           php-version: '8.4'
           tools: composer
 
-      - name: Prepare .env
+      - name: Prepare .env and cache directory
         working-directory: api
-        run: cp .env.example .env
+        run: |
+          cp .env.example .env
+          mkdir -p bootstrap/cache
 
       - name: Install dependencies
         working-directory: api
@@ -61,6 +63,10 @@ jobs:
 
       - name: Install dependencies
         working-directory: pwa
+        run: npm ci
+
+      - name: Install src-pwa dependencies
+        working-directory: pwa/src-pwa
         run: npm ci
 
       - name: Check
