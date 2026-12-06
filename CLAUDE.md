@@ -24,6 +24,8 @@ ddev exec -d /var/www/html/pwa <command>   # PWA commands
 ddev composer <args>                        # Composer (uses composer_root: api)
 ```
 
+PWA build: `quasar build -m pwa` (called by `npm run build`); output: `pwa/dist/pwa/`.
+
 ## Git rules
 
 - Never push to any remote.
