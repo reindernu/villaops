@@ -67,6 +67,18 @@ Two workflows run on GitHub Actions (free tier, within the free allowance):
 
 The workflows cannot run until `dev` or `main` is pushed to the remote.
 
+## Deploy
+
+Two `workflow_dispatch` workflows deploy the app manually from GitHub Actions:
+
+- `.github/workflows/deploy-staging.yml` — allowed branches: `dev`, `feature/*`, `hotfix/*`
+- `.github/workflows/deploy-production.yml` — allowed branches: `main`, `hotfix/*`
+
+Each workflow rsyncs the source to the server and runs `deploy/release.sh` over SSH. The script builds the PWA on the server, installs Composer deps, runs migrations, and flips the symlink atomically. See `deploy/README.md` for one-time setup and operating procedures.
+
+**Secret:** `DEPLOY_SSH_KEY` (SSH private key for the server as `reinder`)
+**Variables:** `STAGING_HOST`, `PRODUCTION_HOST`
+
 ## What is NOT built yet
 
 - Booking, Costs, Ledger, Operations, Statements domains

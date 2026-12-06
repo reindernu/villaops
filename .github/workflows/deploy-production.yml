@@ -1,0 +1,57 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout dispatched branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Verify branch is allowed
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          if [[ "$BRANCH" != "main" && "$BRANCH" != hotfix/* ]]; then
+            echo "ERROR: Production deploys must be triggered from 'main' or a 'hotfix/*' branch. Got: $BRANCH"
+            exit 1
+          fi
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ vars.PRODUCTION_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Rsync source to server
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            --exclude-from=.syncignore \
+            ./ \
+            reinder@${{ vars.PRODUCTION_HOST }}:/tmp/villaops-src-production/
+
+      - name: Run release script on server
+        run: |
+          ssh -i ~/.ssh/deploy_key reinder@${{ vars.PRODUCTION_HOST }} \
+            "bash /tmp/villaops-src-production/deploy/release.sh /var/www/villaops/production production"
+
+      - name: On failure
+        if: failure()
+        run: |
+          echo "Production deploy failed. Check the SSH output above."
+          echo "If you see 'Deploy failed after maintenance mode started', the site is in maintenance — run 'artisan up' manually from current/api."
+          echo "If no such message appears, the live site is untouched."
