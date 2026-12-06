@@ -12,14 +12,14 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 ## Where to find what
 
-| What                | Where                                     |
-| ------------------- | ----------------------------------------- |
-| Pages               | `domains/<domain>/pages/` (role pages); `pages/` (Today, Overview, 404) |
-| UI components       | `components/`                             |
-| Server data         | `domains/<domain>/queries.ts`             |
-| Shared behaviour    | `composables/`                            |
-| State               | `stores/` (Pinia) or `domains/*/store.ts` |
-| Colors              | `src/css/quasar.variables.scss`           |
+| What             | Where                                                                   |
+| ---------------- | ----------------------------------------------------------------------- |
+| Pages            | `domains/<domain>/pages/` (role pages); `pages/` (Today, Overview, 404) |
+| UI components    | `components/`                                                           |
+| Server data      | `domains/<domain>/queries.ts`                                           |
+| Shared behaviour | `composables/`                                                          |
+| State            | `stores/` (Pinia) or `domains/*/store.ts`                               |
+| Colors           | `src/css/quasar.variables.scss`                                         |
 
 ## What is built (step 2, PWA part)
 
