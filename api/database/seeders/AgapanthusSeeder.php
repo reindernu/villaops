@@ -23,6 +23,18 @@ class AgapanthusSeeder extends Seeder
         $propertyName = config('villaops.property_name');
         $this->require('VILLAOPS_PROPERTY_NAME', $propertyName);
 
+        $emails = [];
+        foreach (['superuser', 'manager', 'staff', 'owner'] as $key) {
+            $email = strtolower(trim((string) (config("villaops.{$key}.email") ?? '')));
+            foreach ($emails as $otherKey => $otherEmail) {
+                if ($email !== '' && $email === $otherEmail) {
+                    throw new \RuntimeException("Roles {$key} and {$otherKey} share the same login email.");
+                }
+            }
+            $emails[$key] = $email;
+        }
+        unset($emails);
+
         $account = Account::firstOrCreate(
             ['slug' => Str::slug((string) $accountName)],
             ['name' => $accountName, 'base_currency' => 'IDR', 'timezone' => 'Asia/Makassar'],
