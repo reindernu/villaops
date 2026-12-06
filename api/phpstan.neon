@@ -9,8 +9,8 @@ parameters:
         - app/Domains/Property/Tests
         - tests/Arch
         - tests/Policy
-        - tests/Feature
-        - tests/Unit
+        - tests/Feature(?)
+        - tests/Unit(?)
         - tests/Pest.php
     level: 6
     treatPhpDocTypesAsCertain: false
