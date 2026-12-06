@@ -181,4 +181,23 @@ chmod +x .git/hooks/pre-push
 
 ## Nginx
 
-Nginx configuration is set up in the next deploy step.
+Copy each file to sites-available under the same name, symlink into sites-enabled, then test and reload:
+
+```bash
+sudo cp deploy/nginx/villaops-staging.conf /etc/nginx/sites-available/
+sudo cp deploy/nginx/villaops-production.conf /etc/nginx/sites-available/
+sudo ln -s /etc/nginx/sites-available/villaops-staging.conf /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/villaops-production.conf /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+`sudo nginx -t` and `sudo systemctl reload nginx` require the sudo password. The passwordless sudo covers only `php8.4-fpm` reload and `supervisorctl`.
+
+**Checks after the first staging deploy:**
+
+1. `curl -sI https://villaops-staging.villaagapanthus.com/` — the response must include `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security`, and `Cache-Control: no-cache`.
+2. `curl -sI https://villaops-staging.villaagapanthus.com/sw.js` — must show `Cache-Control: no-cache`.
+3. `curl -s -X POST https://villaops-staging.villaagapanthus.com/api/v1/auth/login` — must return a JSON response (422 validation error), not an HTML page. This confirms PHP is handling the `/api/` prefix.
+
+If the CSP causes problems on staging, report the exact browser console messages; do not weaken it without approval.
