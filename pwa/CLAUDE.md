@@ -26,7 +26,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/boot/api.ts` — typed fetch client (`request<T>`), `ApiError`, `queryClient`; registers Vue Query; only place `fetch` is used
 - `src/boot/auth.ts` — loads token, last user, last villa from IndexedDB before first route guard runs
 - `src/boot/i18n.ts` — sets up vue-i18n with `en.json` and empty `id.json`
-- `src/platform/storage.ts` — IndexedDB via idb-keyval: token, last\_user, last\_villa
+- `src/platform/storage.ts` — IndexedDB via idb-keyval: token, last\_user, last\_villa; objects are stored as plain copies (JSON round-trip) to avoid Vue Proxy cloning errors
 - `src/domains/identity/store.ts` — Pinia session store (`useIdentityStore`): token, user, setSession, clearSession, updateUser, setFromStorage
 - `src/domains/identity/api.ts` — login, logout, getMe
 - `src/domains/identity/queries.ts` — `useMe()` Vue Query hook

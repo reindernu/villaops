@@ -6,6 +6,10 @@ const TOKEN_KEY = 'token'
 const USER_KEY = 'last_user'
 const VILLA_KEY = 'last_villa'
 
+function plain<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
 export async function getToken(): Promise<string | undefined> {
   return get<string>(TOKEN_KEY)
 }
@@ -19,7 +23,7 @@ export async function getUser(): Promise<User | undefined> {
 }
 
 export async function setUser(user: User): Promise<void> {
-  await set(USER_KEY, user)
+  await set(USER_KEY, plain(user))
 }
 
 export async function getVilla(): Promise<Property | undefined> {
@@ -27,7 +31,7 @@ export async function getVilla(): Promise<Property | undefined> {
 }
 
 export async function setVilla(villa: Property): Promise<void> {
-  await set(VILLA_KEY, villa)
+  await set(VILLA_KEY, plain(villa))
 }
 
 export async function clearSession(): Promise<void> {
