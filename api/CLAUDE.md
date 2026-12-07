@@ -51,7 +51,7 @@ app/Domains/
 
 The seeder matches users by email only. If two logins in .env share an email, or the email already belongs to an existing user, that user is silently reused. Later: the seeder refuses this.
 
-**Config**: `config/villaops.php` (VILLAOPS_* env keys) · `config/permission.php` (`model_morph_key: model_uuid`, `teams: false`)
+**Config**: `config/villaops.php` (VILLAOPS_* env keys) · `config/permission.php` (`model_morph_key: model_uuid`, `teams: false`) · `config/backup.php` (spatie/laravel-backup, disk `backups` → Backblaze B2, scheduled daily 03:00/04:00 and weekly Sunday 03:30 Asia/Makassar; see deploy/README.md → Backups)
 
 **Tests**: `tests/Arch/ArchTest.php` · `tests/Policy/RoleMatrixTest.php`
 

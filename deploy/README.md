@@ -108,6 +108,75 @@ Add one line per environment to the **www-data** crontab (`sudo crontab -u www-d
 * * * * * cd /var/www/villaops/production/current/api && php8.4 artisan schedule:run >> /dev/null 2>&1
 ```
 
+## Backups
+
+**1. Add keys to shared/.env**
+
+Add these six keys to `shared/.env` for the environment. Mail keys (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`) must also be set so failure notifications reach the inbox.
+
+```dotenv
+B2_KEY_ID=
+B2_APPLICATION_KEY=
+B2_BUCKET=
+B2_ENDPOINT=
+B2_REGION=
+MAIL_TO=
+```
+
+Then clear and re-cache config:
+
+```bash
+sudo -u www-data php8.4 artisan config:clear && sudo -u www-data php8.4 artisan config:cache
+```
+
+**2. Check pg_dump is reachable as www-data**
+
+```bash
+sudo -u www-data which pg_dump
+```
+
+If the command is not found, add `dump_binary_path` to the pgsql connection's `dump` key in `config/database.php`. This step is only needed if the check fails.
+
+**3. First run**
+
+Run the backup in the foreground and watch it complete:
+
+```bash
+sudo -u www-data php8.4 artisan backup:run
+```
+
+Confirm the schedule is registered:
+
+```bash
+sudo -u www-data php8.4 artisan schedule:list
+```
+
+Expected: `backup:run`, `backup:clean`, and `backup:monitor` appear in the list.
+
+Then open the Backblaze console and confirm that a zip with the folder name `villaops-<env>` landed in the bucket. A clean exit with an empty bucket means the disk configuration is wrong.
+
+**4. Restore test (once per environment, before real data)**
+
+Download the zip from Backblaze and unzip it. The dump file name inside the zip is whatever the package wrote — check it after unzipping.
+
+```bash
+# Create scratch database
+psql -h 127.0.0.1 -U villaops -c "CREATE DATABASE villaops_restoretest;"
+
+# Restore (replace <dumpfile> with the actual filename inside the zip)
+psql -h 127.0.0.1 -U villaops villaops_restoretest < <dumpfile>
+
+# Verify: compare row counts of a few tables, check the file list
+psql -h 127.0.0.1 -U villaops villaops_restoretest -c "SELECT COUNT(*) FROM users;"
+
+# Drop scratch database when done
+psql -h 127.0.0.1 -U villaops -c "DROP DATABASE villaops_restoretest;"
+```
+
+Never restore into `villaops` or `villaops_staging`. Write down how long the restore took.
+
+**No real data in production before the restore test has passed on staging.**
+
 ## Seeding (once per environment)
 
 Add the `VILLAOPS_*` keys to `shared/.env`, then run from `current/api`. This is for the first run on an empty database; it runs CurrencySeeder, RoleSeeder and AgapanthusSeeder in that order.
