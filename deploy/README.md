@@ -110,10 +110,11 @@ Add one line per environment to the **www-data** crontab (`sudo crontab -u www-d
 
 ## Seeding (once per environment)
 
-Add the `VILLAOPS_*` keys to `shared/.env`, then run from `current/api`:
+Add the `VILLAOPS_*` keys to `shared/.env`, then run from `current/api`. This is for the first run on an empty database; it runs CurrencySeeder, RoleSeeder and AgapanthusSeeder in that order.
 
 ```bash
-sudo -u www-data php8.4 artisan db:seed --class=AgapanthusSeeder --force
+sudo -u www-data php8.4 artisan config:clear
+sudo -u www-data php8.4 artisan db:seed --force
 ```
 
 Then remove the `VILLAOPS_*_PASSWORD` keys from `shared/.env` and re-cache config:
