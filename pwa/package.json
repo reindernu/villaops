@@ -1,8 +1,8 @@
 {
   "name": "pwa",
   "version": "0.0.1",
-  "description": "A Quasar Project",
-  "productName": "Quasar App",
+  "description": "A Villa Operation App",
+  "productName": "VillaOps",
   "author": "DDEV User <nobody@example.com>",
   "type": "module",
   "private": true,
