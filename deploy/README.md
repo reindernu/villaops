@@ -118,15 +118,16 @@ Add these six keys to `shared/.env` for the environment. Mail keys (`MAIL_MAILER
 B2_KEY_ID=
 B2_APPLICATION_KEY=
 B2_BUCKET=
-B2_ENDPOINT=
+B2_ENDPOINT=                    # no https:// (example: s3.eu-central-003.backblazeb2.com)
 B2_REGION=
 MAIL_TO=
 ```
 
-Then clear and re-cache config:
+Then clear and re-cache config. Run these as `reinder` (not www-data): the `bootstrap/cache` folder of a release is owned by `reinder`, and running `config:cache` as www-data fails with a tempnam notice.
 
 ```bash
-sudo -u www-data php8.4 artisan config:clear && sudo -u www-data php8.4 artisan config:cache
+cd /var/www/villaops/<env>/current/api
+php8.4 artisan config:clear && php8.4 artisan config:cache
 ```
 
 **2. Check pg_dump is reachable as www-data**
@@ -148,7 +149,7 @@ sudo -u www-data php8.4 artisan backup:run
 Confirm the schedule is registered:
 
 ```bash
-sudo -u www-data php8.4 artisan schedule:list
+php8.4 artisan schedule:list
 ```
 
 Expected: `backup:run`, `backup:clean`, and `backup:monitor` appear in the list.
@@ -182,14 +183,14 @@ Never restore into `villaops` or `villaops_staging`. Write down how long the res
 Add the `VILLAOPS_*` keys to `shared/.env`, then run from `current/api`. This is for the first run on an empty database; it runs CurrencySeeder, RoleSeeder and AgapanthusSeeder in that order.
 
 ```bash
-sudo -u www-data php8.4 artisan config:clear
+php8.4 artisan config:clear
 sudo -u www-data php8.4 artisan db:seed --force
 ```
 
 Then remove the `VILLAOPS_*_PASSWORD` keys from `shared/.env` and re-cache config:
 
 ```bash
-sudo -u www-data php8.4 artisan config:cache
+php8.4 artisan config:cache
 ```
 
 The name and email keys can stay; only the passwords need to be removed.
