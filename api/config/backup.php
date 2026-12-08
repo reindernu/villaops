@@ -233,7 +233,7 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => env('MAIL_TO', 'support@balicompass.net'),
+            'to' => env('MAIL_TO') ?: 'support@balicompass.net',
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
