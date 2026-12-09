@@ -37,4 +37,8 @@ return [
         ],
     ],
 
+    'heartbeats' => [
+        'backup' => env('HEARTBEAT_BACKUP_URL', ''),
+    ],
+
 ];
