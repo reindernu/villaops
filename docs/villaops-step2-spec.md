@@ -34,11 +34,11 @@ Part 1: login, account, villa and roles. Part 2: CI, deploy and backups. Status 
 - Retention: keep all 7 days, daily 0, weekly 4 weeks, monthly 0, yearly 0 (changed from "7 daily and 4 weekly").
 - Schedules in `routes/console.php`, Asia/Makassar: `backup:run` 03:00, `backup:clean` Sunday 03:30, `backup:monitor` 04:00.
 - Notifications: the three failure events, by mail only. `mail.to` is `env('MAIL_TO') ?: 'support@balicompass.net'` (the package validates it at boot, so never null or empty).
-- Healthchecks.io success ping: not built; open question (see `docs/villaops-environments.md` and the mail monitoring item below).
+- Healthchecks.io success ping: built; `backup:run` pings `HEARTBEAT_BACKUP_URL` on success (`pingOnSuccessIf`); a blank value skips the ping. Staging first; production needs only the key set.
 
 **Mail**
 - `brevo` is a named mailer in `config/mail.php` using the `smtp` transport (host smtp-relay.brevo.com, port 587, env `BREVO_USERNAME`, `BREVO_PASSWORD`). Production sets `MAIL_MAILER=brevo`. Sender on an authenticated Brevo domain: `notifications@mail.balicompass.net`. Staging: Mailpit via `smtp` (stated by Reinder; not verified that a Mailpit server runs on the VPS).
-- Open: mail delivery monitoring (canary mail or Healthchecks), because Brevo's DKIM records broke once without a warning.
+- Open: mail delivery monitoring (canary mail), because Brevo's DKIM records broke once without a warning.
 
 **Other changes made**
 - `api/.gitignore` ignores `.env-*`.
@@ -215,7 +215,7 @@ User and owner screens, settings, money settings, dark mode, left menu, account 
 - Password reset: its own small step before go-live (Laravel's built-in reset, outgoing mail, two endpoints, two screens, all tokens deleted after reset). Add to the roadmap.
 - The Actions architecture rule must include `Property` actions once there are any.
 - Before testing the app: all four logins must exist (3 users were seen on 4 Dec; not confirmed fixed).
-- Mail delivery monitoring (canary mail, Healthchecks ping on `backup:run`), and a possible move from Brevo to Amazon SES.
+- Mail delivery monitoring (canary mail) and a possible move from Brevo to Amazon SES.
 
 ## For /sync-context at the end of the feature
 

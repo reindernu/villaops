@@ -19,7 +19,7 @@ Purpose: one place for how every environment is set up and checked, so it is not
 - Bali Compass production uses the same `MAIL_MAILER="brevo"` name. Its `.env` values for `MAIL_HOST` (127.0.0.1) and `MAIL_PORT` (1025) are unused leftovers, which is why they looked like Mailpit settings.
 - A `.env` copied from a local or example file carries Mailpit values and an undefined mailer name. After copying, always set the mail keys and run the test mail.
 - Sender domain must be an authenticated Brevo domain: `mail.balicompass.net` or `mail.villaagapanthus.com` (subdomains, not the root domains). Production sends from `notifications@mail.balicompass.net`.
-- Brevo domain authentication (DKIM/DMARC records) broke once when Brevo changed its records. Delivery needs a monitor (canary mail or Healthchecks ping); not built yet.
+- Brevo domain authentication (DKIM/DMARC records) broke once when Brevo changed its records. Delivery needs a monitor (canary mail); not built yet.
 - A mail subdomain only sends. Set a reply-to of `support@balicompass.net`.
 - Mail failures must never be silent. Staging mail never reaches a real inbox, so only a production send tests Brevo.
 - Test mail (run as `reinder` in `current/api`): `php8.4 artisan tinker --execute="Mail::raw('test', fn (\$m) => \$m->to('support@balicompass.net')->subject('test'));"`
@@ -57,7 +57,7 @@ Purpose: one place for how every environment is set up and checked, so it is not
 4. Nginx site file installed from `current/deploy/nginx/`, linked, `nginx -t`, reload.
 5. First seed on an empty DB: `config:clear` as `reinder`, `sudo -u www-data php8.4 artisan db:seed --force`, remove `VILLAOPS_*` lines (production), `config:cache` as `reinder`.
 6. `www-data` cron has the `schedule:run` line; `php8.4 artisan schedule:list` shows the three backup schedules.
-7. Backups: `B2_*` and `MAIL_TO` set, `config:cache`, `sudo -u www-data php8.4 artisan backup:run`, confirm a zip in `villaops-<env>/` in bucket `villaops-backup`.
+7. Backups: `B2_*` and `MAIL_TO` set, `HEARTBEAT_BACKUP_URL` set to the environment's Healthchecks.io check URL (one check per environment, period 1 day, grace 2 hours; a blank value skips the ping), `config:cache`, `sudo -u www-data php8.4 artisan backup:run`, confirm a zip in `villaops-<env>/` in bucket `villaops-backup`.
 8. Login works in the browser; console clean; API reachable.
 
 ## Working rules for Claude (from the project instructions, restated)
