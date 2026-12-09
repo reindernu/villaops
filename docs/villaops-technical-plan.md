@@ -1,5 +1,7 @@
 # VillaOps: Technical Plan
 
+> **Changed 9 Dec 2026 (CI, deploy and backups).** Step 2 Part 2 built and merged: four GitHub Actions workflows (`ci.yml`, `security-audit.yml`, `deploy-staging.yml`, `deploy-production.yml`), rsync deploy with `deploy/release.sh`, `spatie/laravel-backup` to Backblaze B2. D24 updated: `lefthook` is not installed; no pre-commit hook; CI uses `ci.yml` and `security-audit.yml` (not `api.yml`/`pwa.yml`). D25 updated: environments (staging and production on the same VPS), build on the server, SSH deploy key for the extractor, actual backup schedule and retention. D26: actual CSP string. Section 4.1: folder tree updated to match what was built.
+>
 > **Changed 5 Dec 2026 (owner-paid costs, corrections).** New decision D32: expenses with `paid_by = owner` post no ledger entry and are invisible to the owner login; superuser-only (section 7, section 10). D8: `spatie/laravel-permission` corrected to `^8.5` (not v7); `User` and `Account` are not wrapped in the `BelongsToAccount` global scope. D22: `audit_logs` is not migrated until step 4 (Expenses). D24: the fetch exception is an inline `// eslint-disable-next-line` comment in `src/boot/api.ts`. D26: specific login rate limits added.
 >
 > **Changed 3 Dec 2026 (logins and design files).** All roles (superuser, manager, staff, owner) log in with email and password. Magic-link and PIN login removed from Identity Actions and the PWA identity domain. `docs/design/` holds `DESIGN.md` (style guide and design tokens) and `stitch/` (HTML, for looks only); no screenshots and no separate tokens file. D7, D19, D26, section 4.1 and section 5 updated.
@@ -64,7 +66,7 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
 | Offline | Quasar PWA mode; offline write queue (Dexie) deferred until a real failure shows up |
 | Charts | Chart.js (via vue-chartjs) or ECharts |
 | Testing | Pest (including architecture tests), Vitest, Playwright |
-| Quality | API: Laravel Pint, Larastan with deprecation rules, Pest arch tests, `composer audit`. App: ESLint, Prettier, Stylelint, `vue-tsc`, `npm audit`. Both: `lefthook` pre-commit and GitHub Actions within the free allowance (see D24) |
+| Quality | API: Laravel Pint, Larastan with deprecation rules, Pest arch tests, `composer audit`. App: ESLint, Prettier, Stylelint, `vue-tsc`, `npm audit`. Both: GitHub Actions within the free allowance (see D24) |
 | Hosting | Existing Hostinger VPS, managed by hand; one web address, Nginx serves the PWA and passes `/api` to Laravel |
 | Ops | Laravel logs, `sentry/sentry-laravel` (installed, not wired, D25), backups to Backblaze, free uptime monitoring |
 
@@ -255,9 +257,9 @@ A page never calls the API directly and never holds business rules; it uses a qu
 
 ### 4.1 Starting structure (`villaops`, roadmap step 2)
 
-These are the folders and files of roadmap step 2. Feature folders and classes are added when the feature is built (sections 5 and 6 are the full map); no empty folders in advance. Items marked `(gen)` come from the Laravel or Quasar installer, whose exact file names depend on the installed version, so the installer wins over this list. `deploy/` is a proposal to confirm in the skeleton spec.
+These are the folders and files of roadmap step 2. Feature folders and classes are added when the feature is built (sections 5 and 6 are the full map); no empty folders in advance. Items marked `(gen)` come from the Laravel or Quasar installer, whose exact file names depend on the installed version, so the installer wins over this list.
 
-**First skeleton (2 Dec 2026) leaves out:** `.github/workflows/`, `lefthook.yml`, `deploy/`, `BaseAction`, `BaseData`, the domain folders, middleware, models and domain code. Everything else above is added when its step is built. `.env.example` holds DDEV defaults and empty secrets; `api/.env` holds the real local values (generated `APP_KEY`) and is never committed or synced.
+**First skeleton (2 Dec 2026) leaves out:** `lefthook.yml`, `BaseAction`, `BaseData`, the domain folders, middleware, models and domain code. Everything else above is added when its step is built. `.env.example` holds DDEV defaults and empty secrets; `api/.env` holds the real local values (generated `APP_KEY`) and is never committed or synced.
 
 ```
 villaops/
@@ -277,6 +279,8 @@ villaops/
 │   ├── design/                  DESIGN.md (style guide and design tokens), stitch/ (HTML, for looks only)
 │   ├── villaops-technical-plan.md
 │   ├── villaops-database-schema.md
+│   ├── villaops-environments.md
+│   ├── villaops-step2-spec.md
 │   ├── villaops-ux-ui-plan.md
 │   ├── villaops-flows-manager.md
 │   ├── villaops-flows-owner.md
@@ -304,7 +308,7 @@ villaops/
 │   │   │   └── Property/        villas and villa access
 │   │   └── Providers/           AppServiceProvider (gen)
 │   ├── bootstrap/               (gen; registers the v1 routes and the domain providers)
-│   ├── config/                  (gen), villaops.php
+│   ├── config/                  (gen); villaops.php, permission.php, backup.php
 │   ├── database/
 │   │   ├── migrations/          (gen) framework tables only
 │   │   └── seeders/             DatabaseSeeder (gen), AgapanthusSeeder
@@ -316,7 +320,9 @@ villaops/
 │   ├── storage/                 (gen) private uploads live here, outside public/
 │   └── tests/                   cross-domain tests only; domain tests live in app/Domains/<Name>/Tests
 │       ├── Arch/
+│       ├── Feature/
 │       ├── Policy/
+│       ├── Unit/
 │       ├── Pest.php
 │       └── TestCase.php         (gen)
 │
@@ -324,7 +330,7 @@ villaops/
     ├── CLAUDE.md                section 8, app
     ├── package.json             (gen, then edited)
     ├── package-lock.json        (gen)
-    ├── quasar.config.ts         (gen; dev proxy for /api)
+    ├── quasar.config.ts         (gen; no dev proxy — DDEV routes /api at the Nginx level)
     ├── tsconfig.json            (gen)
     ├── index.html               (gen)
     ├── eslint.config.js         D24
@@ -334,6 +340,8 @@ villaops/
     ├── public/                  (gen) icons
     ├── src-pwa/                 (gen by PWA mode) service worker and manifest
     ├── tests/
+    │   ├── guards.spec.ts
+    │   └── storage.spec.ts
     └── src/
         ├── App.vue              (gen)
         ├── boot/                api client, auth, i18n
@@ -720,7 +728,7 @@ Database queue driver in the MVP; Redis and Horizon once volume justifies them. 
 | `pwa/` | **vue-tsc** | Real TypeScript checking inside `.vue` files |
 | `pwa/` | **Stylelint** | SCSS and Vue style blocks, including a ban on hard-coded colors |
 | `pwa/` | `@intlify/eslint-plugin-vue-i18n` (optional) | Hard-coded strings and missing en/id keys |
-| Both | `lefthook` pre-commit, GitHub Actions, `npm audit` | Gate everything |
+| Both | GitHub Actions, `npm audit` | Gate everything |
 
 **Why these:**
 
@@ -860,31 +868,33 @@ Exempt `src/css/quasar.variables.scss` with an override, since that file is wher
 
 #### CI and pre-commit
 
-- **Pre-commit (`lefthook`, repo root):** fast checks only: Pint on staged PHP files, ESLint and Stylelint on staged app files. PHPStan and the test suites run in CI, so commits stay quick.
-- **`api.yml`** (Postgres service, runs on `api/` changes): `pint --test`, `phpstan`, `pest`, `composer audit` (OpenAPI regeneration and diff later). Composer reads the private extractor with a `COMPOSER_AUTH` secret.
-- **`pwa.yml`** (runs on `pwa/` changes): `npm ci`, lint, lint:css, format:check, typecheck, Vitest, production build, `npm audit` at a high-severity threshold, and Playwright smoke tests on the main branch.
+- **`ci.yml`** (triggers on push to `dev` and `main`; cancels superseded runs): API job: Pint, Larastan, `composer audit`; uses `EXTRACTOR_DEPLOY_KEY` (read-only SSH deploy key). PWA job: `npm ci`, lint, lint:css, format:check, typecheck, build.
+- **`security-audit.yml`** (PRs and every Monday 09:00 UTC): `composer audit --locked` and `npm audit --audit-level=critical`. No deploy key needed.
+- **`deploy-staging.yml`** and **`deploy-production.yml`**: `workflow_dispatch`; staging allows `dev`, `feature/*`, `hotfix/*`; production allows `main`, `hotfix/*`. Rsync to the VPS, run `release.sh` over SSH. Secret: `DEPLOY_SSH_KEY`. Variables: `STAGING_HOST`, `PRODUCTION_HOST`.
 - **Once types are generated from OpenAPI:** an API change also runs the app checks.
 - **Extractor workflow** (its own repo): Pint, PHPStan, Pest with a fake provider and Orchestra Testbench, plus a check that no `.env`, `database.sqlite` or `vendor/` is committed.
 - **Stay free:** private repos get a monthly free allowance of Actions usage, shared across the account (check the amount on the billing page). Run on pull requests and merges, cancel superseded runs, and set the Actions budget to stop usage rather than bill.
-- **Merge gate:** all checks that ran must pass before merging into `dev`. Deploy only from a green main branch.
+- **Merge gate:** all checks in `ci.yml` must pass. No pre-commit hook (`lefthook` is not installed; decision taken in the step 2 skeleton spec).
 
 ### D25. Hosting, deployment and operations (changed 1 Dec 2026)
 
 - **Server:** the existing Hostinger VPS, managed by hand (Nginx, PHP-FPM, queue worker, scheduler, TLS). No Forge or Ploi. Check its web server, PHP versions, PostgreSQL, free memory and disk, and location in the skeleton spec; Nginx is assumed until then.
 - **One web address:** Nginx passes `/api` to Laravel (`api/public/`) and serves everything else from the built PWA, falling back to `index.html`. The app needs no CORS. No CDN.
-- **Build:** the PWA is a set of static files and needs no running Node process. Where it is built (GitHub Actions or the VPS) is decided in the skeleton spec.
-- **Environments:** local and production in the MVP; staging with demo data later.
+- **Build:** `release.sh` builds the PWA on the VPS (`npm ci && quasar build -m pwa`), installs Composer deps (`composer install --no-dev`), runs migrations, and flips the `current` symlink atomically.
+- **Deploy:** `workflow_dispatch` from GitHub Actions (`deploy-staging.yml`, `deploy-production.yml`). Rsync source to the VPS using `.syncignore`, then `release.sh` over SSH as `reinder`. Secret: `DEPLOY_SSH_KEY`. Variables: `STAGING_HOST`, `PRODUCTION_HOST`. See `deploy/README.md`.
+- **Environments:** local (DDEV), staging (`villaops-staging.villaagapanthus.com`, `/var/www/villaops/staging`) and production (`villaops.villaagapanthus.com`, `/var/www/villaops/production`) on the same VPS. Staging mail uses Mailpit (stated; unverified); production uses Brevo.
 - **Server packages:** PHP Imagick with ImageMagick and libheif, for HEIC receipts in the extractor.
-- **Extractor access:** a read-only GitHub token in the server's global Composer config.
+- **Extractor access:** `EXTRACTOR_DEPLOY_KEY` in GitHub Actions (read-only SSH deploy key for `reindernu/laravel-data-extractor`). The VPS has its own deploy key for Composer installs during deploy.
 - **Storage:** receipts and PDFs on a private local disk on the VPS.
-- **Backups:** automated daily backups of **both the database and the uploaded files and PDFs** to a private Backblaze bucket with `spatie/laravel-backup`. Keep older versions for a set period, test a restore of database and files before real data, and watch VPS disk and Backblaze usage against the free allowance.
+- **Backups:** `spatie/laravel-backup` to Backblaze B2 bucket `villaops-backup`: staging to `villaops-staging/`, production to `villaops-production/`. Contents: database dump and `storage_path('app')`, zipped. Retention: all 7 days, 4 weekly. Schedules (Asia/Makassar): `backup:run` 03:00 (staging) / 04:00 (production), `backup:clean` Sunday 03:30, `backup:monitor` 04:00. Run as `www-data`. Restore test passed on staging.
 - **Monitoring:** Laravel logs, free uptime checks on the API and the iCal feed, queue and failed-job alerts. `sentry/sentry-laravel` is installed with an empty DSN and is not wired until its free plan is confirmed enough (open decision 21).
+- **Mail:** Brevo SMTP via the `brevo` named mailer in `config/mail.php`; production verified. Staging: Mailpit (stated; unverified). See `docs/villaops-environments.md`.
 - **Secrets:** environment variables only; no secrets in the repo.
 
 ### D26. Security baseline
 
 - Rate limiting per token and per IP. Login endpoint: 5 attempts per minute per email+IP pair, 20 per hour per email address, 20 per minute per IP. Stricter on the public API group once it exists, and on the extraction endpoint, since every uncached call spends provider quota.
-- Strict CSP, no third-party scripts in the PWA, HTTPS only, secure headers.
+- CSP: `default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'`. No third-party scripts in the PWA. HTTPS only, secure headers (`nosniff`, referrer policy, HSTS 300 s).
 - Receipts and PDFs only through signed URLs.
 - Owner and staff scoping tested by the policy matrix.
 

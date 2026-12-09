@@ -54,8 +54,8 @@ PWA build: `quasar build -m pwa` (called by `npm run build`); output: `pwa/dist/
 - `app/Domains/Identity/` — Account + User models, Role enum, LoginData, LoginAction, LogoutAction, MeQuery, UserResource, LoginResource, ResolveAccount middleware, AuthController, MeController, IdentityServiceProvider, accounts + users + personal_access_tokens + permission tables migrations, AccountFactory, UserFactory, RoleSeeder
 - `app/Domains/Property/` — Property model, PropertyAccess enum, PropertiesQuery, PropertyPolicy, PropertyController, PropertyResource, PropertyServiceProvider, properties + property_user migrations, PropertyFactory
 - `routes/api/v1.php` — POST /auth/login, POST /auth/logout, GET /me, GET /properties
-- `config/villaops.php`, `config/permission.php`
-- `tests/Arch/ArchTest.php`, `tests/Policy/RoleMatrixTest.php`
+- `config/villaops.php`, `config/permission.php`, `config/backup.php`
+- `tests/Arch/ArchTest.php`, `tests/Policy/RoleMatrixTest.php`, `tests/Feature/AgapanthusSeederTest.php`
 - `database/seeders/` — CurrencySeeder, RoleSeeder, AgapanthusSeeder
 
 ## CI

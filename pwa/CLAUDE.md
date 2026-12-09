@@ -46,6 +46,8 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/pages/OverviewPage.vue` — home for owner (empty state)
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
 - `src/components/ConfirmDialog.vue` — base confirmation dialog, opened with `$q.dialog`
+- `tests/guards.spec.ts` — route guard tests
+- `tests/storage.spec.ts` — storage plain-copy test
 
 ## Desktop layout (≥ 1024px)
 
