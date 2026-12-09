@@ -262,8 +262,10 @@ These are the folders and files of roadmap step 2. Feature folders and classes a
 ```
 villaops/
 ├── .github/workflows/
-│   ├── api.yml                  runs when api/ changes
-│   └── pwa.yml                  runs when pwa/ changes
+│   ├── ci.yml                   API (Pint, Larastan, Pest) and PWA (lint, typecheck, build) on push to dev and main
+│   ├── security-audit.yml       composer audit + npm audit on PRs and every Monday 09:00 UTC
+│   ├── deploy-staging.yml       workflow_dispatch from dev, feature/*, hotfix/*
+│   └── deploy-production.yml    workflow_dispatch from main, hotfix/*
 ├── .ddev/                       config.yaml, nginx_full/nginx-site.conf (one address: /api to Laravel, the rest to Quasar)
 ├── .editorconfig
 ├── .syncignore                  rsync excludes for deploy
@@ -281,9 +283,10 @@ villaops/
 │   ├── villaops_business_plan_v2.md
 │   ├── VillaOps roadmap MVP that replaces the Google Sheet.md
 │   └── extractor-json-vs-schema.md
-├── deploy/                      (proposal)
-│   ├── nginx.conf.example       /api -> api/public, everything else -> built PWA with index.html fallback
-│   └── deploy.sh
+├── deploy/
+│   ├── README.md                one-time setup and operating procedures, including backup restore
+│   ├── nginx/                   Nginx config examples
+│   └── release.sh               rsync + migrate + symlink flip, run over SSH by the deploy workflows
 │
 ├── api/                         a normal Laravel project
 │   ├── CLAUDE.md                section 8, API
@@ -423,9 +426,10 @@ api/
 ├── resources/views/pdf/           owner invoice (monthly statement) Blade template for DomPDF
 ├── tests/                         cross-domain tests only; domain tests live in app/Domains/<Name>/Tests
 │   ├── Arch/                      boundary and write-door rules
-│   ├── Golden/                    October 2026 golden test: payout CSV + costs -> 16,261,013 IDR
+│   ├── Feature/                   cross-domain feature tests (AgapanthusSeederTest)
+│   ├── Golden/                    October 2026 golden test: payout CSV + costs -> 16,261,013 IDR (step 1, not built yet)
 │   ├── Policy/                    role by endpoint matrix, including "owner of villa A never sees villa B"
-│   ├── fixtures/payouts/          sample Booking.com payout CSVs (anonymised)
+│   ├── fixtures/payouts/          sample Booking.com payout CSVs (anonymised, step 3, not built yet)
 │   └── Unit/
 ├── openapi/openapi.json           later, once Scramble is added
 ├── pint.json                      code style rules

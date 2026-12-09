@@ -17,6 +17,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 | Pages            | `domains/<domain>/pages/` (role pages); `pages/` (Today, Overview, 404) |
 | UI components    | `components/`                                                           |
 | Server data      | `domains/<domain>/queries.ts`                                           |
+| TypeScript types | `domains/<domain>/types/`                                               |
 | Shared behaviour | `composables/`                                                          |
 | State            | `stores/` (Pinia) or `domains/*/store.ts`                               |
 | Colors           | `src/css/quasar.variables.scss`                                         |
@@ -33,6 +34,10 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/domains/identity/pages/LoginPage.vue` — login screen (four states: default, loading, error, offline)
 - `src/domains/property/api.ts` — getProperties
 - `src/domains/property/queries.ts` — `usePropertiesQuery()` Vue Query hook
+- `src/domains/identity/types/login.ts` — `LoginResource` TypeScript type
+- `src/domains/identity/types/user.ts` — `UserResource` TypeScript type
+- `src/domains/property/types/property.ts` — `PropertyResource` TypeScript type
+- `src/domains/identity/routes.ts` — identity route definitions
 - `src/composables/useVilla.ts` — `useVilla()`: first property or stored last villa; `initStoredVilla`, `clearStoredVilla`
 - `src/router/guards.ts` — `homeForRole(role)`, `registerGuards(router)`; guards `/today` (superuser, manager, staff) and `/overview` (owner)
 - `src/layouts/AuthLayout.vue` — shell for `/login`

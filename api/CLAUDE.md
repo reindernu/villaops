@@ -116,7 +116,7 @@ Controllers hold no logic, no queries, no `DB` facade.
 ## Domain rules
 
 - One shape for every endpoint (D27): no two-tier approach
-- Every Resource has a Pest shape test; its TypeScript type in `pwa/src/services/api/types/` changes in the same commit (D6)
+- Every Resource has a Pest shape test; its TypeScript type in `pwa/src/domains/<domain>/types/` changes in the same commit (D6)
 - Use the generator when it exists: `php artisan villaops:make-endpoint <Domain> <Resource>`
 - Revenue only from payout imports or manual direct-booking payments; iCal never posts money
 - Management fee posts only in `FinalizeStatement`
@@ -136,11 +136,9 @@ Controllers hold no logic, no queries, no `DB` facade.
 ## Domain dependency direction
 
 ```
-Booking  ──▶  (nothing above it)
-Costs    ──▶  Booking
-Ledger   ──▶  Booking, Costs
-Operations ▶  Booking
-Statements ▶  Booking, Costs, Ledger
+Booking    ──▶  (nothing above it)
+Operations ──▶  Booking
+Money      ──▶  Booking, Operations
 ```
 
 ## Before reporting a task done

@@ -81,7 +81,7 @@ Each workflow rsyncs the source to the server and runs `deploy/release.sh` over 
 
 ## What is NOT built yet
 
-- Booking, Costs, Ledger, Operations, Statements domains
+- Booking, Operations, Money domains
 - `villaops:make-endpoint` generator
 - `ReceiptReader` interface
 
