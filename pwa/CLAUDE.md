@@ -66,6 +66,7 @@ Dark-green body, centred surface box, and sticky header are set in `src/layouts/
 - No `any` TypeScript type
 - No hard-coded colors outside `quasar.variables.scss`
 - Anything money-affecting requires online; failed uploads show a retry button
+- Keep it Capacitor-ready: no browser-only API without a capability check
 
 ## i18n
 

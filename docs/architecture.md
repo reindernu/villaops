@@ -125,4 +125,7 @@ public function handle(CreateBookingData $data, User $actor): Booking
 
 ## Deviations
 
-[None, or one line per deviation with its reason and date.]
+- **Starter migration names** (11 Dec 2026): VillaOps starters use `2026_12_03_000001_…` through `…000008_…` instead of `0001_01_01_00000N_…`. They have already run on staging; never rename them.
+- **Role values** (11 Dec 2026): `Identity\Enums\Role` has `Superuser | Manager | Staff | Owner` (`superuser | manager | staff | owner`) instead of the kit's `SuperAdmin | Admin`. `Gate::before` checks `Role::Superuser`. RoleSeeder creates these four roles.
+- **Account model, BelongsToAccount, CurrentAccount, ResolveAccount** (11 Dec 2026): VillaOps is multi-tenant. Identity holds an `Account` model; users belong to an account. `BelongsToAccount` trait and `CurrentAccount` static context holder live in `Shared\Support\`. `ResolveAccount` middleware (Identity, alias `resolve.account`) sets the account context; applied to all authenticated routes.
+- **HasImages and HasTranslations not added** (11 Dec 2026): Add when a domain first needs them.
