@@ -91,7 +91,7 @@ public function handle(CreateBookingData $data, User $actor): Booking
 - A rule that depends on who is asking (BC: `profile_uuid` only for staff): the DTO makes the field nullable, the Action checks it against `$actor` and throws a `ValidationException`.
 - PATCH: `Dto::validateSubset($request)` returns only the fields that were sent. Never `array_filter` (BC: it strips falsy values).
 - A job or command without a user calls a separate action, or passes a system actor. Decide when the first case comes up.
-- Reads follow the same rule: `PropertiesQuery::get(User $actor)` starts with `Gate::forUser($actor)->authorize('viewAny', Property::class)`. A public read takes `?User $actor` and checks with the policy's `?User` methods.
+- Reads follow the same rule: `PropertiesQuery::get(User $actor)` starts with `Gate::forUser($actor)->authorize('viewAny', Property::class)`. A public read takes `?User $actor` and checks with the policy's `?User` methods. Exception: a Query that reads only the authenticated actor's own data (for example MeQuery) needs no policy check.
 - Routes point at controller methods, never at Actions.
 
 ## API
