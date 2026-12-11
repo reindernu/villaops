@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [dev, main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,26 +14,35 @@ jobs:
   api:
     name: API
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:18-3.6
+        env: { POSTGRES_DB: testing, POSTGRES_USER: test, POSTGRES_PASSWORD: test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: testing
+      DB_USERNAME: test
+      DB_PASSWORD: test
     steps:
       - uses: actions/checkout@v4
 
       - name: Set up SSH for private Composer package
         run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "${{ secrets.EXTRACTOR_DEPLOY_KEY }}" > ~/.ssh/extractor_deploy_key
-          chmod 600 ~/.ssh/extractor_deploy_key
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.EXTRACTOR_DEPLOY_KEY }}" > ~/.ssh/extractor_deploy_key && chmod 600 ~/.ssh/extractor_deploy_key
           printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C8okz4Il28zxGHSe' >> ~/.ssh/known_hosts
-          printf '%s\n' 'Host github.com' >> ~/.ssh/config
-          printf '%s\n' '  IdentityFile ~/.ssh/extractor_deploy_key' >> ~/.ssh/config
-          printf '%s\n' '  StrictHostKeyChecking yes' >> ~/.ssh/config
-          chmod 600 ~/.ssh/config
+          printf 'Host github.com\n  IdentityFile ~/.ssh/extractor_deploy_key\n  StrictHostKeyChecking yes\n' >> ~/.ssh/config && chmod 600 ~/.ssh/config
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           tools: composer
+          extensions: pdo_pgsql, intl, zip, gd, bcmath
 
       - name: Prepare .env and cache directory
         working-directory: api
@@ -46,9 +54,17 @@ jobs:
         working-directory: api
         run: composer install --prefer-dist --no-interaction
 
+      - name: App key
+        working-directory: api
+        run: php artisan key:generate
+
       - name: Run composer check
         working-directory: api
         run: composer check
+
+      - name: Pest
+        working-directory: api
+        run: vendor/bin/pest
 
   pwa:
     name: PWA

@@ -26,3 +26,15 @@ arch('Controllers in Property do not use DB facade')
 arch('No FormRequest in any domain')
     ->expect('App\Domains')
     ->not->toExtend(FormRequest::class);
+
+arch('No laravel-actions (D28)')
+    ->expect('App')
+    ->not->toUse('Lorisleiva\Actions');
+
+arch('Strict types everywhere')
+    ->expect('App')
+    ->toUseStrictTypes();
+
+arch('Queries never see HTTP')
+    ->expect(['App\Domains\Identity\Queries', 'App\Domains\Property\Queries'])
+    ->not->toUse(['Illuminate\Http', 'Illuminate\Support\Facades\Auth']);
