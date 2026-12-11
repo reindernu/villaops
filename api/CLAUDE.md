@@ -1,53 +1,8 @@
 # VillaOps API — Claude Code Rules
 
-## Domain structure
+## Seeders
 
-```
-app/Domains/
-├── Shared/
-│   ├── Actions/BaseAction.php          abstract; transact() wraps DB::transaction
-│   ├── Data/BaseData.php               abstract; rules(), fromRequest(), fromArray()
-│   ├── Models/Currency.php             code PK, no timestamps
-│   ├── Support/CurrentAccount.php      static request-scoped context holder
-│   ├── Support/BelongsToAccount.php    trait; bootBelongsToAccount() global scope
-│   ├── Support/ProblemDetails.php      application/problem+json error responses
-│   ├── Http/Middleware/ForceJson.php   sets Accept: application/json
-│   ├── Providers/SharedServiceProvider.php
-│   └── Database/Migrations/           extensions (btree_gist, citext), currencies
-├── Identity/
-│   ├── Models/Account.php             HasUuids, HasFactory
-│   ├── Models/User.php                HasUuids, HasApiTokens, HasRoles, HasFactory
-│   ├── Enums/Role.php                 Superuser | Manager | Staff | Owner
-│   ├── Data/LoginData.php             extends BaseData; readonly properties
-│   ├── Actions/LoginAction.php        returns array{token, user}|null
-│   ├── Actions/LogoutAction.php       deletes current token
-│   ├── Queries/MeQuery.php            loads account relation
-│   ├── Http/Controllers/AuthController.php   login (3 rate limits), logout
-│   ├── Http/Controllers/MeController.php
-│   ├── Http/Middleware/ResolveAccount.php    sets CurrentAccount; resets in finally
-│   ├── Http/Resources/V1/UserResource.php
-│   ├── Http/Resources/V1/LoginResource.php
-│   ├── Providers/IdentityServiceProvider.php  morphMap, Gate::before superuser, resolve.account alias
-│   ├── Database/Migrations/           accounts, users (citext email), personal_access_tokens (uuid morph), permission tables (uuid model_uuid)
-│   ├── Database/Factories/            AccountFactory, UserFactory
-│   ├── Database/Seeders/RoleSeeder.php
-│   └── Tests/                         AuthTest.php, MeTest.php
-└── Property/
-    ├── Models/Property.php            HasUuids, BelongsToAccount, HasFactory; property_user scope
-    ├── Enums/PropertyAccess.php       Manage | Work | View
-    ├── Queries/PropertiesQuery.php    superuser: all with Manage; others: correlated subquery access
-    ├── Policies/PropertyPolicy.php    viewAny: true
-    ├── Http/Controllers/PropertyController.php   Gate::authorize (not $this->authorize)
-    ├── Http/Resources/V1/PropertyResource.php
-    ├── Providers/PropertyServiceProvider.php
-    ├── Database/Migrations/           properties, property_user (CHECK constraint on access)
-    ├── Database/Factories/PropertyFactory.php
-    └── Tests/PropertyTest.php
-```
-
-**Routes** (`routes/api/v1.php`): POST /auth/login · POST /auth/logout · GET /me · GET /properties
-
-**Seeders**: `DatabaseSeeder` → CurrencySeeder → RoleSeeder → AgapanthusSeeder (idempotent; never overwrites passwords; reads all config from `VILLAOPS_*` env keys)
+`DatabaseSeeder` → CurrencySeeder → RoleSeeder → AgapanthusSeeder (idempotent; never overwrites passwords; reads all config from `VILLAOPS_*` env keys)
 
 The seeder matches users by email only. If two logins in .env share an email, or the email already belongs to an existing user, that user is silently reused. Later: the seeder refuses this.
 
@@ -92,14 +47,14 @@ Every endpoint:
 
 Controllers hold no logic, no queries, no `DB` facade.
 
-## Action contract (3.3, D28)
+## Action contract
 
 - One public method: `handle(Dto $dto, User $actor)`
 - `handle()` and everything it calls know nothing about HTTP: no `Request`, no response, no session, no `Auth` facade
 - The transaction, actor and audit hook run inside `handle()` via the `BaseAction` helper, never around it
 - Validation and Policy checks stay at the controller boundary
 - Jobs, commands and listeners call the same `handle()`
-- Do NOT add `lorisleiva/laravel-actions` or `AsAction` traits — that decision requires D28 approval
+- Do NOT add `lorisleiva/laravel-actions` or `AsAction` traits
 
 ## DTO contract (3.3, D5)
 
@@ -107,7 +62,7 @@ Controllers hold no logic, no queries, no `DB` facade.
 - `rules()` is the only place field rules exist — no FormRequests, no `validate()` in controllers or Actions
 - Build with `fromRequest()` (HTTP), `fromArray()` (jobs/imports), `validateSubset()` (PATCH)
 
-## Controller contract (3.3, D28)
+## Controller contract
 
 - One controller per resource
 - Every method: Policy check → `Dto::fromRequest()` → one Action `handle()` or one Query → return Resource
