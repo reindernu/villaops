@@ -10,6 +10,7 @@ use App\Domains\Identity\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class IdentityServiceProvider extends ServiceProvider
@@ -32,5 +33,9 @@ class IdentityServiceProvider extends ServiceProvider
 
         $this->app->make(Router::class)
             ->aliasMiddleware('resolve.account', ResolveAccount::class);
+
+        Route::middleware('api')
+            ->prefix('api/v1')
+            ->group(__DIR__.'/../Routes/api.php');
     }
 }
