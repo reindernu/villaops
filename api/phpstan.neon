@@ -3,15 +3,6 @@ parameters:
         - app
         - database
         - routes
-        - tests
-    excludePaths:
-        - app/Domains/Identity/Tests
-        - app/Domains/Property/Tests
-        - tests/Arch
-        - tests/Policy
-        - tests/Feature(?)
-        - tests/Unit(?)
-        - tests/Pest.php
     level: 6
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true

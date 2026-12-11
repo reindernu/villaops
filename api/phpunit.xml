@@ -9,10 +9,9 @@
             <directory>tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
+            <directory>tests/Domains</directory>
             <directory>tests/Feature</directory>
             <directory>tests/Policy</directory>
-            <directory>app/Domains/Identity/Tests</directory>
-            <directory>app/Domains/Property/Tests</directory>
         </testsuite>
         <testsuite name="Arch">
             <directory>tests/Arch</directory>
