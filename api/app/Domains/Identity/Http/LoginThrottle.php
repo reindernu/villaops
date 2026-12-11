@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domains\Identity\Http\Throttle;
+namespace App\Domains\Identity\Http;
 
 use App\Domains\Shared\Support\ProblemDetails;
 use Illuminate\Http\JsonResponse;
