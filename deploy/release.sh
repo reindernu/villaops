@@ -83,8 +83,9 @@ npm run build
 [ -f "$RELEASE_DIR/pwa/dist/pwa/index.html" ] \
     || { echo "ERROR: pwa/dist/pwa/index.html not found after build." >&2; exit 1; }
 
-# ── 6. Cache config and routes ────────────────────────────────────────────────
+# ── 6. Storage link and caches ───────────────────────────────────────────────
 cd "$RELEASE_DIR/api"
+php8.4 artisan storage:link
 php8.4 artisan optimize
 
 # ── 7. Enter maintenance mode ─────────────────────────────────────────────────
@@ -101,8 +102,9 @@ if [ ! -s "$BACKUP_DIR/$TIMESTAMP.sql.gz" ]; then
     false
 fi
 
-# ── 9. Migrate ────────────────────────────────────────────────────────────────
+# ── 9. Migrate and seed roles (RoleSeeder is idempotent) ─────────────────────
 php8.4 artisan migrate --force
+php8.4 artisan db:seed --class='App\Domains\Identity\Database\Seeders\RoleSeeder' --force
 
 # ── 10. Atomic symlink flip ───────────────────────────────────────────────────
 ln -sfn "$RELEASE_DIR" "$BASE/current_new"

@@ -1,12 +1,14 @@
 # NEVER use --delete-excluded with rsync when using this file.
-# It would delete the built pwa/dist from the server, which IS synced.
 
 .git
 .ddev
+.claude
+.github
 node_modules
 vendor
 .env
 .env.*
+env-*
 auth.json
 
 # Laravel runtime directories
@@ -17,13 +19,19 @@ api/storage/framework/testing
 api/storage/framework/views
 api/storage/logs
 api/bootstrap/cache
+api/bootstrap/ssr
+api/public/hot
+api/public/storage
+api/public/build
+
+# Build output is made on the server
+pwa/dist
 
 # Logs
 logs
 *.log
 
-# Tests and docs (not needed on server)
-tests
+# Tests and docs (not needed on the server)
+api/tests
+pwa/tests
 docs
-
-# pwa/dist IS synced (built PWA static files)
