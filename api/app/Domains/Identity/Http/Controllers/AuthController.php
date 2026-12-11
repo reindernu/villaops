@@ -6,7 +6,7 @@ namespace App\Domains\Identity\Http\Controllers;
 
 use App\Domains\Identity\Actions\LoginAction;
 use App\Domains\Identity\Actions\LogoutAction;
-use App\Domains\Identity\Data\LoginData;
+use App\Domains\Identity\DataTransferObjects\LoginData;
 use App\Domains\Identity\Http\Resources\V1\LoginResource;
 use App\Domains\Identity\Models\User;
 use App\Domains\Shared\Support\ProblemDetails;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Domains\Identity\Data;
+namespace App\Domains\Identity\DataTransferObjects;
 
-use App\Domains\Shared\Data\BaseData;
+use App\Domains\Shared\DataTransferObjects\BaseData;
 
 class LoginData extends BaseData
 {

@@ -8,14 +8,13 @@ use App\Domains\Identity\Models\Account;
 use App\Domains\Identity\Models\User;
 use App\Domains\Property\Database\Factories\PropertyFactory;
 use App\Domains\Property\Enums\PropertyAccess;
+use App\Domains\Shared\Models\BaseModel;
 use App\Domains\Shared\Models\Currency;
 use App\Domains\Shared\Support\BelongsToAccount;
 use App\Domains\Shared\Support\CurrentAccount;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;
@@ -33,10 +32,10 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $raw_access
  */
 #[UseFactory(PropertyFactory::class)]
-class Property extends Model
+class Property extends BaseModel
 {
     /** @use HasFactory<PropertyFactory> */
-    use BelongsToAccount, HasFactory, HasUuids;
+    use BelongsToAccount, HasFactory;
 
     protected $fillable = [
         'account_id',

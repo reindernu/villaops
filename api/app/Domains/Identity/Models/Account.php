@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Domains\Identity\Models;
 
 use App\Domains\Identity\Database\Factories\AccountFactory;
+use App\Domains\Shared\Models\BaseModel;
 use App\Domains\Shared\Models\Currency;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -20,10 +19,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $timezone
  */
 #[UseFactory(AccountFactory::class)]
-class Account extends Model
+class Account extends BaseModel
 {
     /** @use HasFactory<AccountFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     protected $fillable = ['name', 'slug', 'base_currency', 'timezone'];
 

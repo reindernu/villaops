@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Identity\Actions;
 
-use App\Domains\Identity\Data\LoginData;
+use App\Domains\Identity\DataTransferObjects\LoginData;
 use App\Domains\Identity\Models\User;
 use App\Domains\Shared\Actions\BaseAction;
 use Illuminate\Support\Facades\Hash;
