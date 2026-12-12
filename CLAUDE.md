@@ -1,23 +1,8 @@
-# VillaOps: Claude Code rules
+# Jalan Tikus: Claude Code rules
 
-Villa operations and money app. Multi-property, account-scoped.
-Laravel 13 API in `api/` (PHP 8.4, PostgreSQL 18). Frontend: Quasar 2 PWA in `pwa/` (TypeScript, Composition API). DDEV.
-Read `docs/architecture.md` before changing structure. It is binding (project-kit standard).
-
-## Repo layout
-
-```
-villaops/
-├── api/           Laravel 13 API
-├── pwa/           Quasar 2 PWA
-├── docs/          Project documentation (architecture.md = project-kit standard)
-├── deploy/        release.sh, nginx and supervisor files, README.md
-├── .ddev/         DDEV config
-├── .claude/       settings.json, commands (merge, sync-context), agents (guards)
-└── CLAUDE.md      This file
-```
-
-The PWA reaches the API only through `/api/v1`. No direct DB calls, no HTTP calls to anything else.
+Self-guided Bali exploration kit: a printed kit plus a quiet web app. Waypoints with a recommended order, no fixed route. Separate app, linked to the Bali Compass platform only for selling.
+Laravel 13 API in `api/` (PHP 8.4, PostgreSQL 18 + PostGIS). Frontend: Quasar 2 PWA in pwa/ (Vue 3, TypeScript, Pinia, Vue Query, vue-i18n). Admin: Filament. DDEV.
+Read `docs/architecture.md` before changing structure. It is binding.
 
 ## Rules
 
@@ -29,45 +14,43 @@ The PWA reaches the API only through `/api/v1`. No direct DB calls, no HTTP call
 - Fix the root cause, not the single symptom. After two failed fixes, stop and say so.
 - "Verified" means actually observed (output, DOM, response). Code reasoning is "not verified".
 - Report: met / not met / not verified. Max 8 lines.
-- `docs/` is changed only through `/sync-context`, after Reinder approves each item.
+
+## Jalan Tikus specifics
+
+- The app is silent while riding: no background tracking, no turn-by-turn, no push while moving. Navigation is in Google Maps or Waze.
+- Rider content is private by default. Shared items never expose an exact location.
+- Filament may write pure content models directly. Anything with business rules (moderation, kit codes, rider-created items) goes through an Action.
+- Filament tests: Livewire/Pest tests. No Playwright unless Reinder asks.
+- Environments: staging `jalan-tikus-staging.balicompass.net`, production `jalan-tikus.balicompass.net`, each with its own database.
 
 ## All commands run inside DDEV
 
 ```bash
 ddev exec -d /var/www/html/api <command>   # artisan, pest, composer scripts
-ddev exec -d /var/www/html/pwa <command>   # PWA commands
 ddev composer <args>                        # composer_root: api
+ddev exec -d /var/www/html/pwa <command>   # pwa variant
 ```
 
 Never run composer, npm, php or artisan directly on the host.
-PWA build: `quasar build -m pwa` (called by `npm run build`); output `pwa/dist/pwa/`.
 
 ## Git
 
 - Never work on `main` or `dev`. New work: `feature/*` or `hotfix/*` from `dev`.
-- Never push. Commit only after explicit approval from Reinder.
-- Explicit `git add <path>`, never `-A` or `.`.
-- No `Co-Authored-By` lines. Never commit `.env` or `auth.json`.
+- Commit only after Reinder approves. Explicit `git add <path>`, never `-A` or `.`.
+- No `Co-Authored-By` lines. Never push. Never commit `.env` or `auth.json`.
 - Never run `migrate:fresh`, `db:wipe` or `truncate`.
 
 ## Tests and checks
 
-- Never run the full Pest suite. Run the test files you touched; ask Reinder to run the suite before a commit that touches PHP, migrations or the generated API client.
+- Never run the full Pest suite. Run the test files you touched; ask Reinder to run the suite before a commit that touches PHP or migrations.
 - API task done: `ddev exec -d /var/www/html/api composer check` (Pint, Larastan, audit) passes.
-- PWA task done: `npm run check` passes.
+- Frontend task done: `npm run check` passes (see the frontend CLAUDE.md).
 - No new PHPStan ignores or baseline entries without approval.
 - Run the guard agents on the diff before proposing a commit: scope-guard always, domain-guard for PHP, controller-guard for controllers.
-
-## VillaOps specifics
-
-- Account scoping: `BelongsToAccount` and `CurrentAccount` (Shared), `ResolveAccount` middleware (Identity). Every account-owned model uses the trait. Never query across accounts without an explicit reason approved by Reinder.
-- Property access: `PropertyAccess` enum and `PropertyPolicy`.
-- Money is integer minor units plus currency. Money, booking and ledger code always gets tests.
-- Private Composer package `reindernu/laravel-data-extractor` (CI secret `EXTRACTOR_DEPLOY_KEY`).
 
 ## Where things are
 
 - `api/CLAUDE.md`: backend contracts.
 - `pwa/CLAUDE.md`: frontend rules.
 - `deploy/README.md`: deploy, rollback, failed release.
-- `docs/01_overview.md`: what is built and what is not.
+- `docs/`: product docs (Overview, Expeditions, Pilot), Technical plan, Database schema, Step-by-step build plan. What is built: the status lines in the build plan.
