@@ -157,7 +157,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-lg py-sm flex flex-col gap-sm">
       <div class="flex items-center justify-between">
         <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Week</h1>
-        <span class="font-label text-label-lg text-light-on-surface-variant">23–29 Nov</span>
+        <div class="flex items-center gap-xs">
+          <span class="font-label text-label-lg text-light-on-surface-variant">23–29 Nov</span>
+          <button type="button" aria-label="Account" class="inline-flex items-center justify-center w-tap-min h-tap-min rounded-full">
+            <span class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md flex items-center justify-center">WA</span>
+          </button>
+        </div>
       </div>
       <div role="tablist" aria-label="Schedule view" class="grid grid-cols-2 p-xs rounded-md bg-light-surface-container border border-light-outline-variant">
         <button type="button" role="tab" aria-selected="false" class="min-h-tap-min rounded-sm text-light-on-surface-variant font-label text-label-lg">Mine</button>

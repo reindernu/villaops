@@ -156,10 +156,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Top App Bar -->
     <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-lg py-sm flex items-center justify-between gap-sm">
       <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Tasks</h1>
-      <button type="button" class="inline-flex items-center gap-xs min-h-tap-min text-light-on-surface font-label text-label-lg">
-        <span>All villas</span>
-        <span class="material-symbols-rounded text-[18px]">expand_more</span>
-      </button>
+      <div class="flex items-center gap-xs">
+        <button type="button" class="inline-flex items-center gap-xs min-h-tap-min text-light-on-surface font-label text-label-lg">
+          <span>All villas</span>
+          <span class="material-symbols-rounded text-[18px]">expand_more</span>
+        </button>
+        <button type="button" aria-label="Account" class="inline-flex items-center justify-center w-tap-min h-tap-min rounded-full">
+          <span class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md flex items-center justify-center">MA</span>
+        </button>
+      </div>
     </header>
 
     <!-- Day Strip -->

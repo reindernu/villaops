@@ -159,7 +159,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h1 class="font-headline text-headline-lg-mobile text-light-on-surface">Today · Wayan</h1>
         <p class="text-body-md text-light-on-surface-variant">Thu 27 Nov · 3 shifts</p>
       </div>
-      <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg">Cleaner</span>
+      <div class="flex items-center gap-xs">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg">Cleaner</span>
+        <button type="button" aria-label="Account" class="inline-flex items-center justify-center w-tap-min h-tap-min rounded-full">
+          <span class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md flex items-center justify-center">WA</span>
+        </button>
+      </div>
     </header>
 
     <!-- Main Content -->
