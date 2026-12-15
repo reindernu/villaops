@@ -43,3 +43,6 @@ api/bootstrap/cache/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Bruno secrets
+bruno/.env

@@ -1,0 +1,19 @@
+variables:
+  - name: base_url
+    value: "https://villaops.ddev.site/api/v1"
+  - name: superuser_email
+    value: "{{process.env.VILLAOPS_SUPERUSER_EMAIL}}"
+  - name: superuser_password
+    value: "{{process.env.VILLAOPS_SUPERUSER_PASSWORD}}"
+  - name: manager_email
+    value: "{{process.env.VILLAOPS_MANAGER_EMAIL}}"
+  - name: manager_password
+    value: "{{process.env.VILLAOPS_MANAGER_PASSWORD}}"
+  - name: staff_email
+    value: "{{process.env.VILLAOPS_STAFF_EMAIL}}"
+  - name: staff_password
+    value: "{{process.env.VILLAOPS_STAFF_PASSWORD}}"
+  - name: owner_email
+    value: "{{process.env.VILLAOPS_OWNER_EMAIL}}"
+  - name: owner_password
+    value: "{{process.env.VILLAOPS_OWNER_PASSWORD}}"

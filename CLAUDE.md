@@ -65,6 +65,10 @@ PWA build: `quasar build -m pwa` (called by `npm run build`); output `pwa/dist/p
 - Money is integer minor units plus currency. Money, booking and ledger code always gets tests.
 - Private Composer package `reindernu/laravel-data-extractor` (CI secret `EXTRACTOR_DEPLOY_KEY`).
 
+## Bruno API collection
+
+`bruno/` at repo root. Every new or changed API endpoint gets its Bruno request in `bruno/<domain>/` in the same commit. Secrets (credentials, tokens) go only in `bruno/.env` (gitignored); never in committed files.
+
 ## Where things are
 
 - `api/CLAUDE.md`: backend contracts.

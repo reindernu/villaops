@@ -1,0 +1,11 @@
+opencollection: 1.0.0
+info:
+  name: villaops-api
+  version: 1.0.0
+headers:
+  - name: Accept
+    value: application/json
+auth:
+  mode: bearer
+  bearer:
+    token: "{{token}}"
