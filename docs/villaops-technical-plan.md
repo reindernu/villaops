@@ -155,7 +155,7 @@ All paths are inside the domain, `api/app/Domains/<Domain>/`.
 | Looking for | It is in |
 |---|---|
 | Who may do this | Policy |
-| Input validation (field rules) and the typed input | DTO (`Data/`): `rules()` plus `fromRequest()` |
+| Input validation (field rules) and the typed input | DTO (`DataTransferObjects/`): `rules()` plus `fromRequest()` |
 | A business rule, or any write | Action (`Actions/`) |
 | A list, a filter or a read | Query class (`Queries/`) |
 | The response shape | Resource (`Http/Resources/V1/`) |
@@ -259,12 +259,12 @@ A page never calls the API directly and never holds business rules; it uses a qu
 
 These are the folders and files of roadmap step 2. Feature folders and classes are added when the feature is built (sections 5 and 6 are the full map); no empty folders in advance. Items marked `(gen)` come from the Laravel or Quasar installer, whose exact file names depend on the installed version, so the installer wins over this list.
 
-**First skeleton (2 Dec 2026) leaves out:** `lefthook.yml`, `BaseAction`, `BaseData`, the domain folders, middleware, models and domain code. Everything else above is added when its step is built. `.env.example` holds DDEV defaults and empty secrets; `api/.env` holds the real local values (generated `APP_KEY`) and is never committed or synced.
+**First skeleton (2 Dec 2026) leaves out:** `BaseAction`, `BaseData`, the domain folders, middleware, models and domain code. Everything else above is added when its step is built. `.env.example` holds DDEV defaults and empty secrets; `api/.env` holds the real local values (generated `APP_KEY`) and is never committed or synced.
 
 ```
 villaops/
 ├── .github/workflows/
-│   ├── ci.yml                   API (Pint, Larastan, Pest) and PWA (lint, typecheck, build) on push to dev and main
+│   ├── ci.yml                   API (composer check, Pest) and PWA (check, build) on all branch pushes
 │   ├── security-audit.yml       composer audit + npm audit on PRs and every Monday 09:00 UTC
 │   ├── deploy-staging.yml       workflow_dispatch from dev, feature/*, hotfix/*
 │   └── deploy-production.yml    workflow_dispatch from main, hotfix/*
@@ -272,7 +272,6 @@ villaops/
 ├── .editorconfig
 ├── .syncignore                  rsync excludes for deploy
 ├── .gitignore                   .env, vendor/, node_modules/, build output, logs, sqlite files, auth.json
-├── lefthook.yml                 pre-commit for both folders (one per repo)
 ├── CLAUDE.md                    repo layout, shared rules, where to look
 ├── README.md                    local setup and commands
 ├── docs/                        copies of the project docs; business plan v1 is never copied
@@ -318,7 +317,7 @@ villaops/
 │   │   ├── console.php          (gen)
 │   │   └── web.php              (gen)
 │   ├── storage/                 (gen) private uploads live here, outside public/
-│   └── tests/                   cross-domain tests only; domain tests live in app/Domains/<Name>/Tests
+│   └── tests/                   cross-domain tests only; domain tests live in tests/Domains/<Domain>/
 │       ├── Arch/
 │       ├── Feature/
 │       ├── Policy/
@@ -371,12 +370,12 @@ The full map, filled in as features are built.
 api/
 ├── app/
 │   ├── Domains/                   every domain has the same layout; folders are created only when used:
-│   │   │                          Models, Enums, Actions, Queries, Data, Policies, Events, Listeners, Jobs,
+│   │   │                          Models, Enums, Actions, Queries, DataTransferObjects, Policies, Events, Listeners, Jobs,
 │   │   │                          Http (Controllers, Middleware, Resources/V1), Providers,
-│   │   │                          Database (Migrations, Factories, Seeders), Tests, routes.php; see 3.3
+│   │   │                          Database (Migrations, Factories, Seeders), routes.php; see 3.3
 │   │   ├── Shared/
 │   │   │   ├── Actions/           BaseAction (transaction, actor, audit helper called inside handle()), BaseCrudAction for master data
-│   │   │   ├── Data/              BaseData
+│   │   │   ├── DataTransferObjects/   BaseData
 │   │   │   ├── Support/           Money, DateRange, account and property scoping traits
 │   │   │   ├── Http/Middleware/   ForceJson, IdempotencyKey
 │   │   │   ├── Console/           villaops:make-endpoint generator (later)
@@ -432,7 +431,7 @@ api/
 │   └── seeders/                   AgapanthusSeeder (spans domains: account, villa, settings, logins; cost items later)
 ├── config/villaops.php            app-wide defaults only (time zone, iCal poll interval); per-villa values live in property settings
 ├── resources/views/pdf/           owner invoice (monthly statement) Blade template for DomPDF
-├── tests/                         cross-domain tests only; domain tests live in app/Domains/<Name>/Tests
+├── tests/                         cross-domain tests only; domain tests live in tests/Domains/<Domain>/
 │   ├── Arch/                      boundary and write-door rules
 │   ├── Feature/                   cross-domain feature tests (AgapanthusSeederTest)
 │   ├── Golden/                    October 2026 golden test: payout CSV + costs -> 16,261,013 IDR (step 1, not built yet)
@@ -445,7 +444,7 @@ api/
 └── CLAUDE.md                      conventions for Claude Code
 ```
 
-CI workflows, `lefthook.yml` and `docs/` (with `docs/adr/`, one short file per decision, once there is one) sit at the repo root.
+CI workflows and `docs/` (with `docs/adr/`, one short file per decision, once there is one) sit at the repo root.
 
 **Migrations live in their domain** (changed 3 Dec 2026), loaded by the domain's service provider, with normal Laravel timestamp names. The timestamps give one run order across domains, so a table is always created after the tables it references. Factories and seeders also live in their domain. Laravel's default factory discovery may not find factories in domain folders (unverified; confirm in the installed version). Tables are not prefixed; if the code is ever packaged for distribution, that is the moment to prefix.
 
@@ -541,7 +540,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
   - FormRequests are HTTP-only. Store, Update and Patch variants of the same input each restate the same rules, so rules scatter and overlap across files.
   - Inputs also arrive from non-HTTP callers (payout CSV rows, extractor output, iCal, jobs) and, if an admin panel is ever added in Filament, from forms. They all validate through `Dto::fromArray()` against the same `rules()`.
   - Partial updates use `validateSubset()`: only the keys that were sent are checked against the same `rules()`, `required` is ignored, and "absent" stays different from "null".
-- **How:** the DTO contract in 3.3. `BaseData` lives in `app/Domains/Shared/Data` and hydrates readonly constructor properties by reflection (no `new static()` plus assignment). It could become a small shared package with the Jalan Tikus project (open, section 10).
+- **How:** the DTO contract in 3.3. `BaseData` lives in `app/Domains/Shared/DataTransferObjects` and hydrates readonly constructor properties by reflection (no `new static()` plus assignment). It could become a small shared package with the Jalan Tikus project (open, section 10).
 - **Cost, accepted:** Scramble reads request bodies from FormRequests or a `validate()` call, not from DTO rules, so DTO rules need a bridge to appear in OpenAPI (D6). Evidence from Bali Compass (2 Dec 2026, read-only report): its custom Scramble extension reads a DTO's static `rules()` and converts it with Scramble's `RulesToParameters`; that DTO path is about 30 lines there, and the DTO is found through a 3-entry config map. Unverified: whether `RulesToParameters` is a stable public API across Scramble upgrades. The bridge needs static `rules()` (DTO contract, rule 2) and a way to find the DTO per endpoint (map or attribute, decided at D6 time). Response documentation is not affected. If the bridge proves awkward, OpenAPI request bodies wait; nothing else in the structure depends on it.
 - **Rejected:**
   - FormRequests, for the reasons above. A thin class whose `rules()` only returns `Dto::rules()` is acceptable purely as a documentation bridge if D6 needs it; it must hold no rules of its own.
@@ -868,7 +867,7 @@ Exempt `src/css/quasar.variables.scss` with an override, since that file is wher
 
 #### CI and pre-commit
 
-- **`ci.yml`** (triggers on push to `dev` and `main`; cancels superseded runs): API job: Pint, Larastan, `composer audit`; uses `EXTRACTOR_DEPLOY_KEY` (read-only SSH deploy key). PWA job: `npm ci`, lint, lint:css, format:check, typecheck, build.
+- **`ci.yml`** (triggers on all branch pushes; cancels superseded runs): API job: `composer check` (Pint, Larastan, `composer audit`), then `vendor/bin/pest`; uses `EXTRACTOR_DEPLOY_KEY` (read-only SSH deploy key). PWA job: `npm ci` in `pwa/` and `pwa/src-pwa/`, then `npm run check` and build.
 - **`security-audit.yml`** (PRs and every Monday 09:00 UTC): `composer audit --locked` and `npm audit --audit-level=critical`. No deploy key needed.
 - **`deploy-staging.yml`** and **`deploy-production.yml`**: `workflow_dispatch`; staging allows `dev`, `feature/*`, `hotfix/*`; production allows `main`, `hotfix/*`. Rsync to the VPS, run `release.sh` over SSH. Secret: `DEPLOY_SSH_KEY`. Variables: `STAGING_HOST`, `PRODUCTION_HOST`.
 - **Once types are generated from OpenAPI:** an API change also runs the app checks.
@@ -886,7 +885,8 @@ Exempt `src/css/quasar.variables.scss` with an override, since that file is wher
 - **Server packages:** PHP Imagick with ImageMagick and libheif, for HEIC receipts in the extractor.
 - **Extractor access:** `EXTRACTOR_DEPLOY_KEY` in GitHub Actions (read-only SSH deploy key for `reindernu/laravel-data-extractor`). The VPS has its own deploy key for Composer installs during deploy.
 - **Storage:** receipts and PDFs on a private local disk on the VPS.
-- **Backups:** `spatie/laravel-backup` to Backblaze B2 bucket `villaops-backup`: staging to `villaops-staging/`, production to `villaops-production/`. Contents: database dump and `storage_path('app')`, zipped. Retention: all 7 days, 4 weekly. Schedules (Asia/Makassar): `backup:run` 03:00 (staging) / 04:00 (production), `backup:clean` Sunday 03:30, `backup:monitor` 04:00. Run as `www-data`. Restore test passed on staging. `backup:run` pings `HEARTBEAT_BACKUP_URL` on success via `pingOnSuccessIf` (blank skips).
+- **Backups:** `spatie/laravel-backup` to Backblaze B2 bucket `villaops-backup`: staging to `villaops-staging/`, production to `villaops-production/`. Contents: database dump and `storage_path('app')`, zipped. Retention: all 7 days, 4 weekly. Schedules (Asia/Makassar): `backup:run` daily 03:00, `backup:clean` Sunday 03:30, `backup:monitor` 04:00. Run as `www-data`. Restore test passed on staging. `backup:run` pings `HEARTBEAT_BACKUP_URL` on success via `pingOnSuccessIf` (blank skips).
+- **Operations:** `www-data` crontab holds the `schedule:run` line per environment. Commands that write caches run as `reinder`, no sudo: `config:clear`, `config:cache`, `optimize`, `optimize:clear`. Commands that write data run as `www-data`: `sudo -u www-data php8.4 artisan db:seed --force`, `backup:run`. First seed on an empty DB: `config:clear` as `reinder`, `sudo -u www-data php8.4 artisan db:seed --force`, remove `VILLAOPS_*` lines (production), `config:cache` as `reinder`.
 - **Monitoring:** Laravel logs, free uptime checks on the API and the iCal feed, queue and failed-job alerts. `sentry/sentry-laravel` is installed with an empty DSN and is not wired until its free plan is confirmed enough (open decision 21).
 - **Mail:** Brevo SMTP via the `brevo` named mailer in `config/mail.php`; production verified. Staging: Mailpit (stated; unverified). See `docs/villaops-environments.md`.
 - **Secrets:** environment variables only; no secrets in the repo.
@@ -1035,7 +1035,7 @@ After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner lo
 | 24 | Share `BaseData` with the Jalan Tikus project as a small package | Open |
 | 25 | ~~How the `Role` enum, token abilities and package roles relate~~ | **Closed 3 Dec 2026: package roles only, no `users.role`, no token abilities, teams off** |
 | 26 | ~~May Booking call Money directly~~ | **Closed 3 Dec 2026: no. Money may use Booking, never the reverse** |
-| 27 | ~~Where domain tests live~~ | **Closed 3 Dec 2026: inside each domain; architecture, golden and role-matrix tests stay in `api/tests`** |
+| 27 | ~~Where domain tests live~~ | **Closed 3 Dec 2026: domain tests in `tests/Domains/<Domain>/`; architecture, golden and role-matrix tests in `tests/Arch/`, `tests/Golden/`, `tests/Policy/`** |
 | 28 | ~~What the superuser may do~~ | **Closed 3 Dec 2026: passes every Policy, never bypasses Action rules or constraints** |
 | 29 | ~~Staff login~~ | **Closed 3 Dec 2026: email and password now, one empty screen** |
 | 30 | ~~Email uniqueness~~ | **Closed 3 Dec 2026: unique across all accounts** |

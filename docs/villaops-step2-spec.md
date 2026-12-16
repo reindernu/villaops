@@ -51,9 +51,9 @@ Order: CI, deploy, backups, each on its own branch off `dev`. The Bali Compass r
 
 ### CI (`feature/ci`)
 
-- `ci.yml`, on pushes to `dev` and `main`: `composer check`, `npm run check`, app build. Superseded runs are cancelled.
+- `ci.yml`, on all branch pushes: API job runs `composer check` then `vendor/bin/pest`; PWA job runs `npm run check` and build. Superseded runs are cancelled.
 - `security-audit.yml`, on pull requests and Mondays: Composer audit; npm audit failing on critical only.
-- No Pest or Playwright in CI. Pest runs in a hand-made pre-push hook, not committed, documented in `deploy/README.md`.
+- Pest runs in CI (after `composer check`). A hand-made pre-push hook also exists, not committed, documented in `deploy/README.md`.
 - GitHub secret `EXTRACTOR_DEPLOY_KEY`: read-only deploy key for `laravel-data-extractor`.
 - Reinder pushes `main` and `dev`. Claude Code never pushes; feature branches deployed to staging are pushed by hand.
 
