@@ -26,6 +26,10 @@ class PropertyFactory extends Factory
             'base_currency' => 'IDR',
             'pb1_rate_bp' => 0,
             'float_minor' => 0,
+            'income_vat_bp' => 1100,
+            'payment_fee_bp' => 230,
+            'payment_fee_tolerance_minor' => 1000,
+            'booking_com_hotel_id' => null,
         ];
     }
 }

@@ -38,3 +38,7 @@ arch('Strict types everywhere')
 arch('Queries never see HTTP')
     ->expect(['App\Domains\Identity\Queries', 'App\Domains\Property\Queries'])
     ->not->toUse(['Illuminate\Http', 'Illuminate\Support\Facades\Auth']);
+
+arch('Booking domain never imports Money domain')
+    ->expect('App\Domains\Booking')
+    ->not->toUse('App\Domains\Money');

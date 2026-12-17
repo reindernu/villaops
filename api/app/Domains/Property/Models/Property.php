@@ -28,6 +28,10 @@ use Illuminate\Support\Facades\DB;
  * @property string $base_currency
  * @property int $pb1_rate_bp
  * @property int $float_minor
+ * @property int $income_vat_bp
+ * @property int $payment_fee_bp
+ * @property int $payment_fee_tolerance_minor
+ * @property string|null $booking_com_hotel_id
  * @property PropertyAccess|null $access
  * @property string|null $raw_access
  */
@@ -45,6 +49,10 @@ class Property extends BaseModel
         'base_currency',
         'pb1_rate_bp',
         'float_minor',
+        'income_vat_bp',
+        'payment_fee_bp',
+        'payment_fee_tolerance_minor',
+        'booking_com_hotel_id',
     ];
 
     protected static function booted(): void
