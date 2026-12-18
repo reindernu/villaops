@@ -230,6 +230,7 @@ class StatementImportPreviewQuery
                         $count++;
                         $net += $rules->netForIncome($ei);
                     }
+
                     continue;
                 }
                 if ($pr->counts) {
