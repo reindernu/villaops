@@ -37,7 +37,7 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
 | Poor connectivity in villas | Idempotent writes and a retry button in the MVP; an offline write queue only when a real failure shows up |
 | Built for one villa first (Agapanthus), many villas and SaaS later | Single deployment now, but every table scoped by account and property from day one, and every per-villa value is a setting, not a constant |
 | The management company is the main user; the owner reads only | Manager role does all input; owner role is read-only |
-| Income arrives as monthly Booking.com payout CSVs (Airbnb later) | A CSV import with preview, matching and dedupe is the only path for OTA money; iCal never posts money |
+| Income arrives as the monthly Booking.com reservation statements overview CSV (Airbnb later) | A CSV import with preview, matching and dedupe is the only path for OTA money; iCal never posts money |
 | Everything free | No channel manager, no paid SaaS, no paid server tool; free tiers or self-hosted only, on the VPS you already have |
 | Website calendar is Laravel + Livewire | Public API is **out of the MVP** (stage B); the rare direct booking is entered by hand |
 
@@ -109,7 +109,7 @@ Money -> Operations -> Property -> Identity -> Shared
 | `Property` | Villas, villa access, owners, rates |
 | `Booking` | Reservations, availability, guests, iCal |
 | `Operations` | Cleaning and maintenance: tasks and scheduling (later, stage C) |
-| `Money` | Income, expenses, receipts, ledger, payout imports, statements |
+| `Money` | Income, expenses, receipts, ledger, statement imports, statements |
 
 - Lower layers never import higher ones. **Booking imports nothing from Money or Operations.**
 - A higher domain may call a lower one directly, in the same transaction.
@@ -391,14 +391,27 @@ api/
 │   │   │   ├── Actions/           SetRatePlan (later, stage B)
 │   │   │   └── Console/           villaops:add-villa (seed command until the stage B screen)
 │   │   ├── Booking/
-│   │   │   ├── Models/            Booking, Block, IcalFeed
-│   │   │   ├── Enums/             BookingStatus, PaymentState, BookingSource
-│   │   │   ├── Actions/           MVP: CreateDirectBooking, CancelBooking, CheckAvailability, ImportIcalFeed, BlockDates
+│   │   │   ├── Models/            Booking, BookingIncome, StatementImport
+│   │   │   │                      later: Block, IcalFeed
+│   │   │   ├── Enums/             BookingKind, BookingStatus, BookingSource, OutsideReceiver, ImportChange
+│   │   │   │                      later: PaymentState
+│   │   │   ├── Actions/           ConfirmStatementImportAction
+│   │   │   │                      later: CreateDirectBooking, CancelBooking, CheckAvailability, ImportIcalFeed, BlockDates
 │   │   │   │                      later (stage B): CreateHold, AcceptRequest, ConfirmBooking, ExtendHold, ReleaseHold
-│   │   │   ├── Events/            BookingConfirmed, BookingChanged, BookingCancelled, HoldExpired
-│   │   │   ├── Jobs/              SyncIcalFeed, ExpireHolds
-│   │   │   ├── Services/          IcalParser, IcalExporter, AvailabilityCalculator
-│   │   │   └── Http/              also PublicApi/ (later)
+│   │   │   ├── Queries/           StatementImportPreviewQuery
+│   │   │   ├── DataTransferObjects/   StatementRow, PreviewStatementImportData, ConfirmStatementImportData
+│   │   │   ├── Services/          IncomeRules, ImportPlanner                      (deviation: see architecture.md)
+│   │   │   │   └── Readers/       StatementReader (interface), BookingComStatementReader
+│   │   │   │                      later: IcalParser, IcalExporter, AvailabilityCalculator
+│   │   │   ├── Http/Controllers/  StatementImportController
+│   │   │   │   └── Resources/V1/  StatementImportPreviewResource, StatementImportResultResource
+│   │   │   │                      later: also PublicApi/ (later)
+│   │   │   ├── Providers/         BookingServiceProvider
+│   │   │   ├── Routes/            api.php
+│   │   │   ├── Database/Migrations/   create_bookings_table, create_booking_incomes_table, create_statement_imports_table
+│   │   │   │   └── Factories/     BookingFactory, BookingIncomeFactory
+│   │   │   ├── Events/            later: BookingConfirmed, BookingChanged, BookingCancelled, HoldExpired
+│   │   │   └── Jobs/              later: SyncIcalFeed, ExpireHolds
 │   │   ├── Operations/            later (stage C): staff scheduling on top of the iCal calendar
 │   │   │   ├── Models/            StaffMember, Task, TaskType, TaskAssignment, RecurringTaskRule, TaskTrigger,
 │   │   │   │                      TaskChecklistItem, TaskPhoto, TaskEvent, UnavailableDay
@@ -434,9 +447,9 @@ api/
 ├── tests/                         cross-domain tests only; domain tests live in tests/Domains/<Domain>/
 │   ├── Arch/                      boundary and write-door rules
 │   ├── Feature/                   cross-domain feature tests (AgapanthusSeederTest)
-│   ├── Golden/                    October 2026 golden test: payout CSV + costs -> 16,261,013 IDR (step 1, not built yet)
+│   ├── Golden/                    TODO in OctoberStatementTest.php; fixtures/october-2026/ committed (bookings.csv, costs.csv); implementation in step 5
 │   ├── Policy/                    role by endpoint matrix, including "owner of villa A never sees villa B"
-│   ├── fixtures/payouts/          sample Booking.com payout CSVs (anonymised, step 3, not built yet)
+│   ├── fixtures/                  per-domain fixtures (e.g. tests/Domains/Booking/fixtures/booking-com-statement.csv)
 │   └── Unit/
 ├── openapi/openapi.json           later, once Scramble is added
 ├── pint.json                      code style rules
@@ -469,12 +482,15 @@ pwa/
 │   ├── domains/               each: api.ts, queries.ts, types/, routes.ts, pages/, components/, store.ts only for app state
 │   │   ├── identity/          Login, session store
 │   │   ├── property/          villa data, VillaTag (VillaSwitcher later, stage B)
-│   │   ├── booking/           Calendar, DirectBookingForm
+│   │   ├── booking/           api.ts, queries.ts, routes.ts, types/StatementImport.ts,
+│   │   │                      pages/StatementImportPage.vue, components/StatementImportRow.vue
+│   │   │                      later: Calendar, DirectBookingForm
 │   │   ├── money/             Costs (receipt capture, cost form), Payouts (CSV upload and preview), Month (close, invoice PDF), Statements
 │   │   └── operations/        later (stage C): staff Today, Week, Me
 │   ├── offline/               later: Dexie schema and replay logic
 │   ├── i18n/                  en.json in the MVP, id.json empty until the staff app
 │   ├── css/                   quasar.variables.scss, status palette tokens
+│   └── utils/                 money.ts (formatMoney)
 │   └── mock/                  mock data and a mock service layer for the prototype phase
 ├── src-pwa/                   service worker and manifest (precache; queue replay and push handler later)
 ├── src-capacitor/             later
@@ -587,7 +603,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
 - **Money:** integer minor units plus a currency code, never floats. A `Money` value object in Shared. Each ledger row stores the original amount, currency, the fx rate used and the base-currency amount, so statements are reproducible and never re-converted at today's rate.
 - **Dates:** a stay is a half-open range of dates (check-in inclusive, check-out exclusive), stored as `date`, not datetime. Timestamps are stored in UTC; the property time zone (Asia/Makassar) is applied for display and for jobs such as expiry and reminders.
 - **FX rates:** entered or captured manually at first; an automatic provider comes in a later phase.
-- **Revenue date:** revenue, OTA commission and payment fees post on the payout date from the CSV (cash basis), never on check-in or on booking confirmation. Occupancy is a separate report that counts nights and never touches the ledger.
+- **Revenue date:** revenue, OTA commission and payment fees count in the check-out month of the booking, from the reservation statements overview CSV; the payout date may replace this once a payout CSV with a payout date column exists. (Changed 17 Dec 2026.) Occupancy is a separate report that counts nights and never touches the ledger.
 
 ### D11. Identifiers: UUIDs generated by the client
 
@@ -617,7 +633,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
 - **Dedupe:** each row has a `dedupe_key` (OTA + reservation number + payout date + amount), so a file imported twice changes nothing. The file's hash is stored too.
 - **Source column:** payments record `source` (`csv_import` or `manual`), so manual direct-booking payments and CSV payouts can be told apart.
 - **Mapping as a setting:** the column mapping is a per-villa setting, so a second OTA or a changed export format needs no code change beyond a new mapping class.
-- **Blocked on:** a real Booking.com payout CSV sample from the management company (asked twice, no answer yet). Column names are guessed until then.
+- **Step 3 (changed 17 Dec 2026):** built using the Booking.com reservation statements overview CSV (`BookingComStatementReader`). No longer blocked on a payout CSV. `statement_imports` and `booking_incomes` tables replace the original `payout_imports`/`payout_import_rows` design for this step. Income month = check-out month; ledger posting and payout CSV matching are step 5.
 - **Rejected:** iCal for money (iCal has dates only), automatic fetching from Booking.com (no free API; a monthly upload takes a minute), paid channel managers (no paid third-party software).
 
 ### D14. iCal sync
@@ -704,7 +720,7 @@ Database queue driver in the MVP; Redis and Horizon once volume justifies them. 
 | DTO | Pest | `rules()` per DTO, `fromArray()` for non-HTTP callers, `validateSubset()` with absent versus null |
 | Resource shape | Pest `AssertableJson` | Keys and types of every Resource, paired with its TypeScript type file |
 | Policies | Pest dataset | Role by endpoint by expected status; owner has no write access; one villa never sees another |
-| Payout import | Pest | Mapping, matching by reservation number, re-import changes nothing |
+| Statement import | Pest | Mapping, matching by reservation number, re-import changes nothing |
 | Ledger | Pest | Invariants, period locks, reversals, fee posted once, owner balance carry-over, statement totals |
 | Extraction | Pest with `FakeReceiptReader` | Draft expense from a fake result; no test calls a real provider |
 | Contract | OpenAPI diff in CI | Later, once Scramble is added |
@@ -956,7 +972,7 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 - Every Resource has a Pest shape test, and its hand-written TypeScript type file in `pwa/src/domains/<domain>/types/` changes in the same change (D6).
 - Where to find what: Policy = who, DTO = field rules and typed input, Action = rules and writes, Query = reads, Resource = response shape, Listener or Job = side effects, migration or constraint = data rules.
 - Once the generator exists, create new resources with `php artisan villaops:make-endpoint <Domain> <Resource>`, never by hand-copying files. Until then, copy the shape of the first hand-written endpoint exactly.
-- Revenue only comes from payout imports or manual direct-booking payments; iCal never posts money. The management fee posts only in `FinalizeStatement`.
+- Revenue only comes from statement imports (Booking.com reservation statements CSV) or manual direct-booking payments; iCal never posts money. The management fee posts only in `FinalizeStatement`.
 - Every per-villa value (fee rate, PB1 rate, float, currency, CSV mapping) is read from property settings, never hard-coded.
 - Receipt extraction only through the `ReceiptReader` interface; never call the extractor package directly from controllers or Actions.
 - Domain models are written only in Actions; run the arch tests before finishing any task.
@@ -991,12 +1007,12 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 This follows the roadmap. Reinder checks steps 1 to 6; the management company gets the app at step 7. No week estimates until step 2 shows the pace.
 
 0. **Extractor package** (`laravel-data-extractor`, section 6a): repo, Groq provider and shared base, image preparation, cache, test set and `extractor:score`, prompt tuning, API hardening. Runs while the payout CSV is still missing. Gate: VillaOps can call it.
-1. **Golden test:** the October 2026 payout CSV, October costs, expected result 16,261,013 IDR. Gate: the test exists and fails. It lives in `villaops`, so while the CSV is missing, step 2 goes first.
+1. **Golden test:** the October 2026 reservation statements overview CSV (bookings.csv), October costs, expected result 16,261,013 IDR. Gate: the test exists and fails. It lives in `villaops`, so while the CSV is missing, step 2 goes first.
 2. **Skeleton:** the `villaops` repo (section 4.1), CI (Pint, PHPStan, ESLint), auth, account, villa with its settings, superuser, manager, staff and owner logins with access tests, Quasar shell, deploy to the Hostinger VPS, backups to Backblaze with a tested restore before real data. Gate: the manager logs in on a phone.
-3. **Payout CSV import:** upload, preview, match, confirm, dedupe, `source` column. Gate: the October CSV imports and its income total matches the sheet.
+3. **Statement import:** upload the Booking.com reservation statements overview CSV, preview rows grouped by check-out month, match to bookings, confirm. Gate: manager imports the file on a phone on staging.
 4. **Expenses:** receipt photo, extraction into drafts, prefilled cost items, categories, vendors, recurring costs. Gate: October's costs match the sheet's cost total.
-5. **Ledger and statement:** fee at finalize, owner balance, float, transfers, invoice PDF, month lock. Gate: the golden test passes, and finalizing twice cannot post the fee twice.
-6. **Calendar:** iCal import, month calendar, overlap flags, direct bookings by hand. Gate: a week of real stays appears without retyping.
+5. **Ledger and statement:** fee at finalize, owner balance, float, transfers, invoice PDF, month lock. Gate: the golden test passes, and finalizing twice cannot post the fee twice. Golden test calls are rewritten here; the test encodes "not OK = no income". Months before go-live are closed in this step. (17 Dec 2026.)
+6. **Calendar:** iCal import, month calendar, overlap flags, direct bookings by hand. Gate: a week of real stays appears without retyping. Whether direct bookings follow the check-out month rule is open for this step. (17 Dec 2026.)
 7. **Go live:** hand over to the management company. Gate: two live months closed in under an hour each, without the Google Sheet.
 
 After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner logins per villa, website API, holds; **C** staff scheduling on the iCal calendar, notifications, Indonesian; **D** signup, billing, company isolation, automatic FX.
@@ -1012,7 +1028,7 @@ After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner lo
 | 3 | ~~Token auth or Sanctum cookie mode~~ | **Closed 3 Dec 2026: device tokens, with strict CSP (D7)** |
 | 4 | ~~Browsershot or DomPDF~~ | **Closed 29 Nov 2026: DomPDF**, Browsershot only if it falls short |
 | 4a | Extractor model | Open. Candidates on free tiers: Groq (Qwen 3.8 27B), Gemini Flash (AI Studio), GLM-4.6V-Flash; Ollama locally. No paid fallback |
-| 4b | Booking.com payout CSV columns | Open until the management company sends a sample |
+| 4b | Booking.com payout CSV columns for payout-date matching (step 5) | Step 3 uses the reservation statements overview CSV; those columns are known. The payout CSV column names and dedupe-key design remain open until the management company sends a sample. |
 | 5 | Chart library | Chart.js |
 | 6 | Quasar calendar approach on desktop (QCalendar extension or custom) | Verify the extension before committing |
 | 7 | Whether the website uses the public API over HTTP (default) or shares code | Public API over HTTP |

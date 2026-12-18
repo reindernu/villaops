@@ -87,11 +87,11 @@ erDiagram
     COST_CATEGORIES ||--o{ EXPENSES : classifies
     VENDORS |o--o{ EXPENSES : "paid to"
     EXPENSES ||--o{ EXPENSE_TAXES : "taxed by"
-    PROPERTIES ||--o{ PAYOUT_IMPORTS : "receives"
-    PAYOUT_IMPORTS ||--o{ PAYOUT_IMPORT_ROWS : contains
-    PAYOUT_IMPORT_ROWS |o--o| BOOKINGS : "matched to"
+    PROPERTIES ||--o{ STATEMENT_IMPORTS : "receives"
+    STATEMENT_IMPORTS ||--o{ BOOKING_INCOMES : contains
+    BOOKING_INCOMES |o--o| BOOKINGS : "matched to"
+    BOOKING_INCOMES |o--o{ LEDGER_ENTRIES : "produces (step 5)"
     PROPERTIES ||--o{ LEDGER_ENTRIES : records
-    PAYOUT_IMPORT_ROWS |o--o{ LEDGER_ENTRIES : produces
     BOOKINGS |o--o{ LEDGER_ENTRIES : produces
     EXPENSES |o--o{ LEDGER_ENTRIES : produces
     PROPERTIES ||--o{ LEDGER_PERIODS : locks
@@ -104,7 +104,7 @@ erDiagram
     OWNER_STATEMENTS ||--o| MANAGEMENT_INVOICES : "billed by (later)"
 ```
 
-In the MVP the staff, task, hold and notification parts of this diagram are **later**. The money path is: payout CSV rows and confirmed expenses post ledger entries per villa; finalizing the month posts the fee once and snapshots the statement; owner payouts reduce the running balance.
+In the MVP the staff, task, hold and notification parts of this diagram are **later**. The money path is: statement import rows and confirmed expenses post ledger entries per villa; finalizing the month posts the fee once and snapshots the statement; owner payouts reduce the running balance.
 
 ---
 
@@ -249,7 +249,13 @@ properties
   pb1_rate_bp                integer                 -- default 0; Agapanthus 0 (owner pays PB1 via own NPWP). Above 0 posts a tax entry
   float_minor                bigint                  -- amount the manager keeps on account for costs; Agapanthus 5,000,000 IDR
   payout_csv_mappings        jsonb                   -- per OTA: {booking_com: {mapping: "booking_com_v1", columns: {...}}}, airbnb later
+                                                      -- not built yet; waits for a payout CSV from the management company
   opening_balance_minor      bigint                  -- owner balance at go-live (October 2026 closing), posted once as an adjustment
+  -- booking import settings (added step 3, 17 Dec 2026)
+  income_vat_bp              integer                 -- default 1100 (11%)
+  payment_fee_bp             integer                 -- default 230 (2.3%)
+  payment_fee_tolerance_minor integer                -- default 1000 IDR; a fee is flagged when abs(actual - expected) > tolerance
+  booking_com_hotel_id       varchar(40)?            -- filled on first confirmed import; every later file must match
   -- later
   hold_requested_minutes     integer?                -- later (stage B, website holds); default 1440
   hold_reserved_minutes      integer?                -- later (stage B); default 2880
@@ -544,11 +550,45 @@ rate_plans                                            -- later (stage B, website
 
 Constraints and indexes:
 
-- Exclusion constraint on bookings (see section 10): no overlapping `[check_in, check_out)` for the same property while status is not `declined`, `expired` or `cancelled`.
-- `CHECK (check_out > check_in)`; `CHECK` that `expires_at` is set when status is `requested` or `reserved`.
-- Partial unique index on `(ical_feed_id, external_uid)` where `external_uid` is not null.
+- Exclusion constraint on bookings (see section 10): no overlapping `[check_in, check_out)` for the same property while status is not `declined`, `expired` or `cancelled`. The constraint is added in step 6, after iCal.
+- `CHECK (check_out > check_in)`; `CHECK` that `expires_at` is set when status is `requested` or `reserved` (later, with holds).
+- Partial unique index on `(ical_feed_id, external_uid)` where `external_uid` is not null (later, with iCal).
 - Partial unique index on `(property_id, source, ota_reservation_number)` where `ota_reservation_number` is not null.
 - Indexes: `(property_id, check_in)`, `(account_id, status, expires_at)` for the expiry job (later), `(property_id, status)`, `booking_payments (booking_id)`, `booking_payments (property_id, received_on)`, `rate_plans (property_id, starts_on, ends_on)` (later).
+
+**Tables not yet migrated (later steps):** `booking_payments`, `booking_status_events`, `ical_feeds`, `ical_sync_runs`, `rate_plans`. The full `bookings` column set above is the target; step 3 migrated a subset: id, account_id, property_id, kind, status, source, check_in, check_out, guest_name?, ota_reservation_number.
+
+### 4.3 Tables added in step 3 (17 Dec 2026)
+
+```
+booking_incomes                                       -- one row per booking, holds the CSV-read income data
+  id                         uuid PK
+  account_id                 uuid FK accounts
+  property_id                uuid FK properties
+  booking_id                 uuid FK bookings UQ
+  invoice_number             varchar(40)?
+  currency                   char(3) FK currencies
+  final_minor                bigint
+  commission_minor           bigint
+  payment_fee_minor          bigint?
+  outside_received_by        varchar(10)?            -- manager | owner | nobody; set when manager answers a flag
+  outside_amount_minor       bigint?
+  closed_month               char(7)?                -- YYYY-MM; set at step 5 finalize; row frozen once set
+  closed_net_minor           bigint?                 -- net at the time the month was closed; read from here when set
+  created_at, updated_at     timestamptz
+
+statement_imports                                     -- one row per confirmed import that wrote something
+  id                         uuid PK
+  account_id                 uuid FK accounts
+  property_id                uuid FK properties
+  user_id                    uuid FK users
+  file_name                  varchar(255)
+  file_path                  varchar(500)
+  file_hash                  varchar(64)
+  created_count              integer
+  changed_count              integer
+  created_at                 timestamptz
+```
 
 ---
 
@@ -979,10 +1019,9 @@ erDiagram
     OWNER_PAYOUTS |o--o| LEDGER_ENTRIES : produces
     LEDGER_ENTRIES |o--o| LEDGER_ENTRIES : reverses
     LEDGER_PERIODS |o--o| OWNER_STATEMENTS : "closed by"
-    PROPERTIES ||--o{ PAYOUT_IMPORTS : receives
-    PAYOUT_IMPORTS ||--o{ PAYOUT_IMPORT_ROWS : contains
-    BOOKINGS |o--o{ PAYOUT_IMPORT_ROWS : "matched to"
-    PAYOUT_IMPORT_ROWS |o--o| BOOKING_PAYMENTS : creates
+    PROPERTIES ||--o{ STATEMENT_IMPORTS : receives
+    STATEMENT_IMPORTS ||--o{ BOOKING_INCOMES : contains
+    BOOKINGS |o--o{ BOOKING_INCOMES : "matched to"
     LEDGER_ENTRIES {
         uuid id PK
         uuid property_id FK
@@ -1005,23 +1044,22 @@ erDiagram
         string status
         uuid statement_id FK
     }
-    PAYOUT_IMPORTS {
+    STATEMENT_IMPORTS {
         uuid id PK
         uuid property_id FK
-        string source
-        string status
         string file_hash
+        int created_count
+        int changed_count
     }
-    PAYOUT_IMPORT_ROWS {
+    BOOKING_INCOMES {
         uuid id PK
-        uuid import_id FK
-        uuid property_id FK
-        string reservation_number
-        date payout_date
-        uuid matched_booking_id FK
-        string match_state
-        bigint net_minor
-        string dedupe_key
+        uuid booking_id FK
+        string invoice_number
+        bigint final_minor
+        bigint commission_minor
+        bigint payment_fee_minor
+        string outside_received_by
+        string closed_month
     }
 ```
 
@@ -1044,8 +1082,8 @@ ledger_entries                                        -- append-only, never upda
   booking_id                 uuid FK bookings?
   booking_payment_id         uuid FK booking_payments?
   expense_id                 uuid FK expenses?
-  payout_import_id           uuid FK payout_imports?
-  payout_import_row_id       uuid FK payout_import_rows?
+  statement_import_id        uuid FK statement_imports?  -- step 5
+  booking_income_id          uuid FK booking_incomes?    -- step 5
   owner_payout_id            uuid FK owner_payouts?
   reverses_entry_id          uuid FK ledger_entries?
   memo                       varchar(255)?
@@ -1067,7 +1105,7 @@ ledger_periods
   UQ (property_id, period_start)
   EXCLUDE: no overlapping periods per property
 
-payout_imports                                        -- monthly OTA payout CSV, uploaded by the manager. THE source of OTA income (MVP)
+statement_imports                                     -- Booking.com reservation statements overview CSV, uploaded by the manager. THE source of OTA income (step 3+). See section 4.3 for the full definition.
   id                         uuid PK
   account_id                 uuid FK accounts
   property_id                uuid FK properties
@@ -1086,29 +1124,8 @@ payout_imports                                        -- monthly OTA payout CSV,
   confirmed_at               timestamptz?
   created_at                 timestamptz
 
-payout_import_rows
-  id                         uuid PK
-  import_id                  uuid FK payout_imports ON DELETE CASCADE
-  account_id                 uuid FK accounts
-  property_id                uuid FK properties
-  row_number                 integer
-  raw                        jsonb                   -- original CSV row, kept for audit
-  reservation_number         varchar(40)?            -- OTA confirmation number; matched against bookings.ota_reservation_number
-  guest_name                 varchar(160)?
-  check_in, check_out        date?
-  payout_date                date                    -- decides the month (cash basis)
-  gross_minor                bigint?                 -- guest amount -> revenue (+)
-  commission_minor           bigint?                 -- OTA commission -> ota_commission (-)
-  payment_fee_minor          bigint?                 -- payment charge -> payment_fee (-)
-  net_minor                  bigint?                 -- what reached the bank; gross - commission - payment_fee must equal it (warning if not)
-  currency                   char(3)?
-  matched_booking_id         uuid FK bookings?
-  match_state                varchar(16)             -- matched | created_booking | duplicate | skipped | error
-  dedupe_key                 varchar(120) UQ         -- {source}:{reservation_number}:{payout_date}:{net_minor}; re-import changes nothing
-  applied_at                 timestamptz?
+booking_incomes                                       -- See section 4.3 for the full definition.
 ```
-
-Column names of the real Booking.com payout CSV are **not known yet**; the guess is reservation number, check-in, check-out, gross amount, commission, payment charge, net payout and payout date. The mapping is a setting so a format change needs no migration.
 
 Constraints and indexes:
 
@@ -1116,7 +1133,7 @@ Constraints and indexes:
 - `UNIQUE (dedupe_key)` prevents double posting when a job or request is retried.
 - Immutability trigger and a locked-period check trigger (section 10).
 - The application role has no `UPDATE` or `DELETE` privilege on `ledger_entries`.
-- `payout_import_rows (import_id)`, `(property_id, reservation_number)`, `(matched_booking_id)`, `UNIQUE (dedupe_key)`; `payout_imports UNIQUE (property_id, file_hash)` where status = `confirmed`.
+- `bookings UNIQUE (property_id, source, ota_reservation_number)`; `booking_incomes UNIQUE (booking_id)`.
 - The fee's `dedupe_key` `fee:{property_id}:{period_start}` guarantees one management fee per villa and month.
 - `statement_id` is dropped from `ledger_entries` (open decision 1, default taken): statement membership lives in `statement_lines.ledger_entry_id`, so the ledger stays purely append-only.
 
@@ -1208,7 +1225,7 @@ owner_statements
   currency                   char(3) FK currencies   -- owner statement currency
   status                     varchar(8)              -- draft | final | sent | void  (draft = repeatable preview, posts nothing)
   opening_balance_minor      bigint                  -- owner balance carried in from the previous month
-  gross_minor                bigint                  -- revenue received in the month (payout date)
+  gross_minor                bigint                  -- revenue received in the month (check-out month)
   ota_commission_minor       bigint
   payment_fees_minor         bigint
   costs_minor                bigint
@@ -1507,11 +1524,11 @@ Notes:
 
 Sign convention: positive increases the owner's net, negative reduces it. Every posting uses a `dedupe_key`, so retries never duplicate it.
 
-Revenue is cash basis: it counts on the date the money arrives (the payout date). A booking changing status posts nothing. iCal posts nothing.
+Revenue is accrual-on-checkout: it counts in the calendar month of the booking's check-out date (changed 17 Dec 2026). A booking changing status posts nothing. iCal posts nothing. Payout-date accounting is a later option once a payout CSV with a payout-date column exists.
 
 | Event | Entries posted | Entry date |
 |---|---|---|
-| Payout CSV row confirmed (Booking.com, later Airbnb) | `booking_payments` row (source `payout_csv`), then `revenue` +gross, `ota_commission` -commission, `payment_fee` -payment charge | Row's payout date |
+| Statement import row confirmed (Booking.com reservation statements overview CSV; payout CSV later) | `booking_incomes` row; then (step 5) `revenue` +final amount, `ota_commission` -commission, `payment_fee` -payment fee | Check-out month (exact posting date decided in step 5) |
 | Manual payment for a direct booking | `booking_payments` row (source `manual`), then `revenue` +amount (no OTA commission) | `received_on` |
 | PB1, only if `pb1_rate_bp` > 0 | `tax` -amount, party `tax_authority` (Agapanthus: rate 0, nothing posts) | Same as the revenue |
 | Refund | `adjustment` -amount | Date paid back |
@@ -1560,7 +1577,7 @@ At this data size, avoid extra indexes until a query needs one; every index slow
 - Migration order follows the dependency rule: Shared, Identity, Property, Booking, Operations, Money, then constraints that point backwards (for example `ledger_periods.statement_id`).
 - Use real Postgres in tests so constraints, triggers and `ILIKE` behave like production.
 - Tests to write with the schema: overlapping booking insert fails, ledger update and delete fail, posting into a locked period fails, finalized statement edits fail, duplicate `dedupe_key` fails, the same payout CSV imported twice posts nothing new, finalizing twice posts one fee, villa A's owner cannot read villa B's rows, and the October 2026 golden test. Concurrent holds produce one winner (later, with holds).
-- MVP migrations: Shared and Identity (without notifications), Property, Booking (without rate plans), Money: Costs (with `cost_items`), Ledger (with payout imports), Statements (with `owner_payouts`, without `management_invoices`). The `audit_logs` table is in step 4 (Expenses); steps 2 and 3 do not write audit entries. Seed Agapanthus: account, property with settings, commission rule 1500 bp `net_of_ota`, PB1 tax type at 0, cost categories and prefilled cost items.
+- MVP migrations: Shared and Identity (without notifications), Property, Booking (without rate plans), Money: Costs (with `cost_items`), Ledger (with statement imports), Statements (with `owner_payouts`, without `management_invoices`). The `audit_logs` table is in step 4 (Expenses); steps 2 and 3 do not write audit entries. Seed Agapanthus: account, property with settings, commission rule 1500 bp `net_of_ota`, PB1 tax type at 0, cost categories and prefilled cost items.
 
 ---
 
@@ -1573,8 +1590,8 @@ At this data size, avoid extra indexes until a query needs one; every index slow
 | 3 | Flexible recurring tasks (once per week, any day): period key column on `tasks` | Later, with Operations (stage C) |
 | 4 | Repeat guests: a `guests` table linked to bookings | Not in version 1; guest data stays on the booking |
 | 5 | Tax defaults and treatment | PB1 seeded at 0% (owner pays via own NPWP). Confirm other taxes with an accountant before typed tax lines |
-| 5a | Booking.com payout CSV columns and dedupe key | Open until the management company sends a sample; the dedupe key may change once real columns are known |
-| 5b | Matching rows without a reservation number (for example old iCal placeholders) | Guess: match on property + check-in + check-out, and ask the manager in the preview when more than one fits |
+| 5a | Booking.com payout CSV columns and dedupe key | Step 3 uses the reservation statements overview CSV; those columns are known and in the code. The payout CSV column names and dedupe-key design remain open until the management company sends a sample (step 5). |
+| 5b | Matching rows without a reservation number | Step 3: the reservation statements overview CSV always carries a reservation number; this case did not arise. Step 5 (payout CSV rows): guess: match on property + check-in + check-out, and ask the manager in the preview when more than one fits. |
 | 6 | Multiple owners per villa and share splits in statements | Schema supports `share_percent`; statements for one owner first |
 | 7 | Guest data retention rule | Decide before launch; add a scheduled anonymisation job |
 | 8 | Website content tables (villa descriptions, photos, amenities) | Out of scope here; they stay in the website or a later content module |

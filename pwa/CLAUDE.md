@@ -42,12 +42,26 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/router/guards.ts` — `homeForRole(role)`, `registerGuards(router)`; guards `/today` (superuser, manager, staff) and `/overview` (owner)
 - `src/layouts/AuthLayout.vue` — shell for `/login`
 - `src/layouts/MainLayout.vue` — authenticated shell: villa name header, logout with confirm dialog, refreshes `/me` on mount
-- `src/pages/TodayPage.vue` — home for superuser, manager, staff (empty state)
+- `src/pages/TodayPage.vue` — home for superuser, manager, staff; shows Import statement button for managers and superusers (`canImport` check)
 - `src/pages/OverviewPage.vue` — home for owner (empty state)
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
 - `src/components/ConfirmDialog.vue` — base confirmation dialog, opened with `$q.dialog`
 - `tests/guards.spec.ts` — route guard tests
 - `tests/storage.spec.ts` — storage plain-copy test
+
+## What is built (step 3, PWA part)
+
+- `src/boot/api.ts` — changed: skip `Content-Type: application/json` when `options.body instanceof FormData`
+- `src/css/app.scss` — changed: added `.text-num { font-variant-numeric: tabular-nums; white-space: nowrap; }`
+- `src/utils/money.ts` — new: `formatMoney(minor: number, currency: string): string` using `Intl.NumberFormat('id-ID', { style: 'currency', currency })` with `maximumFractionDigits = 0` default
+- `src/domains/booking/api.ts` — new: `previewImport(propertyId, file)` and `confirmImport(propertyId, file, token, answers)` using FormData
+- `src/domains/booking/queries.ts` — new: `usePreviewImport()` and `useConfirmImport()` useMutation hooks
+- `src/domains/booking/routes.ts` — new: route `/money/import` under MainLayout
+- `src/domains/booking/types/StatementImport.ts` — TypeScript types matching both Resources
+- `src/domains/booking/pages/StatementImportPage.vue` — full import screen: idle → preview → confirmed states, filters, month groups, flagged-row answers, ConfirmDialog for invoiced changes. Reached from the Today page (no tab bar yet); the Money tab is the plan.
+- `src/domains/booking/components/StatementImportRow.vue` — always-visible summary + badge, expand on tap, old values, block reason, flag UI with receiver toggle and amount input
+- `src/pages/TodayPage.vue` — changed: Import statement button for managers/superusers (see step 2 entry above)
+- `src/router/routes.ts` — changed: `...bookingRoutes` added
 
 ## Desktop layout (≥ 1024px)
 
@@ -55,6 +69,7 @@ Dark-green body, centred surface box, and sticky header are set in `src/layouts/
 
 ## UI rules
 
+- `ResponsiveList` is planned and not built yet; until it exists, lists use `q-list` and `q-item` as in `DESIGN.md`. The statement import screen is built without it.
 - Forms open in dialogs
 - Every confirmation uses `ConfirmDialog` via `$q.dialog` — never an inline `q-dialog`
 - No horizontal scrolling at 390px

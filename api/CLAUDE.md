@@ -79,13 +79,13 @@ Routes live in the domain (`Routes/api.php`, registered by the domain provider u
 - Every Resource has a Pest shape test; its TypeScript type in `pwa/src/domains/<domain>/types/` changes in the same commit (D6).
 - Use the generator when it exists: `php artisan villaops:make-endpoint <Domain> <Resource>`.
 - Account-owned models use `BelongsToAccount`. Never query across accounts without approval.
-- Revenue only from payout imports or manual direct-booking payments; iCal never posts money.
+- Revenue only from statement imports (Booking.com reservation statements CSV) or manual direct-booking payments; iCal never posts money.
 - Management fee posts only in `FinalizeStatement`.
 - Every per-villa value is read from property settings, never hard-coded.
 - Receipt extraction only through the `ReceiptReader` interface.
 - Domain models are written only in Actions.
 - Money = integer minor units + currency; dates = half-open ranges; times = UTC.
-- Every write endpoint accepts an `Idempotency-Key` and a client UUID.
+- Every write endpoint will accept an `Idempotency-Key` and a client UUID (middleware not yet implemented; planned — not in step 3).
 - Named actions for status transitions, never a raw status patch.
 
 ## Common mistakes
@@ -107,6 +107,32 @@ Money      ──▶  Booking, Operations
 ```
 
 Booking must not import Costs, Ledger, Operations or Statements. Core domains (Shared, Identity, Property) never import a business domain; Shared imports no other domain. Enforced by `tests/Arch/ArchTest.php`.
+
+## What is built (step 3, API part)
+
+- `Booking/Services/IncomeRules.php` — groups rows by check-out month; calculates net amounts
+- `Booking/Services/ImportPlanner.php` — builds the preview: matches rows to bookings by reservation number, flags changes, calls IncomeRules
+- `Booking/Services/Readers/StatementReader.php` — interface for OTA statement readers
+- `Booking/Services/Readers/BookingComStatementReader.php` — parses the Booking.com reservation statements overview CSV using `league/csv`
+- `Booking/Actions/ConfirmStatementImportAction.php`
+- `Booking/Queries/StatementImportPreviewQuery.php`
+- `Booking/Http/Controllers/StatementImportController.php`
+- `Booking/Http/Resources/V1/StatementImportPreviewResource.php`, `StatementImportResultResource.php`
+- `Booking/DataTransferObjects/StatementRow.php`, `PreviewStatementImportData.php`, `ConfirmStatementImportData.php`
+- `Booking/Models/Booking.php`, `StatementImport.php`, `BookingIncome.php` — all new in step 3
+- `Shared/DataTransferObjects/BaseData.php` — abstract base with `fromRequest()` (merges `$request->allFiles()` so uploaded files are part of DTO validation), `fromArray()`, `validateSubset()`, abstract static `rules()`
+- Migrations: `create_bookings_table`, `create_booking_incomes_table`, `create_statement_imports_table`
+- `Property/Database/Migrations/add_booking_import_settings_to_properties_table` — adds `income_vat_bp` (default 1100), `payment_fee_bp` (default 230), `payment_fee_tolerance_minor` (default 1000), `booking_com_hotel_id`
+- `Property/Models/Property.php` — `$fillable` and `@property` docblock updated for the four new columns
+- `Property/Policies/PropertyPolicy.php` — `manage` ability added, used by statement import endpoints
+- `bootstrap/app.php` — `ResolveAccount` is listed before `SubstituteBindings` so the property's account scope is set before Laravel resolves a Property model from the route
+- Package added: `league/csv`
+- Arch rule added: `Booking` domain never imports `Money` domain (`tests/Arch/ArchTest.php`)
+
+## Known follow-ups (step 3)
+
+- The already-invoiced check in `StatementImportPreviewQuery`'s month totals arguably belongs in `IncomeRules` or `ImportPlanner`; to review.
+- `BookingComStatementReader` builds placeholder rows (today's dates, final 0, blockReason set) for unreadable rows; `ImportPlanner` marks them blocked and they are never written or counted.
 
 ## Before reporting a task done
 

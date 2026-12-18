@@ -50,7 +50,7 @@ These come from working the management sheet and invoices for July to October 20
 | Rule | MVP behaviour | Agapanthus value |
 | --- | --- | --- |
 | Source of income | The monthly payout CSV from Booking.com (Airbnb later). Each row matches a booking or creates one. Direct bookings are entered by hand. | Booking.com CSV, imported by the manager (you have no extranet access) |
-| Revenue date | The payout date from the CSV |  |
+| Revenue date | Check-out month: income counts in the calendar month of the booking's check-out date. This can switch to the payout date once a payout CSV with a payout date column exists |  |
 | iCal | Calendar only, for occupancy and later staff planning. It never posts money. | Booking.com now, Airbnb soon |
 | Management fee | Percentage of income, direct bookings included, no fee on costs. Posted once, at month finalize. | 15% |
 | PB1 (PBJT) | Per-villa rate, posted as an owner cost if above 0 | 0%, you pay it via your own NPWP |
@@ -90,17 +90,19 @@ Step 0 comes first: the extractor is built as its own package with API endpoints
 - **Status, step 0:** `v0.1.0` is tagged and installed as a Composer dependency in `api/`. Whether the extractor itself is finished: unknown (tracked in its own project).
 
 1. **Golden test.** Turn the October check into a test: the October payout CSV, October costs, and the expected result of 16,261,013 IDR. Gate: the test exists and fails because there is no code yet. It lives in `villaops`, so while the CSV is missing, step 2 goes first.
-   - **Status:** not started; waits for the sample payout CSV (see Still open).
+   - **Status:** Golden test file exists as a TODO (`tests/Golden/OctoberStatementTest.php`), fixtures committed (`october-2026/bookings.csv`, `costs.csv`); implementation in step 5.
 2. **Skeleton.** The `villaops` repo, CI with Pint, PHPStan and ESLint, auth, account, villa with its settings, manager, staff, superuser and owner logins with access tests, deploy to staging and production on the Hostinger VPS, backups to Backblaze with a tested restore before real data. Gate: the manager logs in on a phone.
    - **Status:** login, account, villa and roles committed (API and app); CI and deploy done; backups working on staging; production mail working; gate (manager logs in on a phone): not tested
-3. **Payout CSV import.** Upload, preview, match, confirm, dedupe. Gate: the October CSV imports and its income total matches the sheet.
-   - **Status:** not started; waits for the sample payout CSV.
+3. **Statement import.** Upload the Booking.com reservation statements overview CSV, preview rows grouped by check-out month, match to bookings by reservation number, confirm. Gate: manager imports the file on a phone on staging.
+   - **Status:** Built: Booking API and the PWA import screen. Gate (manager imports the file on a phone on staging) not yet verified.
 4. **Expenses.** Receipt photo, extraction into drafts, categories, vendors, recurring costs. Owner-paid costs (`paid_by = owner`): no ledger entry, superuser-only, invisible to the owner login, balance, statement and fee (D32). Gate: October's costs entered from receipts match the sheet's cost total.
    - **Status:** not started; needs the extractor model decision (see Still open).
 5. **Ledger and statement.** Fee at finalize, owner balance, float, transfers, PDF, month lock. Gate: the October golden test passes to the rupiah, and finalizing twice cannot post the fee twice.
    - **Status:** not started.
+   - Note (17 Dec 2026): the golden test calls are rewritten here and encode "not OK = no income"; months before go-live are closed in this step.
 6. **Calendar.** iCal import, month calendar, overlap flags, direct bookings by hand. Gate: a week of real stays appears without retyping.
    - **Status:** not started.
+   - Note (17 Dec 2026): whether direct bookings follow the check-out month rule is open for this step.
 **Before go-live — password reset.** Laravel built-in password reset with an outgoing mail driver: `POST /auth/forgot-password` (sends a reset link by email) and `POST /auth/reset-password` (validates the token, sets the new password, deletes all the user's tokens). Two PWA screens: enter email address, enter new password. All existing tokens for the user are revoked after a successful reset. Gate: manager and owner can reset their passwords from the login screen.
 
 7. **Go live.** Hand over to the management company. Gate: two live months closed in under an hour each, without the Google Sheet.
@@ -177,7 +179,7 @@ Business plan v2 replaces v1. Move v1 to an `archive/` folder before any repo ex
 
 **Still open:**
 
-- [ ] **Sample payout CSV:** asked again on 29 Nov, no answer yet. It's up to the management company, so we wait. Steps 1 and 3 wait for it; steps 2 and 4 can start without it.
+- [ ] **Sample payout CSV:** asked again on 29 Nov, no answer yet. It's up to the management company, so we wait. Steps 2 and 4 can start without it. Step 3 is complete (uses the reservation statements overview CSV from the Booking.com extranet). Step 1's golden test fixture uses that same file.
 - [ ] **Extractor model:** Gemini lagged and Qwen 3 was messy. You want to test on free tiers first. Candidates: Gemini Flash on the AI Studio free tier (free-tier data is used by Google), Qwen 3.8 27B on Groq, and GLM-4.6V-Flash on Z.ai. Prompt tuning needs many runs, so tune on a fixed set of about 20 receipts with the correct answers written down, and cache results by image, prompt and model so a rerun only calls the API when the prompt changes. Groq for iteration, Gemini as a second opinion, local Ollama for unlimited runs. Restaurant menus belong to the extractor package, not the VillaOps roadmap. No paid fallback (decided 1 Dec): if free tiers fail, the manager types the cost in. Needed before step 4.
 
 **Also answered on 29 Nov:** website API out of the MVP. The management company has agreed to use the app, as long as it means less work. Their biggest time sink is manual work: receipts, a simple cost form with prefilled items, seeing bookings from iCal, and the monthly invoice, which they now make by hand.

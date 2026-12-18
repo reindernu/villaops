@@ -132,7 +132,7 @@ flowchart TD
     P1 --> P2["Revenue posted on that date"]
 ```
 
-Order in the Inbox: drafts with warnings first, then other drafts, then direct bookings without a payment. OTA bookings never wait here for money: their money arrives with the monthly payout CSV (section 13), so there is no "missing payout" item for them.
+Order in the Inbox: drafts with warnings first, then other drafts, then direct bookings without a payment. OTA bookings never wait here for money: their income is imported with the reservation statements overview CSV (section 13), so there is no "missing income" item for them.
 
 Later (stage B): website holds return to the top of the Inbox with a countdown chip (neutral, amber under 6h, red under 1h), with advance, release and extend actions.
 
@@ -140,7 +140,7 @@ Later (stage B): website holds return to the top of the Inbox with a countdown c
 
 ## 5. Booking lifecycle
 
-**MVP:** there are no holds. A booking arrives from iCal (dates only), from the payout CSV (a row with no matching booking creates one), or by hand (direct booking). It goes `booked`, then `completed` when the checkout date passes, then `settled` once its money has arrived (CSV row or manual payment). No status change posts money: revenue posts on the payout date. Cancelling releases the dates; a refund is an adjustment on the date paid back.
+**MVP:** there are no holds. A booking arrives from iCal (dates only), from the statement import (a row with no matching booking creates one), or by hand (direct booking). It goes `booked`, then `completed` when the checkout date passes, then `settled` once its income has been imported (CSV row or manual payment). No status change posts money: income counts in the check-out month (step 3), with ledger posting in step 5. Cancelling releases the dates; a refund is an adjustment on the date paid back.
 
 **Later (stage B, with the website API):** the full lifecycle below, with holds and expiry. Note that "Ledger entries written" at `booked` no longer applies even then: money still posts only when it arrives.
 
@@ -379,9 +379,9 @@ flowchart TD
     A["Money tab: pick the month"] --> B["Overview: income so far, costs, owner balance"]
     B --> C["Upload payout CSV"]
     C --> C1["Pick the Booking.com file"]
-    C1 --> C0{"Same file uploaded before?"}
-    C0 -->|yes| CX["Rejected: already imported, nothing changes"]
-    C0 -->|no| C2["Preview: each row with payout date, reservation number, gross, commission, payment fee, net"]
+    C1 --> C0{"Same file confirmed with no changes?"}
+    C0 -->|yes| CX["'Nothing to import' shown; 200 returned; nothing written"]
+    C0 -->|no| C2["Preview: rows grouped by check-out month, newest first. Month header: month, counting bookings, net total. Row: guest or booking number, check-in/out, net, badge (New, Changed, Not invoiced, Cancelled, Check payment, Blocked). On tap: booking number, invoice, final, commission, fee, old/new values, flag UI"]
     C2 --> C3["Each row matched to a booking by reservation number"]
     C3 --> C4{"Row has no booking?"}
     C4 -->|yes| C5["Booking created from the row, badged 'new'"]
@@ -450,7 +450,7 @@ flowchart TD
     B -->|no| C["Shown on the calendar, dates only, no money"]
     B -->|yes| D["Both flagged on Today"]
     D --> E["Manager resolves manually"]
-    C --> F["Its money arrives later with the payout CSV, matched by reservation number"]
+    C --> F["Its income is imported with the reservation statements overview CSV, matched by reservation number (step 3); ledger posting is step 5"]
 ```
 
 An imported booking never overwrites another booking or a block silently. There is no "missing payout" inbox item for OTA bookings.
@@ -509,7 +509,7 @@ All types are toggleable in More, with quiet hours.
 
 ## 18. Open decisions
 
-- Booking.com payout CSV columns: unknown until the management company sends a sample (asked twice). The preview and matching above are designed on a guess.
+- Booking.com reservation statements overview CSV: used in step 3; columns are known. Booking.com payout CSV columns for step 5 payout-date matching: unknown until the management company sends a sample.
 - Payout rows with no reservation number on the iCal booking: default is to match on check-in and check-out dates and ask the manager when more than one fits (guess).
 - Extractor model: open (free tiers first: Groq, Gemini, GLM; Ollama locally).
 - Whether the PDF lists stays by check-out month for the management company's habit, while the money still counts on payout date (guess: list both dates, total by payout date).

@@ -71,7 +71,7 @@ flowchart TD
 ```
 
 - Figures come from the ledger, so they match the statements exactly.
-- Income counts on the payout date (when Booking.com paid the management company), not on the stay dates.
+- Income counts in the calendar month of the check-out date, not on the payout date. This can switch to the payout date later, when a payout CSV exists.
 - Months that are not yet finalized are labelled as provisional; the fee shown there is an estimate until the month is finalized.
 - Later (stage B): one card per villa when an owner has more than one.
 
@@ -100,7 +100,7 @@ flowchart TD
     A["Statements"] --> B["List by month, finalized only"]
     B --> C["Open a statement"]
     C --> D["Opening balance, income, costs, 15% fee, result, transfers, closing balance"]
-    D --> E["Expand: income lines with payout dates, cost lines with receipts"]
+    D --> E["Expand: income lines with check-out months, cost lines with receipts"]
     C --> F["Download the invoice PDF"]
     C --> G["Share with the phone share sheet"]
     C --> K{"Correction after finalization?"}
