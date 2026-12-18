@@ -87,3 +87,9 @@ body {
   color: var(--color-on-surface-variant);
   opacity: 1;
 }
+
+// Tabular (non-proportional) figures and no-wrap for monetary amounts
+.text-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

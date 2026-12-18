@@ -38,5 +38,73 @@
     "error": "Something went wrong.",
     "retry": "Retry",
     "offline": "You are offline. Showing last known data."
+  },
+  "booking": {
+    "import_statement": "Import statement",
+    "import_title": "Import statement",
+    "back_to_today": "Today",
+    "pick_file": "Pick CSV file",
+    "preview": "Preview",
+    "preview_again": "Preview again",
+    "confirm_import": "Confirm import",
+    "cancel": "Cancel import",
+    "import_another": "Import another file",
+    "nothing_to_import": "Nothing to import — all bookings are already up to date.",
+    "stale_token": "The file or the data changed. Please preview again.",
+    "filter_all": "All",
+    "filter_needs_attention": "Needs attention",
+    "show_cancelled": "Show cancelled",
+    "no_income_month": "No income month",
+    "confirm_dialog_title": "Overwrite invoiced bookings?",
+    "confirm_dialog_message": "This import changes or cancels bookings that have already been invoiced.",
+    "result_title": "Import complete",
+    "months_after": "Month totals after import",
+    "badge": {
+      "blocked": "Blocked",
+      "check_payment": "Check payment",
+      "cancelled": "Cancelled",
+      "not_invoiced": "Not invoiced",
+      "changed": "Changed",
+      "new": "New"
+    },
+    "row": {
+      "booking_number": "Booking",
+      "invoice": "Invoice",
+      "final": "Final",
+      "commission": "Commission",
+      "fee": "Payment fee",
+      "block_reason": "Blocked: {reason}",
+      "old_values": "Previous values",
+      "field": {
+        "status": "Status",
+        "check_in": "Check-in",
+        "check_out": "Check-out",
+        "guest_name": "Guest",
+        "invoice_number": "Invoice",
+        "final": "Final",
+        "commission": "Commission",
+        "fee": "Fee"
+      },
+      "expected_fee": "Expected fee",
+      "actual_fee": "Actual fee",
+      "outside_amount": "Amount received outside Booking",
+      "who_received": "Who received this?",
+      "flag_check_fee": "Payment fee is higher than expected — verify this booking.",
+      "closed_month_issue": "This booking's income month is closed."
+    },
+    "receiver": {
+      "manager": "Management company",
+      "owner": "Owner",
+      "nobody": "Nobody"
+    },
+    "month": {
+      "bookings": "{count} bookings"
+    },
+    "summary": {
+      "new": "New",
+      "changed": "Changed",
+      "same": "Unchanged",
+      "blocked": "Blocked"
+    }
   }
 }

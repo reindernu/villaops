@@ -1,5 +1,14 @@
 <template>
   <q-page class="page-layout">
+    <div v-if="canImport" class="today-page__actions">
+      <q-btn
+        unelevated
+        color="primary"
+        icon="sym_r_upload_file"
+        :label="t('booking.import_statement')"
+        to="/money/import"
+      />
+    </div>
     <ScreenState
       :loading="isLoading"
       :offline="isOffline"
@@ -16,10 +25,18 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useVilla } from '@/composables/useVilla'
+import { useIdentityStore } from '@/domains/identity/store'
 import ScreenState from '@/components/ScreenState.vue'
 
-const { isLoading, isError, refetch } = useVilla()
+const { t } = useI18n()
+const { villa, isLoading, isError, refetch } = useVilla()
+const identityStore = useIdentityStore()
+
+const canImport = computed(
+  () => villa.value?.access === 'manage' || identityStore.user?.role === 'superuser',
+)
 
 const isOnline = ref(navigator.onLine)
 
@@ -47,5 +64,9 @@ const isOffline = computed(() => !isOnline.value && isError.value)
   padding: $spacing-lg;
   max-width: 1024px;
   margin: 0 auto;
+}
+
+.today-page__actions {
+  margin-bottom: $spacing-xl;
 }
 </style>

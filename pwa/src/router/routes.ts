@@ -1,8 +1,10 @@
 import type { RouteRecordRaw } from 'vue-router'
 import identityRoutes from '@/domains/identity/routes'
+import bookingRoutes from '@/domains/booking/routes'
 
 const routes: RouteRecordRaw[] = [
   ...identityRoutes,
+  ...bookingRoutes,
   {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
