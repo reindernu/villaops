@@ -27,8 +27,8 @@ it('produces the correct October 2026 owner statement for Villa Agapanthus', fun
     //
     // ── Expected totals ────────────────────────────────────────────────────
     $expectedIncome = 31_086_645; // sum of net-per-booking over all OK rows
-    $expectedCosts  = 10_162_636; // sum of costs.csv (19 lines, some without a date)
-    $expectedFee    = 4_662_996;  // floor(31086645 × 15%)
+    $expectedCosts = 10_162_636; // sum of costs.csv (19 lines, some without a date)
+    $expectedFee = 4_662_996;  // floor(31086645 × 15%)
     $expectedResult = 16_261_013; // income − costs − fee
 
     // ── Steps requiring unbuilt code ───────────────────────────────────────
