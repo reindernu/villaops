@@ -72,6 +72,11 @@ class IncomeRules
         return $base;
     }
 
+    public function expectedFeeMinor(StatementRow $row): int
+    {
+        return $this->roundBp($row->finalMinor, $this->property->payment_fee_bp);
+    }
+
     public function isFlagged(StatementRow $row): bool
     {
         if (! $this->counts($row)) {

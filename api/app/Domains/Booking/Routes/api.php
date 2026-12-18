@@ -2,7 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Domains\Booking\Http\Controllers\StatementImportController;
 use Illuminate\Support\Facades\Route;
 
-// Booking domain routes — added in part 2.
-Route::middleware(['auth:sanctum', 'resolve.account'])->group(function () {});
+Route::middleware(['auth:sanctum', 'resolve.account'])->group(function () {
+    Route::post(
+        '/properties/{property}/statement-imports/preview',
+        [StatementImportController::class, 'preview'],
+    );
+
+    Route::post(
+        '/properties/{property}/statement-imports',
+        [StatementImportController::class, 'confirm'],
+    );
+});

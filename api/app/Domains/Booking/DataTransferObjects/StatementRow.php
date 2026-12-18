@@ -23,5 +23,6 @@ final readonly class StatementRow
         public int $commissionMinor,
         public ?int $paymentFeeMinor,
         public ?string $guestName,
+        public ?string $blockReason = null,
     ) {}
 }

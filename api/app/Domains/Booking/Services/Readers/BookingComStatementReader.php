@@ -49,7 +49,11 @@ class BookingComStatementReader implements StatementReader
 
         $rows = [];
         foreach ($csv->getRecords() as $record) {
-            $rows[] = $this->parseRecord($record, $hasGuestName);
+            try {
+                $rows[] = $this->parseRecord($record, $hasGuestName);
+            } catch (\Exception $e) {
+                $rows[] = $this->buildBlockedRow($record, $e->getMessage());
+            }
         }
 
         return $rows;
@@ -85,6 +89,27 @@ class BookingComStatementReader implements StatementReader
             commissionMinor: $this->parseMinor($record['Commission amount']),
             paymentFeeMinor: $paymentFeeMinor,
             guestName: $hasGuestName ? (trim($record['Guest name']) ?: null) : null,
+        );
+    }
+
+    /** @param array<string, string> $record */
+    private function buildBlockedRow(array $record, string $reason): StatementRow
+    {
+        return new StatementRow(
+            bookingNumber: trim($record['Booking number'] ?? ''),
+            invoiceNumber: null,
+            bookedOn: now(),
+            checkIn: now(),
+            checkOut: now(),
+            status: BookingStatus::Ok,
+            currency: trim($record['Currency'] ?? ''),
+            hotelId: trim($record['Hotel id'] ?? ''),
+            originalMinor: 0,
+            finalMinor: 0,
+            commissionMinor: 0,
+            paymentFeeMinor: null,
+            guestName: null,
+            blockReason: $reason,
         );
     }
 

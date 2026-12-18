@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Domains\Identity\Http\Middleware\ResolveAccount;
 use App\Domains\Shared\Support\ProblemDetails;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,7 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // ResolveAccount must run before SubstituteBindings so global scopes on Property
+        // (which read CurrentAccount) are populated when implicit route model binding fires.
+        $middleware->prependToPriorityList(
+            SubstituteBindings::class,
+            ResolveAccount::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $e, Request $request): ?JsonResponse {

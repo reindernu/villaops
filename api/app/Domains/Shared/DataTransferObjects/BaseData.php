@@ -15,7 +15,10 @@ abstract class BaseData
     public static function fromRequest(Request $request): static
     {
         return static::fromArray(
-            Validator::make($request->all(), static::rules())->validate()
+            Validator::make(
+                array_merge($request->all(), $request->allFiles()),
+                static::rules(),
+            )->validate()
         );
     }
 
