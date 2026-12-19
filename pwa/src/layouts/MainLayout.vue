@@ -1,15 +1,15 @@
 <template>
-  <q-layout view="hHh lpR fFf">
-    <q-header class="app-header">
-      <q-toolbar class="app-toolbar">
-        <q-toolbar-title class="app-toolbar__title">
+  <q-layout view="hHh lpR fFf" class="vo-shell">
+    <q-header class="vo-shell__header">
+      <q-toolbar class="vo-shell__toolbar">
+        <q-toolbar-title class="vo-shell__title">
           {{ villa?.name ?? t('app.name') }}
         </q-toolbar-title>
         <q-btn
           flat
           icon="sym_r_logout"
           :aria-label="t('nav.logout')"
-          class="app-toolbar__logout"
+          class="vo-shell__logout"
           @click="openLogoutDialog"
         />
       </q-toolbar>
@@ -78,49 +78,3 @@ async function doLogout(): Promise<void> {
   void router.push('/login')
 }
 </script>
-
-<style lang="scss" scoped>
-.app-header {
-  background: var(--color-surface);
-  box-shadow: none;
-  border-bottom: 1px solid var(--color-outline-variant);
-}
-
-.app-toolbar {
-  padding: 0 $spacing-lg;
-  min-height: $spacing-tap-min;
-}
-
-.app-toolbar__title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--color-on-surface);
-}
-
-.app-toolbar__logout {
-  color: var(--color-on-surface-variant);
-}
-
-// Desktop: centred surface box, sticky header inside it.
-// Quasar always renders q-header as position:fixed, so we override to sticky
-// and cancel the resulting padding-top that QPageContainer injects via inline style.
-@media (width >= 1024px) {
-  .q-layout {
-    max-width: 1024px;
-    margin: 0 auto;
-    min-height: 100vh;
-    background: var(--color-surface);
-    box-shadow: 0 0 48px rgb(0 0 0 / 16%);
-  }
-
-  .app-header {
-    position: sticky !important;
-    top: 0;
-    background: var(--color-surface-container-lowest);
-  }
-
-  :deep(.q-page-container) {
-    padding-top: 0 !important;
-  }
-}
-</style>

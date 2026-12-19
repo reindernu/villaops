@@ -12,15 +12,16 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 ## Where to find what
 
-| What             | Where                                                                   |
-| ---------------- | ----------------------------------------------------------------------- |
-| Pages            | `domains/<domain>/pages/` (role pages); `pages/` (Today, Overview, 404) |
-| UI components    | `components/`                                                           |
-| Server data      | `domains/<domain>/queries.ts`                                           |
-| TypeScript types | `domains/<domain>/types/`                                               |
-| Shared behaviour | `composables/`                                                          |
-| State            | `stores/` (Pinia) or `domains/*/store.ts`                               |
-| Colors           | `src/css/quasar.variables.scss`                                         |
+| What             | Where                                                                        |
+| ---------------- | ---------------------------------------------------------------------------- |
+| Pages            | `domains/<domain>/pages/` (role pages); `pages/` (Today, Overview, 404)      |
+| UI components    | `components/`                                                                |
+| Server data      | `domains/<domain>/queries.ts`                                                |
+| TypeScript types | `domains/<domain>/types/`                                                    |
+| Shared behaviour | `composables/`                                                               |
+| State            | `stores/` (Pinia) or `domains/*/store.ts`                                    |
+| Colors           | `src/css/quasar.variables.scss`                                              |
+| Config           | `src/config/nav.ts` (nav items), `src/config/statuses.ts` (booking statuses) |
 
 ## What is built (step 2, PWA part)
 
@@ -67,14 +68,14 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 ### Hierarchy (6 levels)
 
-| Level | File(s)                                                      | Contains                                                                                                        |
-| ----- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| 1     | `src/css/quasar.variables.scss`                              | Sass variables, palette maps, type scale, breakpoint map, mixins — values only, no CSS rules                    |
-| 2     | `src/css/_tokens.scss`                                       | `:root` CSS custom properties (`--color-*`, `--space-*`, `--radius-*`, `--size-*`); `body.body--dark` overrides |
-| 3     | `src/css/base/_reset.scss`, `base/_typography.scss`          | Box-sizing reset, body defaults; `.vo-text-*` utility classes                                                   |
-| 4     | `src/css/layout/_page.scss`, `layout/_shell.scss`            | `.page-layout` centring; desktop body backdrop                                                                  |
-| 5     | `src/css/components/_buttons.scss`, `components/_forms.scss` | Global Quasar component overrides                                                                               |
-| —     | `src/css/app.scss`                                           | Font imports + `@import` of all partials; nothing else                                                          |
+| Level | File(s)                                                      | Contains                                                                                                               |
+| ----- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| 1     | `src/css/quasar.variables.scss`                              | Sass variables, palette maps, type scale, breakpoint map, mixins — values only, no CSS rules                           |
+| 2     | `src/css/_tokens.scss`                                       | `:root` CSS custom properties (`--color-*`, `--space-*`, `--radius-*`, `--size-*`); `body.body--dark` overrides        |
+| 3     | `src/css/base/_reset.scss`, `base/_typography.scss`          | Box-sizing reset, body defaults; `.vo-text-*` utility classes                                                          |
+| 4     | `src/css/layout/_page.scss`, `layout/_shell.scss`            | `.page-layout` centring; desktop body backdrop; `vo-shell` (MainLayout); `vo-auth-wrapper`/`vo-auth-card` (AuthLayout) |
+| 5     | `src/css/components/_buttons.scss`, `components/_forms.scss` | Global Quasar component overrides                                                                                      |
+| —     | `src/css/app.scss`                                           | Font imports + `@import` of all partials; nothing else                                                                 |
 
 ### Rules
 
@@ -85,6 +86,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - Use `@import` for partials, not `@use` — Quasar's vite plugin injects `quasar.variables.scss` via `@import` and mixing the two systems fails in Sass 1.x. Use `map-get()` (not `map.get()`); `scss/no-global-function-names` is disabled for `src/css/**` in `.stylelintrc.json` for this reason.
 - A partial over ~150 lines should be split by concern into separate partials.
 - Every partial starts with a 2-line comment: what belongs here, what does not.
+- TODO prompt 4: `.login-*` selectors in `_shell.scss` move into `LoginPage.vue` scoped styles once LoginPage is migrated to `vo-` / `page-` class names.
 
 ## Desktop layout (≥ 1024px)
 

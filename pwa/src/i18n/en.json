@@ -24,6 +24,13 @@
     "cancel": "Cancel"
   },
   "nav": {
+    "today": "Today",
+    "overview": "Overview",
+    "calendar": "Calendar",
+    "costs": "Costs",
+    "money": "Money",
+    "statements": "Statements",
+    "more": "More",
     "logout": "Log out",
     "logout_title": "Log out?",
     "logout_message": "You'll need to sign in again to view villas and tasks."
@@ -38,6 +45,13 @@
     "error": "Something went wrong.",
     "retry": "Retry",
     "offline": "You are offline. Showing last known data."
+  },
+  "status": {
+    "requested": "Requested",
+    "reserved": "Reserved",
+    "booked": "Booked",
+    "closed": "Closed",
+    "unassigned": "Unassigned"
   },
   "booking": {
     "import_statement": "Import statement",

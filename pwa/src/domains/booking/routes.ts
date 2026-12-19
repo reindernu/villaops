@@ -6,6 +6,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/MainLayout.vue'),
     children: [
       {
+        name: 'money-import',
         path: 'import',
         component: () => import('@/domains/booking/pages/StatementImportPage.vue'),
       },

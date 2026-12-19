@@ -1,7 +1,8 @@
 // =============================================================
-// LEVEL 4 — Desktop shell backdrop.
-// Belongs here: dark-green body background from the md breakpoint.
-// Does not belong here: component styles, page centring, header styles.
+// LEVEL 4 — Desktop shell backdrop and layout surfaces.
+// Belongs here: dark-green body background from md breakpoint; vo-shell
+//   (MainLayout) and vo-auth-wrapper/vo-auth-card (AuthLayout) global classes.
+// Does not belong here: component styles, page centring (see _page.scss).
 // =============================================================
 
 // From 1024px the body backdrop is primary (dark green) behind the centred shell.
@@ -9,4 +10,79 @@
   body {
     background: var(--color-primary);
   }
+}
+
+// MainLayout shell — all breakpoints
+.vo-shell__header {
+  background: var(--color-surface);
+  box-shadow: none;
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.vo-shell__toolbar {
+  padding: 0 $spacing-lg;
+  min-height: $spacing-tap-min;
+}
+
+.vo-shell__title {
+  font-size: map-get(map-get($type-scale, 'title-lg'), 'size');
+  font-weight: map-get(map-get($type-scale, 'title-lg'), 'weight');
+  color: var(--color-on-surface);
+}
+
+.vo-shell__logout {
+  color: var(--color-on-surface-variant);
+}
+
+// MainLayout shell — desktop
+@include bp-up('md') {
+  .vo-shell {
+    max-width: $shell-max-w;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--color-surface);
+    box-shadow: $shadow-shell;
+  }
+
+  .vo-shell__header {
+    position: sticky !important;
+    top: 0;
+    background: var(--color-surface-container-lowest);
+  }
+
+  .vo-shell .q-page-container {
+    padding-top: 0 !important;
+  }
+}
+
+// AuthLayout card — desktop only
+@include bp-up('md') {
+  .vo-auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-2xl;
+  }
+
+  .vo-auth-card {
+    width: 100%;
+    max-width: $auth-card-max-w;
+    background: var(--color-surface);
+    border-radius: $rounded-lg;
+    box-shadow: $shadow-auth-card;
+    overflow: hidden;
+  }
+
+  // TODO prompt 4: remove when LoginPage is migrated; these .login-* rules move into LoginPage.vue scoped styles.
+  /* stylelint-disable selector-class-pattern */
+  .vo-auth-card .login-page {
+    min-height: auto !important;
+    background: transparent;
+  }
+
+  .vo-auth-card .login-main {
+    min-height: auto !important;
+  }
+  /* stylelint-enable selector-class-pattern */
 }
