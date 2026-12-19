@@ -9,7 +9,7 @@
         </span>
       </div>
       <div class="import-row__right">
-        <span v-if="row.net_minor !== null" class="text-num import-row__net">
+        <span v-if="row.net_minor !== null" class="vo-text-num import-row__net">
           {{ formatMoney(row.net_minor, currency) }}
         </span>
         <span v-if="badge" :class="`import-row__badge import-row__badge--${badge}`">
@@ -30,15 +30,15 @@
       </div>
       <div class="import-row__field">
         <span class="import-row__field-label">{{ t('booking.row.final') }}</span>
-        <span class="text-num">{{ formatMoney(row.final_minor, currency) }}</span>
+        <span class="vo-text-num">{{ formatMoney(row.final_minor, currency) }}</span>
       </div>
       <div class="import-row__field">
         <span class="import-row__field-label">{{ t('booking.row.commission') }}</span>
-        <span class="text-num">{{ formatMoney(row.commission_minor, currency) }}</span>
+        <span class="vo-text-num">{{ formatMoney(row.commission_minor, currency) }}</span>
       </div>
       <div v-if="row.payment_fee_minor !== null" class="import-row__field">
         <span class="import-row__field-label">{{ t('booking.row.fee') }}</span>
-        <span class="text-num">{{ formatMoney(row.payment_fee_minor, currency) }}</span>
+        <span class="vo-text-num">{{ formatMoney(row.payment_fee_minor, currency) }}</span>
       </div>
 
       <!-- Changed fields -->
@@ -47,8 +47,8 @@
         <div v-for="f in changedFields" :key="f.key" class="import-row__field">
           <span class="import-row__field-label">{{ t(`booking.row.field.${f.labelKey}`) }}</span>
           <span>
-            <span :class="{ 'text-num': f.isMoney }">{{ f.oldFormatted }}</span>
-            → <span :class="{ 'text-num': f.isMoney }">{{ f.newFormatted }}</span>
+            <span :class="{ 'vo-text-num': f.isMoney }">{{ f.oldFormatted }}</span>
+            → <span :class="{ 'vo-text-num': f.isMoney }">{{ f.newFormatted }}</span>
           </span>
         </div>
       </div>
@@ -67,11 +67,11 @@
       <div v-if="row.flag" class="import-row__flag">
         <div class="import-row__field">
           <span class="import-row__field-label">{{ t('booking.row.expected_fee') }}</span>
-          <span class="text-num">{{ formatMoney(row.flag.expected_fee_minor!, currency) }}</span>
+          <span class="vo-text-num">{{ formatMoney(row.flag.expected_fee_minor!, currency) }}</span>
         </div>
         <div class="import-row__field">
           <span class="import-row__field-label">{{ t('booking.row.actual_fee') }}</span>
-          <span class="text-num">{{ formatMoney(row.flag.actual_fee_minor!, currency) }}</span>
+          <span class="vo-text-num">{{ formatMoney(row.flag.actual_fee_minor!, currency) }}</span>
         </div>
 
         <template v-if="row.flag.type === 'check_fee'">

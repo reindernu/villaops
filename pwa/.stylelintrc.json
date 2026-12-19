@@ -7,6 +7,7 @@
       { "ignoreValues": ["transparent", "inherit", "currentColor"] }
     ],
     "selector-class-pattern": null,
+    "selector-disallowed-list": ["/body--dark/"],
     "max-nesting-depth": 3
   },
   "overrides": [
@@ -15,6 +16,20 @@
       "rules": {
         "scale-unlimited/declaration-strict-value": null,
         "scss/dollar-variable-empty-line-before": null
+      }
+    },
+    {
+      "files": ["**/src/css/**/*.scss"],
+      "rules": {
+        "selector-class-pattern": "^(vo|q|page)(-[a-z0-9]+)+(__[a-z0-9-]+(--[a-z0-9-]+)?|--[a-z0-9-]+)?$",
+        "scss/no-global-function-names": null
+      }
+    },
+    {
+      "files": ["**/src/css/_tokens.scss"],
+      "rules": {
+        "selector-disallowed-list": null,
+        "selector-class-pattern": null
       }
     }
   ]

@@ -1,0 +1,11 @@
+// =============================================================
+// LEVEL 5 — Global button overrides.
+// Belongs here: Quasar q-btn display adjustments that apply app-wide.
+// Does not belong here: custom button classes, component-specific button styles.
+// =============================================================
+
+// Quasar defaults to uppercase; the design system uses normal case.
+.q-btn {
+  text-transform: none;
+  letter-spacing: normal;
+}

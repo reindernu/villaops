@@ -1,0 +1,12 @@
+// =============================================================
+// LEVEL 4 — Desktop shell backdrop.
+// Belongs here: dark-green body background from the md breakpoint.
+// Does not belong here: component styles, page centring, header styles.
+// =============================================================
+
+// From 1024px the body backdrop is primary (dark green) behind the centred shell.
+@include bp-up('md') {
+  body {
+    background: var(--color-primary);
+  }
+}

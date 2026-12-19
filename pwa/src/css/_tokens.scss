@@ -1,0 +1,51 @@
+// =============================================================
+// LEVEL 2 — CSS custom properties (tokens).
+// Belongs here: :root colour/size/space/radius vars, body--dark overrides.
+// Does not belong here: component styles, layout rules, typography classes.
+// This is the only file in the project that may contain body--dark.
+// =============================================================
+
+:root {
+  // Colour tokens — emitted from $palette-light
+  @each $key, $value in $palette-light {
+    --color-#{$key}: #{$value};
+  }
+
+  // Size tokens
+  --size-control-h: #{$control-h};
+  --size-row-h: #{$row-h};
+  --size-amount-field-h: #{$amount-field-h};
+
+  // Space tokens
+  --space-xs: #{$spacing-xs};
+  --space-sm: #{$spacing-sm};
+  --space-md: #{$spacing-md};
+  --space-lg: #{$spacing-lg};
+  --space-xl: #{$spacing-xl};
+  --space-2xl: #{$spacing-2xl};
+  --space-tap-min: #{$spacing-tap-min};
+
+  // Radius tokens
+  --radius-sm: #{$rounded-sm};
+  --radius: #{$rounded};
+  --radius-md: #{$rounded-md};
+  --radius-lg: #{$rounded-lg};
+  --radius-xl: #{$rounded-xl};
+  --radius-full: #{$rounded-full};
+}
+
+body.body--dark {
+  // Colour tokens — overridden from $palette-dark
+  @each $key, $value in $palette-dark {
+    --color-#{$key}: #{$value};
+  }
+
+  // Quasar brand CSS variables for dark mode
+  --q-primary: #{map-get($brand-dark, 'primary')};
+  --q-secondary: #{map-get($brand-dark, 'secondary')};
+  --q-accent: #{map-get($brand-dark, 'accent')};
+  --q-positive: #{map-get($brand-dark, 'positive')};
+  --q-negative: #{map-get($brand-dark, 'negative')};
+  --q-info: #{map-get($brand-dark, 'info')};
+  --q-warning: #{map-get($brand-dark, 'warning')};
+}

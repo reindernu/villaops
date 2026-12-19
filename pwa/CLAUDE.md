@@ -52,7 +52,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 ## What is built (step 3, PWA part)
 
 - `src/boot/api.ts` — changed: skip `Content-Type: application/json` when `options.body instanceof FormData`
-- `src/css/app.scss` — changed: added `.text-num { font-variant-numeric: tabular-nums; white-space: nowrap; }`
+- `src/css/app.scss` — font imports + partial imports; `.vo-text-num` (tabular-nums, nowrap) is in `base/_typography.scss`
 - `src/utils/money.ts` — new: `formatMoney(minor: number, currency: string): string` using `Intl.NumberFormat('id-ID', { style: 'currency', currency })` with `maximumFractionDigits = 0` default
 - `src/domains/booking/api.ts` — new: `previewImport(propertyId, file)` and `confirmImport(propertyId, file, token, answers)` using FormData
 - `src/domains/booking/queries.ts` — new: `usePreviewImport()` and `useConfirmImport()` useMutation hooks
@@ -63,9 +63,32 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/pages/TodayPage.vue` — changed: Import statement button for managers/superusers (see step 2 entry above)
 - `src/router/routes.ts` — changed: `...bookingRoutes` added
 
+## Styles
+
+### Hierarchy (6 levels)
+
+| Level | File(s)                                                      | Contains                                                                                                        |
+| ----- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| 1     | `src/css/quasar.variables.scss`                              | Sass variables, palette maps, type scale, breakpoint map, mixins — values only, no CSS rules                    |
+| 2     | `src/css/_tokens.scss`                                       | `:root` CSS custom properties (`--color-*`, `--space-*`, `--radius-*`, `--size-*`); `body.body--dark` overrides |
+| 3     | `src/css/base/_reset.scss`, `base/_typography.scss`          | Box-sizing reset, body defaults; `.vo-text-*` utility classes                                                   |
+| 4     | `src/css/layout/_page.scss`, `layout/_shell.scss`            | `.page-layout` centring; desktop body backdrop                                                                  |
+| 5     | `src/css/components/_buttons.scss`, `components/_forms.scss` | Global Quasar component overrides                                                                               |
+| —     | `src/css/app.scss`                                           | Font imports + `@import` of all partials; nothing else                                                          |
+
+### Rules
+
+- A level uses only variables from levels above it. No raw colours, px sizes or radii below level 1.
+- `body--dark` is in `_tokens.scss` only — nowhere else in the project.
+- Global utility classes use the `vo-` prefix plus BEM (`vo-text-body-lg`). Scoped component classes use BEM named after the component (`import-row__net`). No custom button classes.
+- Sizes: use Sass variables (`$control-h`, `$spacing-lg`, `$rounded-md`) in SCSS; CSS custom properties (`--size-control-h`, `--space-lg`) in templates and JS.
+- Use `@import` for partials, not `@use` — Quasar's vite plugin injects `quasar.variables.scss` via `@import` and mixing the two systems fails in Sass 1.x. Use `map-get()` (not `map.get()`); `scss/no-global-function-names` is disabled for `src/css/**` in `.stylelintrc.json` for this reason.
+- A partial over ~150 lines should be split by concern into separate partials.
+- Every partial starts with a 2-line comment: what belongs here, what does not.
+
 ## Desktop layout (≥ 1024px)
 
-Dark-green body, centred surface box, and sticky header are set in `src/layouts/MainLayout.vue` (authenticated) and `src/layouts/AuthLayout.vue` (login card); the body background override is in `src/css/app.scss`.
+Dark-green body, centred surface box, and sticky header are set in `src/layouts/MainLayout.vue` (authenticated) and `src/layouts/AuthLayout.vue` (login card); the body background override is in `src/css/layout/_shell.scss`.
 
 ## UI rules
 

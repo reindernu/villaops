@@ -1,0 +1,20 @@
+// =============================================================
+// LEVEL 3 — Reset / global base styles.
+// Belongs here: box-sizing reset, body font and colour defaults.
+// Does not belong here: component styles, layout rules, typography classes.
+// =============================================================
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px; // matches body-lg token
+  line-height: 24px; // matches body-lg token
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  -webkit-font-smoothing: antialiased;
+}

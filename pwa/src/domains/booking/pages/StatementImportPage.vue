@@ -99,7 +99,7 @@
             {{ t('booking.month.bookings', { count: group.monthData.booking_count }) }}
             <span v-if="!group.monthData.closed">
               ·
-              <span class="text-num">{{
+              <span class="vo-text-num">{{
                 formatMoney(group.monthData.net_minor, villa!.currency)
               }}</span>
             </span>
@@ -119,7 +119,7 @@
         />
       </div>
 
-      <div v-if="groupedRows.length === 0" class="import-page__empty text-on-surface-variant">
+      <div v-if="groupedRows.length === 0" class="import-page__empty vo-text-muted">
         {{ t('state.empty') }}
       </div>
 
@@ -134,7 +134,7 @@
             @click="onConfirmClick"
           />
         </template>
-        <p v-else class="import-page__nothing text-on-surface-variant">
+        <p v-else class="import-page__nothing vo-text-muted">
           {{ t('booking.nothing_to_import') }}
         </p>
         <q-btn flat no-caps :label="t('booking.cancel')" @click="reset" />
@@ -203,7 +203,7 @@
           <span class="import-page__month-name">{{ formatMonth(month.month) }}</span>
           <span class="import-page__month-stats">
             {{ t('booking.month.bookings', { count: month.booking_count }) }}
-            · <span class="text-num">{{ formatMoney(month.net_minor, villa!.currency) }}</span>
+            · <span class="vo-text-num">{{ formatMoney(month.net_minor, villa!.currency) }}</span>
             <q-badge v-if="month.closed" color="grey" dense class="q-ml-xs">closed</q-badge>
           </span>
         </div>

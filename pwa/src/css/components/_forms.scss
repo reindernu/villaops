@@ -1,0 +1,41 @@
+// =============================================================
+// LEVEL 5 — Global form field overrides.
+// Belongs here: Quasar dense field height fix, autofill background,
+//   placeholder colour. All tied to $control-h (48px).
+// Does not belong here: component-specific field styles, layout rules.
+// =============================================================
+
+// Dense single-line inputs are raised to $control-h so the append slot
+// (e.g. password toggle) fills the box. Text is re-centred at (48 - 28px) / 2 = 10px.
+// Labeled fields keep Quasar's own padding.
+.q-field--dense:not(.q-field--auto-height) {
+  .q-field__control,
+  .q-field__marginal {
+    height: $control-h;
+  }
+
+  &:not(.q-field--labeled) .q-field__native {
+    padding: 10px 0;
+  }
+}
+
+// Autofill: cover the whole .q-field__control box uniformly.
+// ::before is Quasar's filled-variant overlay — removing it prevents the
+// padding and append areas from being darkened by the browser's autofill tint.
+.q-field__control:has(input:autofill) {
+  background-color: var(--color-autofill-bg) !important;
+
+  &::before {
+    background: transparent !important;
+  }
+}
+
+.q-field__native:autofill {
+  box-shadow: 0 0 0 1000px var(--color-autofill-bg) inset !important;
+}
+
+// Placeholder text colour
+.q-field__native::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 1;
+}

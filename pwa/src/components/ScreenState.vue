@@ -22,7 +22,7 @@
       <q-btn unelevated class="full-width" :label="t('state.retry')" @click="$emit('retry')" />
     </div>
     <div v-else-if="empty" class="screen-state__empty text-center q-pa-xl">
-      <p class="text-on-surface-variant">{{ t('state.empty') }}</p>
+      <p class="vo-text-muted">{{ t('state.empty') }}</p>
     </div>
     <slot v-else />
   </div>

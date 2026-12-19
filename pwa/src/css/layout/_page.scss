@@ -1,0 +1,14 @@
+// =============================================================
+// LEVEL 4 — Page layout utility.
+// Belongs here: .page-layout centring rule.
+// Does not belong here: component styles, shell/backdrop rules.
+// =============================================================
+
+// Content centred from the md breakpoint.
+.page-layout {
+  @include bp-up('md') {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

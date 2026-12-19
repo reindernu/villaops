@@ -1,0 +1,41 @@
+// =============================================================
+// LEVEL 3 — Typography utility classes.
+// Belongs here: .vo-text-* classes generated from $type-scale,
+//   responsive overrides for display-lg and headline-lg, muted and num helpers.
+// Does not belong here: component-specific text styles, layout rules.
+// =============================================================
+
+// Generate .vo-text-<token> for all 11 type-scale entries.
+@each $token, $values in $type-scale {
+  .vo-text-#{$token} {
+    font-size: map-get($values, 'size');
+    line-height: map-get($values, 'line-height');
+    font-weight: map-get($values, 'weight');
+    letter-spacing: map-get($values, 'letter-spacing');
+  }
+}
+
+// Responsive overrides: display-lg and headline-lg use mobile values below md.
+@each $token in ('display-lg', 'headline-lg') {
+  .vo-text-#{$token} {
+    @include bp-down('md') {
+      $mobile: map-get($type-mobile, $token);
+
+      font-size: map-get($mobile, 'size');
+      line-height: map-get($mobile, 'line-height');
+      font-weight: map-get($mobile, 'weight');
+      letter-spacing: map-get($mobile, 'letter-spacing');
+    }
+  }
+}
+
+// Muted text — replaces .text-on-surface-variant
+.vo-text-muted {
+  color: var(--color-on-surface-variant);
+}
+
+// Tabular numeric amounts — replaces .text-num
+.vo-text-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

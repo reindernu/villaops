@@ -1,15 +1,134 @@
-// Quasar core variables — mapped from DESIGN.md light theme
-$primary: #004534;
-$secondary: #4c6359;
-$accent: #004534;
-$dark: #191c1b;
-$dark-page: #111412;
-$positive: #047857;
-$negative: #b91c1c;
-$info: #1d4ed8;
-$warning: #b45309;
+// =============================================================
+// LEVEL 1 — Design tokens: values, maps and mixins only.
+// No CSS rules, no selectors, no @use (file is loaded via @import injection).
+// map-get() is used instead of map.get() — @use 'sass:map' cannot be used
+// because this file is prepended via @import by Quasar's vite plugin.
+// =============================================================
 
-// Spacing scale (4px base grid)
+// -----------------------------------------------------------------
+// PALETTE MAPS  (DESIGN.md values verbatim)
+// Light: matches the existing --color-* values.
+// Dark:  from DESIGN.md dark set.
+// autofill-bg has no DESIGN.md dark equivalent; light value is used for both.
+// -----------------------------------------------------------------
+$palette-light: (
+  'primary': #004534,
+  'on-primary': #fff,
+  'primary-container': #1b5e4a,
+  'on-primary-container': #fff,
+  'secondary': #4c6359,
+  'on-secondary': #fff,
+  'secondary-container': #cee9dc,
+  'on-secondary-container': #1e352c,
+  'error': #b91c1c,
+  'on-error': #fff,
+  'error-container': #ffdad6,
+  'on-error-container': #7f1d1d,
+  'background': #f7f6f1,
+  'on-background': #191c1b,
+  'surface': #f7f6f1,
+  'surface-container-lowest': #fff,
+  'surface-container-low': #f0efe8,
+  'surface-container': #eae8e0,
+  'surface-container-high': #e3e1d8,
+  'surface-container-highest': #dcdad0,
+  'on-surface': #191c1b,
+  'on-surface-variant': #404944,
+  'outline': #707974,
+  'outline-variant': #d6d4ca,
+  'autofill-bg': #e8f0fe,
+  'status-requested': #b45309,
+  'status-requested-bg': #fef3c7,
+  'status-requested-text': #78350f,
+  'status-reserved': #1d4ed8,
+  'status-reserved-bg': #dbeafe,
+  'status-reserved-text': #1e3a8a,
+  'status-booked': #047857,
+  'status-booked-bg': #d1fae5,
+  'status-booked-text': #064e3b,
+  'status-closed': #57534e,
+  'status-closed-bg': #e7e5e4,
+  'status-closed-text': #292524,
+  'status-unassigned': #b91c1c,
+  'status-unassigned-bg': #fee2e2,
+  'status-unassigned-text': #7f1d1d,
+);
+
+$palette-dark: (
+  'primary': #93d4ba,
+  'on-primary': #003829,
+  'primary-container': #1b5e4a,
+  'on-primary-container': #aef0d6,
+  'secondary': #b2ccc0,
+  'on-secondary': #1e352c,
+  'secondary-container': #344b42,
+  'on-secondary-container': #cee9dc,
+  'error': #ffb4ab,
+  'on-error': #690005,
+  'error-container': #93000a,
+  'on-error-container': #ffdad6,
+  'background': #111412,
+  'on-background': #e1e3e0,
+  'surface': #111412,
+  'surface-container-lowest': #0b0f0d,
+  'surface-container-low': #191c1b,
+  'surface-container': #1d201e,
+  'surface-container-high': #272b29,
+  'surface-container-highest': #323633,
+  'on-surface': #e1e3e0,
+  'on-surface-variant': #bfc9c3,
+  'outline': #89938d,
+  'outline-variant': #404944,
+  'autofill-bg': #e8f0fe,
+  'status-requested': #fbbf24,
+  'status-requested-bg': #451a03,
+  'status-requested-text': #fde68a,
+  'status-reserved': #60a5fa,
+  'status-reserved-bg': #172554,
+  'status-reserved-text': #bfdbfe,
+  'status-booked': #34d399,
+  'status-booked-bg': #022c22,
+  'status-booked-text': #a7f3d0,
+  'status-closed': #a8a29e,
+  'status-closed-bg': #292524,
+  'status-closed-text': #e7e5e4,
+  'status-unassigned': #f87171,
+  'status-unassigned-bg': #450a0a,
+  'status-unassigned-text': #fecaca,
+);
+
+// -----------------------------------------------------------------
+// QUASAR BRAND VARIABLES — read from $palette-light (light theme).
+// accent mirrors primary (no separate palette key).
+// $dark-page uses the dark background value for Quasar's dark plugin.
+// -----------------------------------------------------------------
+$primary: map-get($palette-light, 'primary');
+$secondary: map-get($palette-light, 'secondary');
+$accent: map-get($palette-light, 'primary');
+$dark: map-get($palette-light, 'on-surface');
+$dark-page: map-get($palette-dark, 'background');
+$positive: map-get($palette-light, 'status-booked');
+$negative: map-get($palette-light, 'error');
+$info: map-get($palette-light, 'status-reserved');
+$warning: map-get($palette-light, 'status-requested');
+
+// -----------------------------------------------------------------
+// BRAND-DARK — Quasar brand colours for dark mode, read from $palette-dark.
+// accent has no DESIGN.md dark equivalent; the light value (#004534) is kept.
+// -----------------------------------------------------------------
+$brand-dark: (
+  'primary': map-get($palette-dark, 'primary'),
+  'secondary': map-get($palette-dark, 'secondary'),
+  'accent': map-get($palette-light, 'primary'),
+  'positive': map-get($palette-dark, 'status-booked'),
+  'negative': map-get($palette-dark, 'error'),
+  'info': map-get($palette-dark, 'status-reserved'),
+  'warning': map-get($palette-dark, 'status-requested'),
+);
+
+// -----------------------------------------------------------------
+// SPACING SCALE (4px base grid) — keep existing names
+// -----------------------------------------------------------------
 $spacing-xs: 4px;
 $spacing-sm: 8px;
 $spacing-md: 12px;
@@ -18,7 +137,9 @@ $spacing-xl: 24px;
 $spacing-2xl: 32px;
 $spacing-tap-min: 44px;
 
-// Border radii
+// -----------------------------------------------------------------
+// BORDER RADII — keep existing names
+// -----------------------------------------------------------------
 $rounded-sm: 6px;
 $rounded: 10px;
 $rounded-md: 12px;
@@ -26,50 +147,119 @@ $rounded-lg: 16px;
 $rounded-xl: 24px;
 $rounded-full: 9999px;
 
-// Light theme design tokens as CSS custom properties
-:root {
-  --color-primary: #004534;
-  --color-on-primary: #fff;
-  --color-primary-container: #1b5e4a;
-  --color-on-primary-container: #fff;
-  --color-secondary: #4c6359;
-  --color-on-secondary: #fff;
-  --color-secondary-container: #cee9dc;
-  --color-on-secondary-container: #1e352c;
-  --color-error: #b91c1c;
-  --color-on-error: #fff;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #7f1d1d;
-  --color-background: #f7f6f1;
-  --color-on-background: #191c1b;
-  --color-surface: #f7f6f1;
-  --color-surface-container-lowest: #fff;
-  --color-surface-container-low: #f0efe8;
-  --color-surface-container: #eae8e0;
-  --color-surface-container-high: #e3e1d8;
-  --color-surface-container-highest: #dcdad0;
-  --color-on-surface: #191c1b;
-  --color-on-surface-variant: #404944;
-  --color-outline: #707974;
-  --color-outline-variant: #d6d4ca;
+// -----------------------------------------------------------------
+// SEMANTIC SIZES
+// -----------------------------------------------------------------
+$control-h: 48px;
+$row-h: 64px;
+$amount-field-h: 56px;
+$divider-alpha: 60%;
+$divider-alpha-faint: 40%;
 
-  // Browser autofill highlight (Chrome-approximate; covers the whole field box)
-  --color-autofill-bg: #e8f0fe;
+// -----------------------------------------------------------------
+// BREAKPOINTS AND MIXINS
+// -----------------------------------------------------------------
+$bp: (
+  'md': 1024px,
+);
 
-  // Status colours
-  --color-status-requested: #b45309;
-  --color-status-requested-bg: #fef3c7;
-  --color-status-requested-text: #78350f;
-  --color-status-reserved: #1d4ed8;
-  --color-status-reserved-bg: #dbeafe;
-  --color-status-reserved-text: #1e3a8a;
-  --color-status-booked: #047857;
-  --color-status-booked-bg: #d1fae5;
-  --color-status-booked-text: #064e3b;
-  --color-status-closed: #57534e;
-  --color-status-closed-bg: #e7e5e4;
-  --color-status-closed-text: #292524;
-  --color-status-unassigned: #b91c1c;
-  --color-status-unassigned-bg: #fee2e2;
-  --color-status-unassigned-text: #7f1d1d;
+@mixin bp-up($name) {
+  @media (min-width: #{map-get($bp, $name)}) {
+    @content;
+  }
 }
+
+@mixin bp-down($name) {
+  @media (max-width: #{map-get($bp, $name) - 1px}) {
+    @content;
+  }
+}
+
+// -----------------------------------------------------------------
+// TYPOGRAPHY SCALE (DESIGN.md values)
+// All 11 tokens including -mobile variants.
+// $type-mobile holds mobile-breakpoint overrides for display-lg and headline-lg.
+// -----------------------------------------------------------------
+$type-scale: (
+  'display-lg': (
+    'size': 28px,
+    'line-height': 36px,
+    'weight': 700,
+    'letter-spacing': -0.4px,
+  ),
+  'display-lg-mobile': (
+    'size': 24px,
+    'line-height': 32px,
+    'weight': 700,
+    'letter-spacing': -0.25px,
+  ),
+  'headline-lg': (
+    'size': 24px,
+    'line-height': 32px,
+    'weight': 700,
+    'letter-spacing': -0.25px,
+  ),
+  'headline-lg-mobile': (
+    'size': 24px,
+    'line-height': 30px,
+    'weight': 700,
+    'letter-spacing': -0.2px,
+  ),
+  'title-lg': (
+    'size': 18px,
+    'line-height': 24px,
+    'weight': 700,
+    'letter-spacing': 0,
+  ),
+  'title-md': (
+    'size': 16px,
+    'line-height': 22px,
+    'weight': 600,
+    'letter-spacing': 0,
+  ),
+  'body-lg': (
+    'size': 16px,
+    'line-height': 24px,
+    'weight': 400,
+    'letter-spacing': 0,
+  ),
+  'body-md': (
+    'size': 14px,
+    'line-height': 20px,
+    'weight': 400,
+    'letter-spacing': 0,
+  ),
+  'body-sm': (
+    'size': 13px,
+    'line-height': 18px,
+    'weight': 400,
+    'letter-spacing': 0,
+  ),
+  'label-lg': (
+    'size': 14px,
+    'line-height': 20px,
+    'weight': 600,
+    'letter-spacing': 0.1px,
+  ),
+  'label-md': (
+    'size': 12px,
+    'line-height': 16px,
+    'weight': 600,
+    'letter-spacing': 0.2px,
+  ),
+);
+
+$type-mobile: (
+  'display-lg': (
+    'size': 24px,
+    'line-height': 32px,
+    'weight': 700,
+    'letter-spacing': -0.25px,
+  ),
+  'headline-lg': (
+    'size': 24px,
+    'line-height': 30px,
+    'weight': 700,
+    'letter-spacing': -0.2px,
+  ),
+);
