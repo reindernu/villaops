@@ -2,13 +2,9 @@
   <q-page class="login-page">
     <main class="login-main">
       <header class="login-header">
-        <div class="login-brand" aria-hidden="true">
-          <span>VO</span>
-        </div>
-        <div class="login-brand-text">
-          <h1 class="login-title">{{ t('app.name') }}</h1>
-          <p class="login-tagline">{{ t('auth.tagline') }}</p>
-        </div>
+        <img :src="logoVert" :alt="t('app.name')" class="login-logo" aria-hidden="true" />
+        <h1 class="login-sr-only">{{ t('app.name') }}</h1>
+        <p class="login-tagline">{{ t('auth.tagline') }}</p>
       </header>
 
       <q-banner
@@ -152,6 +148,7 @@ import { login } from '@/domains/identity/api'
 import { ApiError } from '@/boot/api'
 import { useIdentityStore } from '@/domains/identity/store'
 import { homeForRole } from '@/router/guards'
+import logoVert from '@/assets/logos/logo-vert.png'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -228,42 +225,33 @@ async function submit(): Promise<void> {
 .login-header {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: $spacing-md;
 }
 
-.login-brand {
-  width: $spacing-tap-min;
-  height: $spacing-tap-min;
-  border-radius: $rounded;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
+.login-logo {
+  height: $logo-vert-h;
+  width: auto;
+  display: block;
 }
 
-.login-brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-xs;
-}
-
-.login-title {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 30px;
-  letter-spacing: -0.2px;
-  color: var(--color-on-surface);
-  margin: 0;
+.login-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 .login-tagline {
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
+  text-align: center;
   color: var(--color-on-surface-variant);
   margin: 0;
 }

@@ -31,9 +31,27 @@
     "money": "Money",
     "statements": "Statements",
     "more": "More",
+    "inbox": "Inbox",
+    "tasks": "Tasks",
+    "villas": "Villas",
+    "week": "Week",
+    "all_villas": "All villas",
+    "notifications": "Notifications",
+    "account_menu": "Account",
+    "portfolio": "Portfolio",
+    "select_month": "Select month",
+    "add_expense": "Add expense",
+    "new_booking": "New booking",
     "logout": "Log out",
     "logout_title": "Log out?",
-    "logout_message": "You'll need to sign in again to view villas and tasks."
+    "logout_message": "You'll need to sign in again to view villas and tasks.",
+    "navigation_label": "Navigation",
+    "role": {
+      "superuser": "Superuser",
+      "manager": "Manager",
+      "staff": "Staff",
+      "owner": "Owner"
+    }
   },
   "page": {
     "today": "Today",

@@ -42,9 +42,12 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/composables/useVilla.ts` — `useVilla()`: first property or stored last villa; `initStoredVilla`, `clearStoredVilla`
 - `src/router/guards.ts` — `homeForRole(role)`, `registerGuards(router)`; guards `/today` (superuser, manager, staff) and `/overview` (owner)
 - `src/layouts/AuthLayout.vue` — shell for `/login`
-- `src/layouts/MainLayout.vue` — authenticated shell: villa name header, logout with confirm dialog, refreshes `/me` on mount
+- `src/layouts/MainLayout.vue` — authenticated shell: AppHeader, router-view, AppTabBar or AppDrawer (when role has ≥ 2 visible nav items); passes `user` and `navItems` to both; handles logout via ConfirmDialog; refreshes `/me` on mount
 - `src/pages/TodayPage.vue` — home for superuser, manager, staff; shows Import statement button for managers and superusers (`canImport` check)
 - `src/pages/OverviewPage.vue` — home for owner (empty state)
+- `src/components/AppHeader.vue` — props: `user: User`, `navItems: NavItem[]`; emits `logout`; role-aware mobile header (manager: villa selector + date + bell + avatar menu; staff: title/subtitle + role pill + avatar menu; owner: portfolio title + month selector + avatar menu); desktop top bar (page title + disabled "All villas" chip + disabled "Add expense"/"New booking" for manager/superuser); mobile toolbar hidden on desktop; desktop toolbar offsets left by drawer width
+- `src/components/AppTabBar.vue` — mobile bottom tab bar (prop: `items: NavItem[]`); visible below 1024px; disabled items (no route) render as `<button disabled>` with 0.4 opacity; active tab uses primary colour, icons always unfilled
+- `src/components/AppDrawer.vue` — desktop left drawer (props: `items: NavItem[]`, `user: User`); emits `logout`; 256px wide, logo-hor + role label at top, active item has secondary-container pill, disabled items show muted, bottom section has avatar row (primary-bg initials + name + role) and logout icon button; shown above 1024px via Quasar `show-if-above`
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
 - `src/components/ConfirmDialog.vue` — base confirmation dialog, opened with `$q.dialog`
 - `tests/guards.spec.ts` — route guard tests
@@ -68,14 +71,14 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 ### Hierarchy (6 levels)
 
-| Level | File(s)                                                      | Contains                                                                                                               |
-| ----- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| 1     | `src/css/quasar.variables.scss`                              | Sass variables, palette maps, type scale, breakpoint map, mixins — values only, no CSS rules                           |
-| 2     | `src/css/_tokens.scss`                                       | `:root` CSS custom properties (`--color-*`, `--space-*`, `--radius-*`, `--size-*`); `body.body--dark` overrides        |
-| 3     | `src/css/base/_reset.scss`, `base/_typography.scss`          | Box-sizing reset, body defaults; `.vo-text-*` utility classes                                                          |
-| 4     | `src/css/layout/_page.scss`, `layout/_shell.scss`            | `.page-layout` centring; desktop body backdrop; `vo-shell` (MainLayout); `vo-auth-wrapper`/`vo-auth-card` (AuthLayout) |
-| 5     | `src/css/components/_buttons.scss`, `components/_forms.scss` | Global Quasar component overrides                                                                                      |
-| —     | `src/css/app.scss`                                           | Font imports + `@import` of all partials; nothing else                                                                 |
+| Level | File(s)                                                                                                                                        | Contains                                                                                                               |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1     | `src/css/quasar.variables.scss`                                                                                                                | Sass variables, palette maps, type scale, breakpoint map, mixins — values only, no CSS rules                           |
+| 2     | `src/css/_tokens.scss`                                                                                                                         | `:root` CSS custom properties (`--color-*`, `--space-*`, `--radius-*`, `--size-*`); `body.body--dark` overrides        |
+| 3     | `src/css/base/_reset.scss`, `base/_typography.scss`                                                                                            | Box-sizing reset, body defaults; `.vo-text-*` utility classes                                                          |
+| 4     | `src/css/layout/_page.scss`, `layout/_shell.scss`                                                                                              | `.page-layout` centring; desktop body backdrop; `vo-shell` (MainLayout); `vo-auth-wrapper`/`vo-auth-card` (AuthLayout) |
+| 5     | `src/css/components/_buttons.scss`, `components/_forms.scss`, `components/_header.scss`, `components/_tab-bar.scss`, `components/_drawer.scss` | Global Quasar component overrides; header/tab-bar/drawer split into separate partials at ~150 lines                    |
+| —     | `src/css/app.scss`                                                                                                                             | Font imports + `@import` of all partials; nothing else                                                                 |
 
 ### Rules
 

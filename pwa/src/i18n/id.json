@@ -1,1 +1,22 @@
-{}
+{
+  "nav": {
+    "navigation_label": "",
+    "inbox": "",
+    "tasks": "",
+    "villas": "",
+    "week": "",
+    "all_villas": "",
+    "notifications": "",
+    "account_menu": "",
+    "portfolio": "",
+    "select_month": "",
+    "add_expense": "",
+    "new_booking": "",
+    "role": {
+      "superuser": "",
+      "manager": "",
+      "staff": "",
+      "owner": ""
+    }
+  }
+}

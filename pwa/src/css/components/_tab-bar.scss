@@ -1,0 +1,59 @@
+// LEVEL 5 — Tab bar: mobile bottom navigation.
+// Belongs here: .vo-tab-bar BEM block and elements.
+// Does not belong here: header (see _header.scss), drawer (see _drawer.scss).
+
+.vo-tab-bar {
+  background: var(--color-surface-container-lowest);
+  border-top: 1px solid var(--color-outline-variant);
+
+  @include bp-up('md') {
+    display: none !important;
+  }
+}
+
+.vo-tab-bar__nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  padding: $spacing-xs 0;
+}
+
+// Reset for button element (RouterLink renders as <a> and doesn't need these)
+.vo-tab-bar__item {
+  appearance: none;
+  border: none;
+  background: none;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: $spacing-tap-min;
+  gap: $spacing-xs;
+  padding: 0;
+  color: var(--color-on-surface-variant);
+  text-decoration: none;
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-md'), 'weight');
+  line-height: map-get(map-get($type-scale, 'label-md'), 'line-height');
+
+  &--active {
+    color: var(--color-primary);
+  }
+
+  &--disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.vo-tab-bar__icon {
+  font-size: $icon-nav-tab;
+  font-variation-settings: 'FILL' 0;
+}
+
+// Cancel Quasar footer padding when tab bar is hidden on desktop
+@include bp-up('md') {
+  .vo-shell .q-page-container {
+    padding-bottom: 0 !important;
+  }
+}

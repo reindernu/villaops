@@ -1,0 +1,176 @@
+// LEVEL 5 — Header: mobile top bar per role, desktop top bar.
+// Belongs here: .vo-header BEM block and elements.
+// Does not belong here: drawer (see _drawer.scss), tab bar (see _tab-bar.scss).
+
+// ---- q-header wrapper ----
+
+.vo-header {
+  background: var(--color-surface-container-lowest);
+  border-bottom: 1px solid var(--color-outline-variant);
+  box-shadow: none;
+}
+
+// ---- toolbars ----
+
+.vo-header__toolbar {
+  min-height: $header-h;
+  padding: 0 $spacing-lg;
+}
+
+.vo-header__toolbar--mobile {
+  @include bp-up('md') {
+    display: none !important;
+  }
+}
+
+// Desktop top bar: shown at ≥1024px; left-padded to clear the drawer.
+.vo-header__toolbar--desktop {
+  @include bp-down('md') {
+    display: none !important;
+  }
+
+  padding-left: calc(#{$drawer-w} + #{$spacing-xl}) !important;
+  padding-right: $spacing-xl !important;
+}
+
+// ---- villa selector button (mobile: manager / superuser) ----
+
+.vo-header__villa-btn {
+  padding: 0 !important;
+  font-size: map-get(map-get($type-scale, 'title-md'), 'size') !important;
+  font-weight: map-get(map-get($type-scale, 'title-md'), 'weight') !important;
+  line-height: map-get(map-get($type-scale, 'title-md'), 'line-height') !important;
+  color: var(--color-on-surface) !important;
+}
+
+.vo-header__villa-name {
+  color: var(--color-on-surface);
+}
+
+// ---- date string ----
+
+.vo-header__date {
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-md'), 'weight');
+  line-height: map-get(map-get($type-scale, 'label-md'), 'line-height');
+  color: var(--color-on-surface-variant);
+  margin-right: $spacing-xs;
+}
+
+// ---- notification bell ----
+
+.vo-header__icon-btn {
+  color: var(--color-on-surface-variant);
+}
+
+// ---- avatar button (wraps the initials circle + q-menu) ----
+
+.vo-header__avatar-btn {
+  padding: 0 !important;
+  min-width: $spacing-tap-min !important;
+  min-height: $spacing-tap-min !important;
+  border-radius: $rounded-full !important;
+}
+
+.vo-header__avatar {
+  width: $avatar-h-sm;
+  height: $avatar-h-sm;
+  border-radius: $rounded-full;
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-md'), 'weight');
+  line-height: 1;
+  pointer-events: none;
+}
+
+// ---- title group (staff / owner mobile headers) ----
+
+.vo-header__title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.vo-header__title {
+  font-size: map-get(map-get($type-scale, 'headline-lg-mobile'), 'size');
+  font-weight: map-get(map-get($type-scale, 'headline-lg-mobile'), 'weight');
+  line-height: map-get(map-get($type-scale, 'headline-lg-mobile'), 'line-height');
+  color: var(--color-on-surface);
+}
+
+.vo-header__subtitle {
+  font-size: map-get(map-get($type-scale, 'body-md'), 'size');
+  font-weight: map-get(map-get($type-scale, 'body-md'), 'weight');
+  line-height: map-get(map-get($type-scale, 'body-md'), 'line-height');
+  color: var(--color-on-surface-variant);
+}
+
+// ---- role pill (staff mobile header) ----
+
+.vo-header__role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $rounded-full;
+  background: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+  font-size: map-get(map-get($type-scale, 'label-lg'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-lg'), 'weight');
+  line-height: map-get(map-get($type-scale, 'label-lg'), 'line-height');
+}
+
+// ---- month selector button (owner mobile header) ----
+
+.vo-header__month-btn {
+  padding: 0 !important;
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size') !important;
+  font-weight: map-get(map-get($type-scale, 'label-md'), 'weight') !important;
+  color: var(--color-on-surface) !important;
+}
+
+// ---- shared expand icon ----
+
+.vo-header__icon-sm {
+  font-size: 20px;
+  color: var(--color-on-surface-variant);
+}
+
+// ---- desktop top bar elements ----
+
+.vo-header__desktop-left {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.vo-header__page-title {
+  font-size: map-get(map-get($type-scale, 'headline-lg'), 'size');
+  font-weight: map-get(map-get($type-scale, 'headline-lg'), 'weight');
+  line-height: map-get(map-get($type-scale, 'headline-lg'), 'line-height');
+  color: var(--color-on-surface);
+}
+
+.vo-header__villa-chip {
+  min-height: $spacing-tap-min;
+  padding: 0 $spacing-md !important;
+  border-radius: $rounded !important;
+  background: var(--color-surface-container-low) !important;
+  font-size: map-get(map-get($type-scale, 'label-lg'), 'size') !important;
+  font-weight: map-get(map-get($type-scale, 'label-lg'), 'weight') !important;
+  color: var(--color-on-surface) !important;
+}
+
+.vo-header__desktop-actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.vo-header__action-btn--outlined {
+  border: 1px solid var(--color-outline-variant) !important;
+  background: var(--color-surface-container-lowest) !important;
+  color: var(--color-on-surface) !important;
+}

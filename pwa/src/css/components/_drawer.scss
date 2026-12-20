@@ -1,0 +1,151 @@
+// LEVEL 5 — Drawer: desktop left sidebar navigation.
+// Belongs here: .vo-drawer BEM block and elements.
+// Does not belong here: header (see _header.scss), tab bar (see _tab-bar.scss).
+
+.vo-drawer {
+  background: var(--color-surface-container-lowest) !important;
+  border-right: 1px solid var(--color-outline-variant);
+}
+
+// Full-height flex column; top section grows, bottom section is pinned.
+.vo-drawer__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: $spacing-lg;
+  height: 100%;
+}
+
+.vo-drawer__top {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xl;
+}
+
+// Logo + role label (extra px-sm indent to match mockup)
+.vo-drawer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+  padding: 0 $spacing-sm;
+}
+
+.vo-drawer__logo {
+  height: $logo-h;
+  width: auto;
+  display: block;
+}
+
+.vo-drawer__role-label {
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-md'), 'weight');
+  line-height: map-get(map-get($type-scale, 'label-md'), 'line-height');
+  color: var(--color-on-surface-variant);
+}
+
+.vo-drawer__nav {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+// Reset for button element (RouterLink renders as <a> and doesn't need these)
+.vo-drawer__item {
+  appearance: none;
+  border: none;
+  background: none;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  min-height: $spacing-tap-min;
+  padding: 0 $spacing-md;
+  border-radius: $rounded;
+  color: var(--color-on-surface-variant);
+  text-decoration: none;
+  font-size: map-get(map-get($type-scale, 'label-lg'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-lg'), 'weight');
+  line-height: map-get(map-get($type-scale, 'label-lg'), 'line-height');
+
+  &--active {
+    background: var(--color-secondary-container);
+    color: var(--color-on-secondary-container);
+  }
+
+  &--disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.vo-drawer__icon {
+  font-size: $icon-nav-drawer;
+  font-variation-settings: 'FILL' 0;
+}
+
+// ---- bottom section: avatar row + logout button ----
+
+.vo-drawer__bottom {
+  padding-top: $spacing-lg;
+  border-top: 1px solid var(--color-outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
+.vo-drawer__avatar-row {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  flex: 1;
+  min-width: 0;
+  padding: 0 $spacing-xs;
+}
+
+.vo-drawer__avatar {
+  width: $avatar-h-md;
+  height: $avatar-h-md;
+  border-radius: $rounded-full;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-md'), 'weight');
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.vo-drawer__user-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.vo-drawer__user-name {
+  font-size: map-get(map-get($type-scale, 'label-lg'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-lg'), 'weight');
+  line-height: map-get(map-get($type-scale, 'label-lg'), 'line-height');
+  color: var(--color-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vo-drawer__user-role {
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
+  font-weight: map-get(map-get($type-scale, 'label-md'), 'weight');
+  line-height: map-get(map-get($type-scale, 'label-md'), 'line-height');
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vo-drawer__logout-btn {
+  color: var(--color-on-surface-variant);
+  flex-shrink: 0;
+}

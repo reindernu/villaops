@@ -1,28 +1,31 @@
 <template>
   <q-layout view="hHh lpR fFf" class="vo-shell">
-    <q-header class="vo-shell__header">
-      <q-toolbar class="vo-shell__toolbar">
-        <q-toolbar-title class="vo-shell__title">
-          {{ villa?.name ?? t('app.name') }}
-        </q-toolbar-title>
-        <q-btn
-          flat
-          icon="sym_r_logout"
-          :aria-label="t('nav.logout')"
-          class="vo-shell__logout"
-          @click="openLogoutDialog"
-        />
-      </q-toolbar>
+    <q-header class="vo-header">
+      <AppHeader
+        v-if="currentUser"
+        :user="currentUser"
+        :nav-items="navItems"
+        @logout="openLogoutDialog"
+      />
     </q-header>
+
+    <AppDrawer
+      v-if="currentUser && navItems.length >= 2"
+      :items="navItems"
+      :user="currentUser"
+      @logout="openLogoutDialog"
+    />
 
     <q-page-container>
       <router-view />
     </q-page-container>
+
+    <AppTabBar v-if="navItems.length >= 2" :items="navItems" />
   </q-layout>
 </template>
 
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
@@ -30,18 +33,30 @@ import { useIdentityStore } from '@/domains/identity/store'
 import { useMe } from '@/domains/identity/queries'
 import { logout as logoutApi } from '@/domains/identity/api'
 import { queryClient } from '@/boot/api'
-import { useVilla, clearStoredVilla } from '@/composables/useVilla'
+import { clearStoredVilla } from '@/composables/useVilla'
 import { homeForRole } from '@/router/guards'
+import { navItemsForRole } from '@/config/nav'
+import type { User } from '@/domains/identity/types/user'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import AppHeader from '@/components/AppHeader.vue'
+import AppTabBar from '@/components/AppTabBar.vue'
+import AppDrawer from '@/components/AppDrawer.vue'
 
 const { t } = useI18n()
 const $q = useQuasar()
 const router = useRouter()
 const route = useRoute()
 const identityStore = useIdentityStore()
-const { villa } = useVilla()
 
 const { data: freshUser } = useMe()
+
+const currentUser = computed((): User | null => freshUser.value ?? identityStore.user)
+
+const navItems = computed(() => {
+  const user = currentUser.value
+  if (!user) return []
+  return navItemsForRole(user.role, router)
+})
 
 watch(freshUser, (newUser) => {
   if (!newUser) return
