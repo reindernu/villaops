@@ -18,7 +18,7 @@ export default defineBoot(({ app }) => {
   const i18n = createI18n<{ message: MessageSchema }, MessageLanguages>({
     locale: 'en',
     legacy: false,
-    messages: messages as Record<MessageLanguages, MessageSchema>,
+    messages,
   })
 
   app.use(i18n)

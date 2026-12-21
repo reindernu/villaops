@@ -34,6 +34,7 @@
   height: $logo-h;
   width: auto;
   display: block;
+  align-self: flex-start;
 }
 
 .vo-drawer__role-label {
@@ -148,4 +149,8 @@
 .vo-drawer__logout-btn {
   color: var(--color-on-surface-variant);
   flex-shrink: 0;
+
+  .q-icon {
+    font-size: $icon-nav-drawer;
+  }
 }

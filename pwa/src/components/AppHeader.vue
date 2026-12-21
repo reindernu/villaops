@@ -30,11 +30,8 @@
     </q-btn>
   </q-toolbar>
 
-  <!-- Mobile header: staff — hidden on desktop -->
-  <q-toolbar
-    v-else-if="user.role === 'staff'"
-    class="vo-header__toolbar vo-header__toolbar--mobile"
-  >
+  <!-- Header: staff — shown on mobile and desktop (no desktop mockup; mobile content used in both) -->
+  <q-toolbar v-else-if="user.role === 'staff'" class="vo-header__toolbar">
     <div class="vo-header__title-group">
       <div class="vo-header__title">{{ t('page.today') }} · {{ firstName }}</div>
       <div class="vo-header__subtitle">{{ formattedDate }}</div>
@@ -56,8 +53,8 @@
     </q-btn>
   </q-toolbar>
 
-  <!-- Mobile header: owner — hidden on desktop -->
-  <q-toolbar v-else class="vo-header__toolbar vo-header__toolbar--mobile">
+  <!-- Header: owner — shown on mobile and desktop (no desktop mockup; mobile content used in both) -->
+  <q-toolbar v-else class="vo-header__toolbar">
     <div class="vo-header__title-group">
       <div class="vo-header__title">{{ t('nav.portfolio') }}</div>
       <div class="vo-header__subtitle">{{ formattedMonth }}</div>
@@ -65,7 +62,7 @@
     <q-space />
     <q-btn flat no-caps disable class="vo-header__month-btn" :aria-label="t('nav.select_month')">
       <span>{{ formattedMonthShort }}</span>
-      <q-icon name="sym_r_expand_more" aria-hidden="true" class="vo-header__icon-sm" />
+      <q-icon name="sym_r_expand_more" aria-hidden="true" class="vo-header__icon-xs" />
     </q-btn>
     <q-btn flat round class="vo-header__avatar-btn" :aria-label="t('nav.account_menu')">
       <span class="vo-header__avatar">{{ initials }}</span>
@@ -82,17 +79,17 @@
     </q-btn>
   </q-toolbar>
 
-  <!-- Desktop top bar: shown at ≥1024px, offset left for the drawer -->
-  <q-toolbar class="vo-header__toolbar vo-header__toolbar--desktop">
+  <!-- Desktop top bar: manager/superuser only; other roles use their toolbar above on desktop -->
+  <q-toolbar v-if="isManager" class="vo-header__toolbar vo-header__toolbar--desktop">
     <div class="vo-header__desktop-left">
       <span class="vo-header__page-title">{{ pageTitle }}</span>
       <q-btn flat no-caps disable class="vo-header__villa-chip" :aria-label="t('nav.all_villas')">
         <span>{{ t('nav.all_villas') }}</span>
-        <q-icon name="sym_r_expand_more" aria-hidden="true" class="vo-header__icon-sm" />
+        <q-icon name="sym_r_expand_more" aria-hidden="true" class="vo-header__icon-xs" />
       </q-btn>
     </div>
     <q-space />
-    <div v-if="isManager" class="vo-header__desktop-actions">
+    <div class="vo-header__desktop-actions">
       <q-btn
         flat
         no-caps

@@ -34,7 +34,10 @@
   color: var(--color-on-surface-variant);
 }
 
-// MainLayout shell — desktop
+// MainLayout shell — desktop: CSS Grid containing drawer + header inside the shell.
+// q-header uses position:fixed (Quasar's fixed-top class) relative to the viewport, so it
+// escapes a max-width shell. CSS Grid + position:sticky !important overrides this:
+// !important beats both Quasar's stylesheet class and inline styles.
 @include bp-up('md') {
   .vo-shell {
     max-width: $shell-max-w;
@@ -42,16 +45,59 @@
     min-height: 100vh;
     background: var(--color-surface);
     box-shadow: $shadow-shell;
+    display: grid !important;
+    grid-template-columns: #{$drawer-w} 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  // Header: grid column 2, sticky so it stays at top on scroll
+  .vo-shell .q-header {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    width: auto !important;
+    z-index: 100;
+  }
+
+  // Drawer container: grid column 1, spans all rows
+  .vo-shell .q-drawer-container {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  // Drawer: sticky at top, full viewport height, scrollable if content overflows
+  .vo-shell .q-drawer--left {
+    position: sticky !important;
+    top: 0 !important;
+    bottom: auto !important;
+    height: 100vh !important;
+    overflow-y: auto;
+  }
+
+  .vo-shell .q-drawer__backdrop {
+    display: none !important;
+  }
+
+  .vo-shell .q-page-container {
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  .vo-shell .q-footer {
+    grid-column: 2;
   }
 
   .vo-shell__header {
     position: sticky !important;
     top: 0;
     background: var(--color-surface-container-lowest);
-  }
-
-  .vo-shell .q-page-container {
-    padding-top: 0 !important;
   }
 }
 

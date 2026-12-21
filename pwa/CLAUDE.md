@@ -45,7 +45,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/layouts/MainLayout.vue` — authenticated shell: AppHeader, router-view, AppTabBar or AppDrawer (when role has ≥ 2 visible nav items); passes `user` and `navItems` to both; handles logout via ConfirmDialog; refreshes `/me` on mount
 - `src/pages/TodayPage.vue` — home for superuser, manager, staff; shows Import statement button for managers and superusers (`canImport` check)
 - `src/pages/OverviewPage.vue` — home for owner (empty state)
-- `src/components/AppHeader.vue` — props: `user: User`, `navItems: NavItem[]`; emits `logout`; role-aware mobile header (manager: villa selector + date + bell + avatar menu; staff: title/subtitle + role pill + avatar menu; owner: portfolio title + month selector + avatar menu); desktop top bar (page title + disabled "All villas" chip + disabled "Add expense"/"New booking" for manager/superuser); mobile toolbar hidden on desktop; desktop toolbar offsets left by drawer width
+- `src/components/AppHeader.vue` — props: `user: User`, `navItems: NavItem[]`; emits `logout`; role-aware header (manager: villa selector + date + bell + avatar menu; staff: title/subtitle + role pill + avatar menu; owner: portfolio title + month selector + avatar menu); manager mobile toolbar hidden on desktop; staff/owner toolbars show on both mobile and desktop (no desktop mockup for these roles); desktop top bar (page title + disabled "All villas" chip + disabled "Add expense"/"New booking") rendered for manager/superuser only
 - `src/components/AppTabBar.vue` — mobile bottom tab bar (prop: `items: NavItem[]`); visible below 1024px; disabled items (no route) render as `<button disabled>` with 0.4 opacity; active tab uses primary colour, icons always unfilled
 - `src/components/AppDrawer.vue` — desktop left drawer (props: `items: NavItem[]`, `user: User`); emits `logout`; 256px wide, logo-hor + role label at top, active item has secondary-container pill, disabled items show muted, bottom section has avatar row (primary-bg initials + name + role) and logout icon button; shown above 1024px via Quasar `show-if-above`
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
@@ -71,14 +71,14 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 ### Hierarchy (6 levels)
 
-| Level | File(s)                                                                                                                                        | Contains                                                                                                               |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 1     | `src/css/quasar.variables.scss`                                                                                                                | Sass variables, palette maps, type scale, breakpoint map, mixins — values only, no CSS rules                           |
-| 2     | `src/css/_tokens.scss`                                                                                                                         | `:root` CSS custom properties (`--color-*`, `--space-*`, `--radius-*`, `--size-*`); `body.body--dark` overrides        |
-| 3     | `src/css/base/_reset.scss`, `base/_typography.scss`                                                                                            | Box-sizing reset, body defaults; `.vo-text-*` utility classes                                                          |
-| 4     | `src/css/layout/_page.scss`, `layout/_shell.scss`                                                                                              | `.page-layout` centring; desktop body backdrop; `vo-shell` (MainLayout); `vo-auth-wrapper`/`vo-auth-card` (AuthLayout) |
-| 5     | `src/css/components/_buttons.scss`, `components/_forms.scss`, `components/_header.scss`, `components/_tab-bar.scss`, `components/_drawer.scss` | Global Quasar component overrides; header/tab-bar/drawer split into separate partials at ~150 lines                    |
-| —     | `src/css/app.scss`                                                                                                                             | Font imports + `@import` of all partials; nothing else                                                                 |
+| Level | File(s)                                                                                                                                                                           | Contains                                                                                                               |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1     | `src/css/quasar.variables.scss`                                                                                                                                                   | Sass variables, palette maps, type scale, breakpoint map, mixins — values only, no CSS rules                           |
+| 2     | `src/css/_tokens.scss`                                                                                                                                                            | `:root` CSS custom properties (`--color-*`, `--space-*`, `--radius-*`, `--size-*`); `body.body--dark` overrides        |
+| 3     | `src/css/base/_reset.scss`, `base/_typography.scss`                                                                                                                               | Box-sizing reset, body defaults; `.vo-text-*` utility classes                                                          |
+| 4     | `src/css/layout/_page.scss`, `layout/_shell.scss`                                                                                                                                 | `.page-layout` centring; desktop body backdrop; `vo-shell` (MainLayout); `vo-auth-wrapper`/`vo-auth-card` (AuthLayout) |
+| 5     | `src/css/components/_buttons.scss`, `components/_forms.scss`, `components/_header.scss`, `components/_header-desktop.scss`, `components/_tab-bar.scss`, `components/_drawer.scss` | Global Quasar component overrides; `_header` = mobile/shared rules; `_header-desktop` = desktop top bar rules          |
+| —     | `src/css/app.scss`                                                                                                                                                                | Font imports + `@import` of all partials; nothing else                                                                 |
 
 ### Rules
 
@@ -89,11 +89,20 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - Use `@import` for partials, not `@use` — Quasar's vite plugin injects `quasar.variables.scss` via `@import` and mixing the two systems fails in Sass 1.x. Use `map-get()` (not `map.get()`); `scss/no-global-function-names` is disabled for `src/css/**` in `.stylelintrc.json` for this reason.
 - A partial over ~150 lines should be split by concern into separate partials.
 - Every partial starts with a 2-line comment: what belongs here, what does not.
+- Images get a height or a width, the other stays auto. Both fixed (thumbnails, avatars) only with `object-fit: cover` or `contain`, never stretched.
 - TODO prompt 4: `.login-*` selectors in `_shell.scss` move into `LoginPage.vue` scoped styles once LoginPage is migrated to `vo-` / `page-` class names.
 
 ## Desktop layout (≥ 1024px)
 
 Dark-green body, centred surface box, and sticky header are set in `src/layouts/MainLayout.vue` (authenticated) and `src/layouts/AuthLayout.vue` (login card); the body background override is in `src/css/layout/_shell.scss`.
+
+The authenticated shell uses `q-layout view="lHh lpR fFf"`. The `l` in the top-left position means the left drawer is in the top-left cell; the header (`Hh`) sits only above the content pane, not above the drawer. Below 1024px the drawer is hidden (`show-if-above`) and the header spans the full width as on mobile.
+
+At ≥ 1024px, `_shell.scss` overrides the shell to a CSS Grid (256px drawer column + 1fr content column). Quasar's `q-header` normally uses `position: fixed` relative to the viewport and would escape the 1024px shell. The grid + `position: sticky !important` overrides (which beat Quasar's stylesheet class and inline styles) contain both the header (column 2, sticky) and the drawer container (column 1, full height) inside the shell. `q-page-container` padding-top and padding-left are reset to 0 because the grid handles the offsets.
+
+Manager/superuser see the desktop top bar (page title + villa chip + action buttons) from `_header-desktop.scss`. Staff and owner have no desktop mockup — their role-specific mobile toolbar shows unchanged on desktop.
+
+Manager/superuser see the desktop top bar (page title + villa chip + action buttons). Staff and owner have no desktop mockup — their role-specific mobile toolbar shows unchanged on desktop (staff: title/date/role-pill/avatar; owner: portfolio/month-selector/avatar).
 
 ## UI rules
 

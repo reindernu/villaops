@@ -1,6 +1,6 @@
-// LEVEL 5 — Header: mobile top bar per role, desktop top bar.
-// Belongs here: .vo-header BEM block and elements.
-// Does not belong here: drawer (see _drawer.scss), tab bar (see _tab-bar.scss).
+// LEVEL 5 — Header: mobile top bar per role, shared elements.
+// Belongs here: .vo-header wrapper, all shared and mobile-first .vo-header BEM elements.
+// Does not belong here: desktop top bar rules (see _header-desktop.scss).
 
 // ---- q-header wrapper ----
 
@@ -21,16 +21,6 @@
   @include bp-up('md') {
     display: none !important;
   }
-}
-
-// Desktop top bar: shown at ≥1024px; left-padded to clear the drawer.
-.vo-header__toolbar--desktop {
-  @include bp-down('md') {
-    display: none !important;
-  }
-
-  padding-left: calc(#{$drawer-w} + #{$spacing-xl}) !important;
-  padding-right: $spacing-xl !important;
 }
 
 // ---- villa selector button (mobile: manager / superuser) ----
@@ -61,6 +51,10 @@
 
 .vo-header__icon-btn {
   color: var(--color-on-surface-variant);
+
+  .q-icon {
+    font-size: $icon-nav-tab;
+  }
 }
 
 // ---- avatar button (wraps the initials circle + q-menu) ----
@@ -131,46 +125,15 @@
   color: var(--color-on-surface) !important;
 }
 
-// ---- shared expand icon ----
+// ---- shared expand icons ----
 
 .vo-header__icon-sm {
-  font-size: 20px;
+  font-size: $icon-nav-drawer;
   color: var(--color-on-surface-variant);
 }
 
-// ---- desktop top bar elements ----
-
-.vo-header__desktop-left {
-  display: flex;
-  align-items: center;
-  gap: $spacing-md;
-}
-
-.vo-header__page-title {
-  font-size: map-get(map-get($type-scale, 'headline-lg'), 'size');
-  font-weight: map-get(map-get($type-scale, 'headline-lg'), 'weight');
-  line-height: map-get(map-get($type-scale, 'headline-lg'), 'line-height');
-  color: var(--color-on-surface);
-}
-
-.vo-header__villa-chip {
-  min-height: $spacing-tap-min;
-  padding: 0 $spacing-md !important;
-  border-radius: $rounded !important;
-  background: var(--color-surface-container-low) !important;
-  font-size: map-get(map-get($type-scale, 'label-lg'), 'size') !important;
-  font-weight: map-get(map-get($type-scale, 'label-lg'), 'weight') !important;
-  color: var(--color-on-surface) !important;
-}
-
-.vo-header__desktop-actions {
-  display: flex;
-  align-items: center;
-  gap: $spacing-sm;
-}
-
-.vo-header__action-btn--outlined {
-  border: 1px solid var(--color-outline-variant) !important;
-  background: var(--color-surface-container-lowest) !important;
-  color: var(--color-on-surface) !important;
+// 18px variant: owner month selector and desktop villa chip
+.vo-header__icon-xs {
+  font-size: $icon-nav-header-sm;
+  color: var(--color-on-surface-variant);
 }

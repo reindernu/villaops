@@ -233,6 +233,7 @@ async function submit(): Promise<void> {
   height: $logo-vert-h;
   width: auto;
   display: block;
+  align-self: center;
 }
 
 .login-sr-only {

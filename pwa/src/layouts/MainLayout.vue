@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hHh lpR fFf" class="vo-shell">
+  <q-layout view="lHh lpR fFf" class="vo-shell">
     <q-header class="vo-header">
       <AppHeader
         v-if="currentUser"

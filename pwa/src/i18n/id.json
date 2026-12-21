@@ -1,22 +1,142 @@
 {
+  "app": {
+    "name": "VillaOps"
+  },
+  "auth": {
+    "tagline": "Masuk untuk mengelola villa dan tugas harian.",
+    "email": "Email",
+    "email_placeholder": "Masukkan email, mis. gede{'@'}villaops.net",
+    "password": "Kata sandi",
+    "password_placeholder": "Masukkan kata sandi",
+    "show_password": "Tampilkan kata sandi",
+    "hide_password": "Sembunyikan kata sandi",
+    "sign_in": "Masuk",
+    "signing_in": "Sedang masuk…",
+    "error": {
+      "required": "Email dan kata sandi wajib diisi.",
+      "invalid_credentials": "Email atau kata sandi salah.",
+      "too_many_attempts": "Terlalu banyak percobaan masuk. Mohon tunggu dan coba lagi.",
+      "offline": "Sepertinya Anda sedang offline. Periksa koneksi Anda.",
+      "server": "Terjadi kesalahan. Silakan coba lagi."
+    }
+  },
+  "confirm": {
+    "cancel": "Batal"
+  },
   "nav": {
-    "navigation_label": "",
-    "inbox": "",
-    "tasks": "",
-    "villas": "",
-    "week": "",
-    "all_villas": "",
-    "notifications": "",
-    "account_menu": "",
-    "portfolio": "",
-    "select_month": "",
-    "add_expense": "",
-    "new_booking": "",
+    "today": "Hari ini",
+    "overview": "Ikhtisar",
+    "calendar": "Kalender",
+    "costs": "Biaya",
+    "money": "Keuangan",
+    "statements": "Laporan",
+    "more": "Lainnya",
+    "inbox": "Kotak masuk",
+    "tasks": "Tugas",
+    "villas": "Villa",
+    "week": "Minggu ini",
+    "all_villas": "Semua villa",
+    "notifications": "Notifikasi",
+    "account_menu": "Akun",
+    "portfolio": "Portofolio",
+    "select_month": "Pilih bulan",
+    "add_expense": "Tambah pengeluaran",
+    "new_booking": "Pemesanan baru",
+    "logout": "Keluar",
+    "logout_title": "Keluar?",
+    "logout_message": "Anda perlu masuk kembali untuk melihat villa dan tugas.",
+    "navigation_label": "Navigasi",
     "role": {
-      "superuser": "",
-      "manager": "",
-      "staff": "",
-      "owner": ""
+      "superuser": "Superuser",
+      "manager": "Manajer",
+      "staff": "Staf",
+      "owner": "Pemilik"
+    }
+  },
+  "page": {
+    "today": "Hari ini",
+    "overview": "Ikhtisar"
+  },
+  "state": {
+    "loading": "Memuat…",
+    "empty": "Belum ada data.",
+    "error": "Terjadi kesalahan.",
+    "retry": "Coba lagi",
+    "offline": "Anda sedang offline. Menampilkan data terakhir."
+  },
+  "status": {
+    "requested": "Diminta",
+    "reserved": "Dicadangkan",
+    "booked": "Dipesan",
+    "closed": "Ditutup",
+    "unassigned": "Belum ditugaskan"
+  },
+  "booking": {
+    "import_statement": "Impor laporan",
+    "import_title": "Impor laporan",
+    "back_to_today": "Hari ini",
+    "pick_file": "Pilih file CSV",
+    "preview": "Pratinjau",
+    "preview_again": "Pratinjau ulang",
+    "confirm_import": "Konfirmasi impor",
+    "cancel": "Batalkan impor",
+    "import_another": "Impor file lain",
+    "nothing_to_import": "Tidak ada yang diimpor — semua pemesanan sudah terkini.",
+    "stale_token": "File atau data telah berubah. Mohon lakukan pratinjau ulang.",
+    "filter_all": "Semua",
+    "filter_needs_attention": "Perlu perhatian",
+    "show_cancelled": "Tampilkan yang dibatalkan",
+    "no_income_month": "Tidak ada bulan pendapatan",
+    "confirm_dialog_title": "Timpa pemesanan yang sudah diinvoice?",
+    "confirm_dialog_message": "Impor ini mengubah atau membatalkan pemesanan yang sudah diinvoice.",
+    "result_title": "Impor selesai",
+    "months_after": "Total bulan setelah impor",
+    "badge": {
+      "blocked": "Diblokir",
+      "check_payment": "Periksa pembayaran",
+      "cancelled": "Dibatalkan",
+      "not_invoiced": "Belum diinvoice",
+      "changed": "Diubah",
+      "new": "Baru"
+    },
+    "row": {
+      "booking_number": "Pemesanan",
+      "invoice": "Invoice",
+      "final": "Final",
+      "commission": "Komisi",
+      "fee": "Biaya pembayaran",
+      "block_reason": "Diblokir: {reason}",
+      "old_values": "Nilai sebelumnya",
+      "field": {
+        "status": "Status",
+        "check_in": "Check-in",
+        "check_out": "Check-out",
+        "guest_name": "Tamu",
+        "invoice_number": "Invoice",
+        "final": "Final",
+        "commission": "Komisi",
+        "fee": "Biaya"
+      },
+      "expected_fee": "Biaya yang diharapkan",
+      "actual_fee": "Biaya aktual",
+      "outside_amount": "Jumlah diterima di luar Booking",
+      "who_received": "Siapa yang menerima ini?",
+      "flag_check_fee": "Biaya pembayaran lebih tinggi dari yang diharapkan — verifikasi pemesanan ini.",
+      "closed_month_issue": "Bulan pendapatan pemesanan ini sudah ditutup."
+    },
+    "receiver": {
+      "manager": "Perusahaan manajemen",
+      "owner": "Pemilik",
+      "nobody": "Tidak ada"
+    },
+    "month": {
+      "bookings": "{count} pemesanan"
+    },
+    "summary": {
+      "new": "Baru",
+      "changed": "Diubah",
+      "same": "Tidak berubah",
+      "blocked": "Diblokir"
     }
   }
 }

@@ -1,0 +1,59 @@
+// LEVEL 5 — Header: desktop top bar rules.
+// Belongs here: .vo-header__toolbar--desktop, desktop padding override, desktop top bar elements.
+// Does not belong here: mobile and shared header rules (see _header.scss).
+
+// Desktop top bar: shown at ≥1024px only. With the grid shell the header sits only above
+// the content pane, so normal xl padding is used on both sides.
+.vo-header__toolbar--desktop {
+  @include bp-down('md') {
+    display: none !important;
+  }
+
+  padding-left: $spacing-xl !important;
+  padding-right: $spacing-xl !important;
+}
+
+// On desktop, non-manager role toolbars (staff/owner) show without the --mobile class.
+// Give them the same xl side-padding as the manager desktop top bar.
+@include bp-up('md') {
+  .vo-header__toolbar {
+    padding: 0 $spacing-xl;
+  }
+}
+
+// ---- desktop top bar elements ----
+
+.vo-header__desktop-left {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.vo-header__page-title {
+  font-size: map-get(map-get($type-scale, 'headline-lg'), 'size');
+  font-weight: map-get(map-get($type-scale, 'headline-lg'), 'weight');
+  line-height: map-get(map-get($type-scale, 'headline-lg'), 'line-height');
+  color: var(--color-on-surface);
+}
+
+.vo-header__villa-chip {
+  min-height: $spacing-tap-min;
+  padding: 0 $spacing-md !important;
+  border-radius: $rounded !important;
+  background: var(--color-surface-container-low) !important;
+  font-size: map-get(map-get($type-scale, 'label-lg'), 'size') !important;
+  font-weight: map-get(map-get($type-scale, 'label-lg'), 'weight') !important;
+  color: var(--color-on-surface) !important;
+}
+
+.vo-header__desktop-actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.vo-header__action-btn--outlined {
+  border: 1px solid var(--color-outline-variant) !important;
+  background: var(--color-surface-container-lowest) !important;
+  color: var(--color-on-surface) !important;
+}
