@@ -1,8 +1,8 @@
 <template>
-  <div class="fullscreen text-center q-pa-xl flex flex-center error-not-found">
+  <div class="fullscreen text-center q-pa-2xl flex flex-center error-not-found">
     <div>
       <div class="error-code">404</div>
-      <p class="text-h6 q-mb-xl">Page not found.</p>
+      <p class="text-h6 q-mb-2xl">Page not found.</p>
       <q-btn unelevated to="/" :label="'Go home'" />
     </div>
   </div>

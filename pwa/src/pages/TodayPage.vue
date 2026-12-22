@@ -62,7 +62,7 @@ const isOffline = computed(() => !isOnline.value && isError.value)
 <style lang="scss" scoped>
 .page-layout {
   padding: $spacing-lg;
-  max-width: 1024px;
+  max-width: $shell-max-w;
   margin: 0 auto;
 }
 

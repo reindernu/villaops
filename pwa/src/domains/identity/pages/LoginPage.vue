@@ -9,7 +9,7 @@
 
       <q-banner
         v-if="errorType === 'offline'"
-        class="login-banner login-banner--offline q-mb-lg"
+        class="login-banner login-banner--offline q-mb-xl"
         rounded
       >
         <template #avatar>
@@ -23,7 +23,7 @@
 
       <q-banner
         v-else-if="errorType === 'credentials'"
-        class="login-banner login-banner--error q-mb-lg"
+        class="login-banner login-banner--error q-mb-xl"
         rounded
       >
         <template #avatar>
@@ -34,7 +34,7 @@
 
       <q-banner
         v-else-if="errorType === 'too_many'"
-        class="login-banner login-banner--error q-mb-lg"
+        class="login-banner login-banner--error q-mb-xl"
         rounded
       >
         <template #avatar>
@@ -45,7 +45,7 @@
 
       <q-banner
         v-else-if="errorType === 'server'"
-        class="login-banner login-banner--error q-mb-lg"
+        class="login-banner login-banner--error q-mb-xl"
         rounded
       >
         <template #avatar>
@@ -56,7 +56,7 @@
 
       <q-banner
         v-else-if="errorType === 'required'"
-        class="login-banner login-banner--error q-mb-lg"
+        class="login-banner login-banner--error q-mb-xl"
         rounded
       >
         <template #avatar>
@@ -217,7 +217,7 @@ async function submit(): Promise<void> {
   justify-content: center;
   gap: $spacing-2xl;
   padding: $spacing-2xl $spacing-lg;
-  max-width: 390px;
+  max-width: $auth-card-max-w;
   margin: 0 auto;
   min-height: 100vh;
 }
@@ -249,9 +249,9 @@ async function submit(): Promise<void> {
 }
 
 .login-tagline {
-  font-size: 14px;
+  font-size: map-get(map-get($type-scale, 'body-md'), 'size');
   font-weight: 400;
-  line-height: 20px;
+  line-height: map-get(map-get($type-scale, 'body-md'), 'line-height');
   text-align: center;
   color: var(--color-on-surface-variant);
   margin: 0;
@@ -284,9 +284,9 @@ async function submit(): Promise<void> {
 }
 
 .login-label {
-  font-size: 14px;
+  font-size: map-get(map-get($type-scale, 'label-lg'), 'size');
   font-weight: 600;
-  line-height: 20px;
+  line-height: map-get(map-get($type-scale, 'label-lg'), 'line-height');
   letter-spacing: 0.1px;
   color: var(--color-on-surface);
 }
@@ -295,14 +295,14 @@ async function submit(): Promise<void> {
   :deep(.q-field__control) {
     border-radius: $rounded;
     background: var(--color-surface-container-low);
-    min-height: 48px;
+    min-height: $control-h;
   }
 }
 
 .login-submit {
-  min-height: 48px;
+  min-height: $control-h;
   border-radius: $rounded;
-  font-size: 14px;
+  font-size: map-get(map-get($type-scale, 'label-lg'), 'size');
   font-weight: 600;
   letter-spacing: 0.1px;
 }

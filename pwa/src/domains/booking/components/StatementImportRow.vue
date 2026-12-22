@@ -332,18 +332,18 @@ function onAmountChange(value: string | number | null): void {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: $spacing-xs;
 }
 
 .import-row__guest {
   font-weight: 600;
-  font-size: 14px;
+  font-size: map-get(map-get($type-scale, 'body-md'), 'size');
   color: var(--color-on-surface);
   overflow-wrap: break-word;
 }
 
 .import-row__dates {
-  font-size: 12px;
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
   color: var(--color-on-surface-variant);
 }
 
@@ -356,15 +356,15 @@ function onAmountChange(value: string | number | null): void {
 }
 
 .import-row__net {
-  font-size: 14px;
+  font-size: map-get(map-get($type-scale, 'body-md'), 'size');
   font-weight: 600;
   color: var(--color-on-surface);
 }
 
 .import-row__badge {
-  font-size: 11px;
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
   font-weight: 600;
-  padding: 2px $spacing-sm;
+  padding: $spacing-xs $spacing-sm;
   border-radius: $rounded-sm;
   white-space: nowrap;
 
@@ -411,17 +411,17 @@ function onAmountChange(value: string | number | null): void {
 .import-row__field {
   display: flex;
   gap: $spacing-sm;
-  font-size: 13px;
+  font-size: map-get(map-get($type-scale, 'body-sm'), 'size');
 }
 
 .import-row__field-label {
   color: var(--color-on-surface-variant);
   flex-shrink: 0;
-  min-width: 100px;
+  min-width: $field-label-min-w;
 }
 
 .import-row__section-label {
-  font-size: 12px;
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
   font-weight: 600;
   color: var(--color-on-surface-variant);
   margin: 0 0 $spacing-xs;
@@ -435,12 +435,12 @@ function onAmountChange(value: string | number | null): void {
 }
 
 .import-row__block-reason {
-  font-size: 13px;
+  font-size: map-get(map-get($type-scale, 'body-sm'), 'size');
   color: var(--color-status-unassigned-text);
 }
 
 .import-row__closed-note {
-  font-size: 13px;
+  font-size: map-get(map-get($type-scale, 'body-sm'), 'size');
   color: var(--color-status-requested-text);
 }
 
@@ -453,7 +453,7 @@ function onAmountChange(value: string | number | null): void {
 }
 
 .import-row__flag-note {
-  font-size: 13px;
+  font-size: map-get(map-get($type-scale, 'body-sm'), 'size');
   color: var(--color-status-requested-text);
   margin: 0;
 }
@@ -470,6 +470,6 @@ function onAmountChange(value: string | number | null): void {
 }
 
 .import-row__amount-input {
-  max-width: 240px;
+  max-width: $amount-input-max-w;
 }
 </style>

@@ -30,7 +30,7 @@
         />
       </div>
 
-      <q-banner v-if="previewError" class="import-page__error q-mt-md" rounded>
+      <q-banner v-if="previewError" class="import-page__error q-mt-lg" rounded>
         <template #avatar>
           <q-icon name="sym_r_error_outline" color="negative" />
         </template>
@@ -124,7 +124,7 @@
       </div>
 
       <!-- Actions -->
-      <div class="import-page__actions q-mt-lg">
+      <div class="import-page__actions q-mt-xl">
         <template v-if="hasChanges">
           <q-btn
             unelevated
@@ -141,7 +141,7 @@
       </div>
 
       <!-- Confirm error -->
-      <q-banner v-if="confirmError" class="import-page__error q-mt-md" rounded>
+      <q-banner v-if="confirmError" class="import-page__error q-mt-lg" rounded>
         <template #avatar>
           <q-icon name="sym_r_error_outline" color="negative" />
         </template>
@@ -166,7 +166,7 @@
     <template v-else-if="step === 'confirmed' && resultData">
       <h3 class="import-page__result-title">{{ t('booking.result_title') }}</h3>
 
-      <div class="import-page__summary q-mb-lg">
+      <div class="import-page__summary q-mb-xl">
         <q-chip
           v-if="resultData.summary.created"
           dense
@@ -213,7 +213,7 @@
         unelevated
         color="primary"
         :label="t('booking.import_another')"
-        class="q-mt-lg"
+        class="q-mt-xl"
         @click="reset"
       />
     </template>
@@ -429,7 +429,7 @@ function formatMonth(ym: string): string {
 }
 
 .import-page__title {
-  font-size: 20px;
+  font-size: map-get(map-get($type-scale, 'title-lg'), 'size');
   font-weight: 700;
   color: var(--color-on-surface);
   margin: 0 0 $spacing-xl;
@@ -439,7 +439,7 @@ function formatMonth(ym: string): string {
   display: flex;
   flex-direction: column;
   gap: $spacing-md;
-  max-width: 400px;
+  max-width: $import-upload-max-w;
 }
 
 .import-page__file-input {
@@ -511,19 +511,19 @@ function formatMonth(ym: string): string {
 
 .import-page__month-name {
   font-weight: 700;
-  font-size: 14px;
+  font-size: map-get(map-get($type-scale, 'body-md'), 'size');
   color: var(--color-on-surface);
 }
 
 .import-page__month-stats {
-  font-size: 13px;
+  font-size: map-get(map-get($type-scale, 'body-sm'), 'size');
   color: var(--color-on-surface-variant);
 }
 
 .import-page__empty {
   padding: $spacing-xl 0;
   text-align: center;
-  font-size: 14px;
+  font-size: map-get(map-get($type-scale, 'body-md'), 'size');
 }
 
 .import-page__actions {
@@ -534,19 +534,19 @@ function formatMonth(ym: string): string {
 }
 
 .import-page__nothing {
-  font-size: 14px;
+  font-size: map-get(map-get($type-scale, 'body-md'), 'size');
   margin: 0;
 }
 
 .import-page__result-title {
-  font-size: 18px;
+  font-size: map-get(map-get($type-scale, 'title-lg'), 'size');
   font-weight: 700;
   color: var(--color-on-surface);
   margin: 0 0 $spacing-lg;
 }
 
 .import-page__section-label {
-  font-size: 12px;
+  font-size: map-get(map-get($type-scale, 'label-md'), 'size');
   font-weight: 600;
   color: var(--color-on-surface-variant);
   margin: 0 0 $spacing-sm;

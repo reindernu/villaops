@@ -47,7 +47,7 @@ const { dialogRef, onDialogHide, onDialogOK, onDialogCancel } = useDialogPluginC
 <style lang="scss" scoped>
 .confirm-dialog {
   width: 100%;
-  max-width: 342px;
+  max-width: $dialog-max-w;
   border-radius: $rounded-lg;
   overflow: hidden;
 }
@@ -59,15 +59,15 @@ const { dialogRef, onDialogHide, onDialogOK, onDialogCancel } = useDialogPluginC
 }
 
 .confirm-dialog__title {
-  font-size: 18px;
+  font-size: map-get(map-get($type-scale, 'title-lg'), 'size');
   font-weight: 700;
   color: var(--color-on-surface);
   margin: 0;
 }
 
 .confirm-dialog__message {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: map-get(map-get($type-scale, 'body-md'), 'size');
+  line-height: map-get(map-get($type-scale, 'body-md'), 'line-height');
   color: var(--color-on-surface-variant);
   margin: 0;
 }

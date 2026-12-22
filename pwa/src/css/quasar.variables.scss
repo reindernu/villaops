@@ -127,7 +127,7 @@ $brand-dark: (
 );
 
 // -----------------------------------------------------------------
-// SPACING SCALE (4px base grid) — keep existing names
+// SPACING SCALE (4px base grid) — DESIGN.md values
 // -----------------------------------------------------------------
 $spacing-xs: 4px;
 $spacing-sm: 8px;
@@ -136,6 +136,35 @@ $spacing-lg: 16px;
 $spacing-xl: 24px;
 $spacing-2xl: 32px;
 $spacing-tap-min: 44px;
+
+// Override Quasar's $spaces so q-pa-*, q-ma-*, q-gutter-* match the DESIGN scale.
+// Each entry needs x and y keys (Quasar's map structure).
+$spaces: (
+  'xs': (
+    x: $spacing-xs,
+    y: $spacing-xs,
+  ),
+  'sm': (
+    x: $spacing-sm,
+    y: $spacing-sm,
+  ),
+  'md': (
+    x: $spacing-md,
+    y: $spacing-md,
+  ),
+  'lg': (
+    x: $spacing-lg,
+    y: $spacing-lg,
+  ),
+  'xl': (
+    x: $spacing-xl,
+    y: $spacing-xl,
+  ),
+  '2xl': (
+    x: $spacing-2xl,
+    y: $spacing-2xl,
+  ),
+);
 
 // -----------------------------------------------------------------
 // BORDER RADII — keep existing names
@@ -155,6 +184,19 @@ $row-h: 64px;
 $amount-field-h: 56px;
 $divider-alpha: 60%;
 $divider-alpha-faint: 40%;
+
+// -----------------------------------------------------------------
+// COMPONENT SIZES — no DESIGN token; named here to avoid raw px
+// -----------------------------------------------------------------
+$import-upload-max-w: 400px;
+$amount-input-max-w: 240px;
+$field-label-min-w: 100px;
+$dialog-max-w: 342px;
+$content-max-w: 720px;
+
+// 28px is the browser's native single-line input text height; used to vertically centre
+// text in the $control-h (48px) box: (48 - 28) / 2 = 10px.
+$input-pad-v: ($control-h - 28px) / 2;
 
 // Nav / shell sizes (derived from stitch role_navigation_top_bottom_bars and manager_today_desktop)
 $header-h: 60px;

@@ -3,8 +3,47 @@
   "plugins": ["stylelint-declaration-strict-value"],
   "rules": {
     "scale-unlimited/declaration-strict-value": [
-      ["/color$/", "fill", "stroke"],
-      { "ignoreValues": ["transparent", "inherit", "currentColor"] }
+      [
+        "/color$/",
+        "fill",
+        "stroke",
+        "font-size",
+        "line-height",
+        "padding",
+        "padding-top",
+        "padding-right",
+        "padding-bottom",
+        "padding-left",
+        "margin",
+        "margin-top",
+        "margin-right",
+        "margin-bottom",
+        "margin-left",
+        "gap",
+        "row-gap",
+        "column-gap",
+        "width",
+        "min-width",
+        "max-width",
+        "height",
+        "min-height",
+        "max-height",
+        "border-radius",
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      {
+        "ignoreVariables": true,
+        "ignoreFunctions": true,
+        "ignoreValues": {
+          "/color$/": ["transparent", "inherit", "currentColor"],
+          "fill": ["transparent", "inherit", "currentColor"],
+          "stroke": ["transparent", "inherit", "currentColor"],
+          "": ["0", "1px", "-1px", "100%", "auto", "inherit", "1", "/^[0-9]+(vh|vw|vmin|vmax)$/"]
+        }
+      }
     ],
     "selector-class-pattern": null,
     "selector-disallowed-list": ["/body--dark/"],
@@ -22,6 +61,12 @@
       "files": ["**/src/css/**/*.scss"],
       "rules": {
         "selector-class-pattern": "^(vo|q|page)(-[a-z0-9]+)+(__[a-z0-9-]+(--[a-z0-9-]+)?|--[a-z0-9-]+)?$",
+        "scss/no-global-function-names": null
+      }
+    },
+    {
+      "files": ["**/src/**/*.vue"],
+      "rules": {
         "scss/no-global-function-names": null
       }
     },

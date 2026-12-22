@@ -85,7 +85,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - A level uses only variables from levels above it. No raw colours, px sizes or radii below level 1.
 - `body--dark` is in `_tokens.scss` only — nowhere else in the project.
 - Global utility classes use the `vo-` prefix plus BEM (`vo-text-body-lg`). Scoped component classes use BEM named after the component (`import-row__net`). No custom button classes.
-- Sizes: use Sass variables (`$control-h`, `$spacing-lg`, `$rounded-md`) in SCSS; CSS custom properties (`--size-control-h`, `--space-lg`) in templates and JS.
+- Sizes: use Sass variables (`$control-h`, `$spacing-lg`, `$rounded-md`) in SCSS; CSS custom properties (`--size-control-h`, `--space-lg`) in templates and JS. Spacing scale (DESIGN): xs 4, sm 8, md 12, lg 16, xl 24, 2xl 32 (px). These are also the values of Quasar's `$spaces`, so `q-pa-lg` = 16px. No raw px in size properties — use `$spacing-*`, `$type-scale` map-get, or named variables from level 1; `0`, `1px`, `100%`, `auto`, `inherit`, `1`, `-1px`, and viewport units (`100vh` etc.) are allowed literals. The size lint rule (`scale-unlimited/declaration-strict-value`) enforces this for `src/**` files; `quasar.variables.scss` is exempt.
 - Use `@import` for partials, not `@use` — Quasar's vite plugin injects `quasar.variables.scss` via `@import` and mixing the two systems fails in Sass 1.x. Use `map-get()` (not `map.get()`); `scss/no-global-function-names` is disabled for `src/css/**` in `.stylelintrc.json` for this reason.
 - A partial over ~150 lines should be split by concern into separate partials.
 - Every partial starts with a 2-line comment: what belongs here, what does not.
