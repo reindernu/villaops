@@ -25,11 +25,11 @@ Scope: the standalone Vue 3 + Quasar PWA that talks to the Laravel API. Three ro
 
 | Role | Device | Mobile bottom tabs | Desktop |
 |---|---|---|---|
-| Manager | Phone + laptop | Today · Calendar · Costs · Money · More (Tasks tab added at stage C) | Left QDrawer with the same items, Inbox badge |
-| Staff (later, stage C) | Phone only | Today · Week · Me | Narrow centered column |
-| Owner | Phone, read-only | Overview · Calendar · Costs · Statements | Centered column |
+| Manager | Phone + laptop | Today · Inbox · Calendar · Tasks · Villas (tabs without a route are shown disabled; Costs and Money have no tab in the mockups — where they live is open, to discuss) | Left QDrawer with the same items, Inbox badge |
+| Staff (later, stage C) | Phone only | Today · Week. No Me tab: the mockup puts the account in the header avatar, never in a bottom tab. | Narrow centered column |
+| Owner | Phone, read-only | No bottom bar, single read-only overview (mockup). The header has a month selector. A ledger page and bookings per villa are open, see villaops-flows-owner.md. | Centered column |
 
-**Header (all roles):** villa name left (switcher QBtnDropdown at stage B), account avatar top-right (later step, see DESIGN.md), notifications right (later).
+**Header per role:** Manager: villa selector (disabled until the villa scope work: API and screens) + date + bell (disabled until notifications) + avatar menu. Staff: page title + subtitle + role pill + avatar menu. Owner: portfolio title + month selector + avatar menu.
 
 **Manager FAB (QFab + QFabAction):** Snap receipt · Add cost · Add direct booking · Block dates. (Add task later.)
 
@@ -314,6 +314,8 @@ Plus the shared `ResponsiveList` and the status palette. If these feel right, ev
 - Open decision: whether the cancel reason is visible to the manager only (default) or also to colleagues.
 - Open decision: whether to build the "cover needed" broadcast in the first version (default: no).
 - Open decision: whether staff log a cost from a task (creates a draft expense linked to the task) in the first version.
+- Login logo is centred on screen. The stitch mockup shows it left-aligned; the centred layout is intentional.
+- Rule: every element in the mockups is built; whatever is not available yet (no route, no function) is shown disabled.
 
 ---
 

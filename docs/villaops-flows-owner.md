@@ -162,3 +162,5 @@ flowchart TD
 - Whether owners see guest first names in the calendar (default: no).
 - Whether the provisional month shows the fee estimate or only income and costs (default: shows the estimate, labelled).
 - Later: the work schedule (stage C), owner-stay block requests.
+- **Ledger page and bookings per villa (open, to brainstorm):** whether the owner has a dedicated per-villa bookings list (including future bookings) and a ledger view is open and to brainstorm.
+- **Conflict — owner navigation:** this doc lists Overview, Calendar, Costs, Statements as owner navigation. The mockup shows no bottom bar for the owner. Mark as conflict to resolve before the owner screens are built.

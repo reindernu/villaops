@@ -107,9 +107,9 @@ Money -> Operations -> Property -> Identity -> Shared
 | `Shared` | Only what several domains really use: base classes, value objects, scoping traits, common middleware, currencies |
 | `Identity` | Accounts, users, roles, login, basic personal details. There is no separate Profile domain |
 | `Property` | Villas, villa access, owners, rates |
-| `Booking` | Reservations, availability, guests, iCal |
+| `Booking` | Reservations, availability, guests, iCal, statement imports (Booking.com reservation statements overview CSV) |
 | `Operations` | Cleaning and maintenance: tasks and scheduling (later, stage C) |
-| `Money` | Income, expenses, receipts, ledger, statement imports, statements |
+| `Money` | Income, expenses, receipts, ledger, statements |
 
 - Lower layers never import higher ones. **Booking imports nothing from Money or Operations.**
 - A higher domain may call a lower one directly, in the same transaction.
@@ -475,7 +475,7 @@ pwa/
 │   ├── layouts/               MainLayout.vue, AuthLayout.vue
 │   ├── router/                routes.ts (combines the domain routes), role guards
 │   ├── pages/                 only screens that combine domains: Today, Overview, and 404
-│   ├── components/            shared only (second domain uses it): ResponsiveList, EmptyState, StatusChip, Money, DateRangeSheet
+│   ├── components/            shared only (second domain uses it): AppDrawer.vue, AppHeader.vue, AppTabBar.vue, ConfirmDialog.vue, ScreenState.vue; planned: ResponsiveList, EmptyState, StatusChip, MoneyText, DateRangeSheet
 │   ├── composables/           shared behaviour, for example useVilla (single villa in the MVP, ready for a switcher)
 │   ├── stores/                Pinia setup only
 │   ├── platform/              wrappers for camera, files, push, storage (Capacitor later)
@@ -488,10 +488,9 @@ pwa/
 │   │   ├── money/             Costs (receipt capture, cost form), Payouts (CSV upload and preview), Month (close, invoice PDF), Statements
 │   │   └── operations/        later (stage C): staff Today, Week, Me
 │   ├── offline/               later: Dexie schema and replay logic
-│   ├── i18n/                  en.json in the MVP, id.json empty until the staff app
-│   ├── css/                   quasar.variables.scss, status palette tokens
+│   ├── i18n/                  en.json (English); id.json (fully translated into Indonesian)
+│   ├── css/                   6-level SCSS hierarchy: quasar.variables.scss (tokens, mixins); _tokens.scss (CSS custom properties); base/ (reset, typography); layout/ (page, shell); components/ (buttons, forms, header, header-desktop, tab-bar, drawer); app.scss (imports only)
 │   └── utils/                 money.ts (formatMoney)
-│   └── mock/                  mock data and a mock service layer for the prototype phase
 ├── src-pwa/                   service worker and manifest (precache; queue replay and push handler later)
 ├── src-capacitor/             later
 ├── tests/                     Vitest unit and component tests
@@ -597,6 +596,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
 - **MVP:** one account (the management company), one villa (Agapanthus). The data model is multi-villa; the screens are not. Every per-villa value is a property setting, not a constant: fee rule (15%), PB1 rate (0%), currency, float (5,000,000 IDR), iCal feeds, payout CSV mapping. Villa 2 is added with `villaops:add-villa` until the add-villa screen at stage B.
 - **Tests:** one villa's owner never sees another villa; one account never sees another's data.
 - **Rejected:** database per tenant (operational cost far exceeds the benefit at this size).
+- **All-villas API (not built yet):** The API must support all villas from the start, also for the owner page. Not built yet. `useVilla` currently uses the first villa only. The villa selector is shown but disabled until the villa scope work (API and screens) is done.
 
 ### D10. Money, currency and time
 
@@ -860,6 +860,8 @@ The raw-`fetch` ban enforces the rule that the typed client is the only way to c
 
 Exempt `src/css/quasar.variables.scss` with an override, since that file is where colors are defined. Check the strict-value plugin's current option names before relying on this syntax.
 
+In `src/css/**`, `scss/no-global-function-names` is disabled: `@use` must come before any other rule and Quasar prepends an `@import` to every scss file, so partials use `@import`.
+
 `package.json` scripts:
 
 ```json
@@ -992,7 +994,8 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 - Where to find what: shared UI in `components/`, shared behaviour in `composables/`, constants in `config/`, colors in `quasar.variables.scss`, device features in `platform/`.
 - Design in `docs/design/` is for looks only: Quasar components, no Tailwind, no copied markup.
 - Statuses and colors come from `config/statuses.ts`; never color-only.
-- Lists use `ResponsiveList`; forms open in dialogs; no horizontal scrolling at 390px.
+- Lists use `q-list` and `q-item` until `ResponsiveList` is built (planned, not yet implemented); forms open in dialogs; no horizontal scrolling at 390px.
+- SCSS partials use `@import`, not `@use` — `@use` must come before any other rule and Quasar prepends an `@import` to every scss file, so partials use `@import`.
 - Role navigation comes from `config/nav.ts`.
 - Every confirmation uses ConfirmDialog, opened with `$q.dialog`. Other dialogs and sheets are not affected.
 - Every string is translatable.

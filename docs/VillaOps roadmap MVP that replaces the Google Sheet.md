@@ -12,7 +12,7 @@ Nov 29, 2026 · @Reinder
 
 ## Goal
 
-The MVP replaces the management company's Google Sheet for Villa Agapanthus, with much easier data input. The money comes in from the monthly Booking.com payout CSV (Airbnb later), costs come from receipt photos, and the statement builds itself. The data model is ready for many villas and later many companies, but the MVP shows none of that. Re-cut again on 29 Nov.
+The MVP replaces the management company's Google Sheet for Villa Agapanthus, with much easier data input. The money comes in from the monthly Booking.com reservation statements overview CSV (Airbnb later; a separate payout CSV may replace or supplement this in a later step), costs come from receipt photos, and the statement builds itself. The data model is ready for many villas and later many companies, but the MVP shows none of that. Re-cut again on 29 Nov.
 
 **Who uses it:**
 
@@ -49,8 +49,8 @@ These come from working the management sheet and invoices for July to October 20
 
 | Rule | MVP behaviour | Agapanthus value |
 | --- | --- | --- |
-| Source of income | The monthly payout CSV from Booking.com (Airbnb later). Each row matches a booking or creates one. Direct bookings are entered by hand. | Booking.com CSV, imported by the manager (you have no extranet access) |
-| Revenue date | Check-out month: income counts in the calendar month of the booking's check-out date. This can switch to the payout date once a payout CSV with a payout date column exists |  |
+| Source of income | The monthly Booking.com reservation statements overview CSV (Airbnb later). Each row matches a booking by reservation number or creates one. Direct bookings are entered by hand. | Booking.com reservation statements overview CSV, imported by the manager (you have no extranet access) |
+| Revenue date | Check-out month: income counts in the calendar month of the booking's check-out date. This can switch to the payout date once a payout CSV with a payout date column exists |  *(Changed in step 3: source is the reservation statements overview CSV; revenue counts in the check-out month.)* |
 | iCal | Calendar only, for occupancy and later staff planning. It never posts money. | Booking.com now, Airbnb soon |
 | Management fee | Percentage of income, direct bookings included, no fee on costs. Posted once, at month finalize. | 15% |
 | PB1 (PBJT) | Per-villa rate, posted as an owner cost if above 0 | 0%, you pay it via your own NPWP |
@@ -68,7 +68,7 @@ Five modules for one villa. Items marked (guess) are my reading and need your ye
 | Module | In the MVP | Left out for now |
 | --- | --- | --- |
 | Core | One account, one villa (multi-villa ready in data), manager, staff, superuser and owner logins. Sanctum token auth. English only. | Villa switcher, add-villa screen, staff screens, signup, billing |
-| Payout import | Upload the monthly Booking.com payout CSV, preview the rows, match them to bookings, confirm. Duplicate rows rejected. Airbnb CSV as a second mapping once the villa is listed. | Automatic fetching from Booking.com |
+| Statement import | Upload the monthly Booking.com reservation statements overview CSV, preview the rows, match them to bookings by reservation number, confirm. Duplicate rows rejected. Airbnb CSV as a second mapping once the villa is listed. | Automatic fetching from Booking.com |
 | Calendar | iCal import per feed every 15 minutes, a month calendar of stays, overlap flags. Direct bookings added by hand. | Holds, booking requests, rate plans, staff tasks |
 | Expenses | Add expense with receipt photo, extracted by your Laravel extractor into a draft the manager confirms. Prefilled cost items without a price (laundry, cleaning, pool, garden, electricity and so on), so the manager taps an item and types only the amount. Categories, vendors. | Offline queue, typed tax lines |
 | Ledger and statement | Append-only ledger, fee at finalize, owner balance, float, transfers, the monthly invoice to the owner as a PDF with DomPDF (it replaces the invoice they now make by hand), month lock, adjustments. | Portfolio reports |
@@ -161,7 +161,7 @@ Business plan v2 replaces v1. Move v1 to an `archive/` folder before any repo ex
 | Timeline | 4 phases over 12 weeks | 6 phases, indicative | No dates until step 2 sets a pace |
 | Pricing | Tiers and a flat per-villa fee | Same inconsistency, undecided | Out of scope until stage D |
 
-**Settled here:** the fee posts once at finalize, never at the repeatable "statement built" step (review conflict 6, and the September double fee). Revenue posts on payout date, so `settled` only follows `completed` (review conflict 8). No holds in the MVP, so reserved-to-booked on payment (conflict 5) does not arise.
+**Settled here:** the fee posts once at finalize, never at the repeatable "statement built" step (review conflict 6, and the September double fee). Revenue posts on payout date, so `settled` only follows `completed` (review conflict 8). *(Changed in step 3: revenue counts in the check-out month; the payout date may replace this once a payout CSV with a payout date column exists.)* No holds in the MVP, so reserved-to-booked on payment (conflict 5) does not arise.
 
 **Still open:** the Operations-on-Booking dependency rule (review conflict 3) matters at stage C. Review conflict 4, the missing `source` column for manual versus CSV payouts, now matters in the MVP: add the column in step 3.
 

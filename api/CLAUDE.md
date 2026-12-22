@@ -119,6 +119,7 @@ Booking must not import Costs, Ledger, Operations or Statements. Core domains (S
 - `Booking/Http/Controllers/StatementImportController.php`
 - `Booking/Http/Resources/V1/StatementImportPreviewResource.php`, `StatementImportResultResource.php`
 - `Booking/DataTransferObjects/StatementRow.php`, `PreviewStatementImportData.php`, `ConfirmStatementImportData.php`
+- `Booking/Enums/` BookingKind, BookingSource, BookingStatus, ImportChange, OutsideReceiver
 - `Booking/Models/Booking.php`, `StatementImport.php`, `BookingIncome.php` — all new in step 3
 - `Shared/DataTransferObjects/BaseData.php` — abstract base with `fromRequest()` (merges `$request->allFiles()` so uploaded files are part of DTO validation), `fromArray()`, `validateSubset()`, abstract static `rules()`
 - Migrations: `create_bookings_table`, `create_booking_incomes_table`, `create_statement_imports_table`

@@ -85,7 +85,7 @@ flowchart TD
     FAB --> F4["Block dates"]
 ```
 
-Header on every screen: villa name left (switcher later, stage B). No bell in the MVP. Inbox is reached from the Today banner. The Tasks tab and the Staff and Rate plans settings come later (stages B and C).
+Header on every screen: villa name left (switcher later, stage B). Bell present in the header but disabled until notifications exist. Inbox is reached from the Today banner. The Tasks tab and the Staff and Rate plans settings come later (stages B and C).
 
 ---
 

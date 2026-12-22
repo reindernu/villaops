@@ -210,8 +210,8 @@ User and owner screens, settings, money settings, dark mode, left menu, account 
 ## Noted for later
 
 - Dark mode, its own step. Desktop frame colors from `manager_today_desktop_dark`: outside `#1B5E4A`, box `#111412` with side borders `#404944`, header `#191C1B`; login card to match.
-- Desktop left menu and the account button/menu at its bottom (in the Today desktop design).
-- Tab counts differ between `DESIGN.md` copies and the UX plan; decide when tabs are built.
+- **Done (step 2 frontend base):** Desktop left menu: `AppDrawer.vue` is built with logo-hor + role label at top, nav items in the middle, and avatar row (initials + name + role) + logout icon button at bottom, 256px wide, shown above 1024px.
+- **Resolved (step 2 frontend base, see `src/config/nav.ts`):** Manager/superuser: Today, Inbox, Calendar, Tasks, Villas. Staff: Today, Week. Owner: no tab bar.
 - Password reset: its own small step before go-live (Laravel's built-in reset, outgoing mail, two endpoints, two screens, all tokens deleted after reset). Add to the roadmap.
 - The Actions architecture rule must include `Property` actions once there are any.
 - Before testing the app: all four logins must exist (3 users were seen on 4 Dec; not confirmed fixed).

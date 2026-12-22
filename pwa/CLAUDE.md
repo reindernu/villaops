@@ -27,7 +27,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 - `src/boot/api.ts` — typed fetch client (`request<T>`), `ApiError`, `queryClient`; registers Vue Query; only place `fetch` is used
 - `src/boot/auth.ts` — loads token, last user, last villa from IndexedDB before first route guard runs
-- `src/boot/i18n.ts` — sets up vue-i18n with `en.json` and empty `id.json`
+- `src/boot/i18n.ts` — sets up vue-i18n with `en.json` and fully translated `id.json`
 - `src/platform/storage.ts` — IndexedDB via idb-keyval: token, last\_user, last\_villa; objects are stored as plain copies (JSON round-trip) to avoid Vue Proxy cloning errors
 - `src/domains/identity/store.ts` — Pinia session store (`useIdentityStore`): token, user, setSession, clearSession, updateUser, setFromStorage
 - `src/domains/identity/api.ts` — login, logout, getMe
@@ -102,8 +102,6 @@ At ≥ 1024px, `_shell.scss` overrides the shell to a CSS Grid (256px drawer col
 
 Manager/superuser see the desktop top bar (page title + villa chip + action buttons) from `_header-desktop.scss`. Staff and owner have no desktop mockup — their role-specific mobile toolbar shows unchanged on desktop.
 
-Manager/superuser see the desktop top bar (page title + villa chip + action buttons). Staff and owner have no desktop mockup — their role-specific mobile toolbar shows unchanged on desktop (staff: title/date/role-pill/avatar; owner: portfolio/month-selector/avatar).
-
 ## UI rules
 
 - `ResponsiveList` is planned and not built yet; until it exists, lists use `q-list` and `q-item` as in `DESIGN.md`. The statement import screen is built without it.
@@ -123,7 +121,7 @@ Manager/superuser see the desktop top bar (page title + villa chip + action butt
 ## i18n
 
 - English strings live in `src/i18n/en.json`
-- Indonesian (`id`) in `src/i18n/id.json` (empty until translation)
+- Indonesian (`id`) in `src/i18n/id.json` (fully translated into Indonesian)
 - All UI strings go through vue-i18n — no hard-coded English in templates
 
 ## Before reporting a task done

@@ -27,6 +27,7 @@ Follow these rules on every screen without exception:
 - **Readability & currency:** Staff-facing text is at least `14px` (`body-md` / `label-lg`). Indonesian Rupiah (`Rp 450.000`) uses `tabular-nums` and never wraps (`white-space: nowrap`).
 - **Dark mode:** Uses the `dark` colour set verbatim with identical layout, spacing, and content—no new borders or surface containers beyond the desktop shell's side borders. From 1024px the backdrop around the shell is `primary-container` (`#1B5E4A`); the shell is `surface` with `outline-variant` side borders and a `surface-container-low` header. (Later step.)
 - **Desktop framing (from 1024px):** The whole shell (header and workspace, later also the `256px` left drawer) is at most `1024px` wide, centred, full window height, on `surface` with a soft shadow. The backdrop around it is `primary` (`#004534`). The header sits inside the shell, white (`surface-container-lowest`) with a `1px` `outline-variant` bottom line.
+- **Disabled nav items:** tab bar items and drawer items that are not yet routable render at 0.4 opacity with the default cursor.
 - **Account (later step):** Account is never a bottom tab. Mobile places an initials avatar button in the top-right header that opens an Account bottom sheet; desktop places a profile popover and a standalone `logout` icon in the sidebar footer. `Log out` always asks for confirmation.
 - **Login:** Flat and cardless below 1024px. From 1024px a centred `surface` card with `16px` radius and soft shadow on the `primary` backdrop. No sign-up and no social login.
 - **Screen states:** Every screen must handle four states: loading (`q-skeleton`), empty, error (with retry action), and offline (with sync status notice).
@@ -228,6 +229,19 @@ spacing:
   xl: 24px
   2xl: 32px
   tap-min: 44px
+
+shell:
+  header-h: 60px       # app header
+  tab-bar-h: 52px      # mobile bottom tab bar
+  drawer-w: 256px      # desktop left drawer
+  logo-h: 28px         # horizontal logo (drawer)
+  logo-vert-h: 88px    # vertical logo (login screen)
+  control-h: 48px      # standard input and button height
+
+icons:
+  nav-tab: 22px        # tab bar icons
+  nav-drawer: 20px     # drawer nav icons
+  nav-header-sm: 18px  # small expand/chevron icons in header
 ```
 
 ## Elevation & Depth
