@@ -2,6 +2,13 @@
   "app": {
     "name": "VillaOps"
   },
+  "error": {
+    "not_found": {
+      "code": "404",
+      "message": "Page not found.",
+      "go_home": "Go home"
+    }
+  },
   "auth": {
     "tagline": "Sign in to manage villas and daily shifts.",
     "email": "Email",

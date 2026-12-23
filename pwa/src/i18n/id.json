@@ -2,6 +2,13 @@
   "app": {
     "name": "VillaOps"
   },
+  "error": {
+    "not_found": {
+      "code": "404",
+      "message": "Halaman tidak ditemukan.",
+      "go_home": "Ke beranda"
+    }
+  },
   "auth": {
     "tagline": "Masuk untuk mengelola villa dan tugas harian.",
     "email": "Email",

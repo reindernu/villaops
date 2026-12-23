@@ -49,6 +49,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/components/AppTabBar.vue` — mobile bottom tab bar (prop: `items: NavItem[]`); visible below 1024px; disabled items (no route) render as `<button disabled>` with 0.4 opacity; active tab uses primary colour, icons always unfilled
 - `src/components/AppDrawer.vue` — desktop left drawer (props: `items: NavItem[]`, `user: User`); emits `logout`; 256px wide, logo-hor + role label at top, active item has secondary-container pill, disabled items show muted, bottom section has avatar row (primary-bg initials + name + role) and logout icon button; shown above 1024px via Quasar `show-if-above`
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
+- `src/components/ErrorPage.vue` — shared full-page error layout: logo (25% wide, height auto), title, message, button; full-page errors use ErrorPage
 - `src/components/ConfirmDialog.vue` — base confirmation dialog, opened with `$q.dialog`
 - `tests/guards.spec.ts` — route guard tests
 - `tests/storage.spec.ts` — storage plain-copy test
