@@ -860,6 +860,8 @@ The raw-`fetch` ban enforces the rule that the typed client is the only way to c
 
 Exempt `src/css/quasar.variables.scss` with an override, since that file is where colors are defined. Check the strict-value plugin's current option names before relying on this syntax.
 
+**Amended 22 Dec 2026:** the lint rule also checks size properties (font-size, line-height, padding, margin, gap, width, min-width, max-width, height, min-height, max-height, border-radius, top, right, bottom, left); `selector-disallowed-list: ["/body--dark/"]` bans `body--dark` outside `_tokens.scss`; four file-specific overrides are added: `quasar.variables.scss` exempt; `src/css/**` class pattern + `scss/no-global-function-names` disabled; `src/**/*.vue` `scss/no-global-function-names` disabled; `_tokens.scss` selector rules disabled.
+
 In `src/css/**`, `scss/no-global-function-names` is disabled: `@use` must come before any other rule and Quasar prepends an `@import` to every scss file, so partials use `@import`.
 
 `package.json` scripts:
@@ -1001,6 +1003,7 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 - Every string is translatable.
 - Anything money-affecting requires online; failed uploads show a retry button (offline queue later).
 - No raw `fetch`, no `any`, no hard-coded colors outside `quasar.variables.scss`.
+- Spacing scale (DESIGN): xs 4, sm 8, md 12, lg 16, xl 24, 2xl 32 (px). These are also the values of Quasar's `$spaces`, so `q-pa-lg` = 16px. No raw px in size properties — use `$spacing-*`, `$type-scale` map-get, or named variables from level 1; `0`, `1px`, `100%`, `auto`, `inherit`, `1`, `-1px`, and viewport units (`100vh` etc.) are allowed literals. The size lint rule (`scale-unlimited/declaration-strict-value`) enforces this for `src/**` files; `quasar.variables.scss` is exempt.
 - Run `npm run check` (ESLint, Stylelint, Prettier, `vue-tsc`, Vitest) before reporting any task done; generated API client output is excluded from lint and format.
 
 ---
