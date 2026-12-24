@@ -1,5 +1,7 @@
 # VillaOps: UX/UI Plan (Quasar, mobile-first)
 
+> **Changed 24 Dec 2026 (villa selector, import entry point).** Villa selector built: global `useVilla` composable, `VillaSwitcher` dropdown, "All villas" default, choice persisted per device until logout. Statement import reached from the avatar menu on mobile (temporary; final placement comes with the money plan). Later list endpoints take an optional villa filter; without it they return all villas the user can access. Add-villa screen stays stage B; `DevSeeder` adds test villas for local development.
+>
 > **Changed 5 Dec 2026 (login screen spec).** Login screen documented as built: no "Remember me" or "Forgot password?", button "Sign in", inline error messages for all states (section 2).
 >
 > **Changed 3 Dec 2026 (logins and design files).** All roles log in with email and password. Magic link and PIN login for staff removed. Signed owner links removed. Staff logs in now; staff screens (Today, Week, Me) are at stage C.
@@ -17,7 +19,7 @@ Scope: the standalone Vue 3 + Quasar PWA that talks to the Laravel API. Three ro
 3. **Tap budget.** Frequent actions take at most 3 taps. Swipes and the FAB replace navigation.
 4. **Forms never leave the list.** They open as sheets (QDialog) over the page you were on.
 5. **Never color-only.** Every status has a color, an icon and a label.
-6. **One villa context.** A global villa switcher ("All villas" or one villa) scopes every page. No page has its own villa filter unless it needs a second one. **MVP:** one villa, so the switcher is hidden; pages still read the villa from one place (`useVilla`) so the switcher drops in at stage B.
+6. **One villa context.** A global villa switcher ("All villas" or one villa) scopes every page. No page has its own villa filter unless it needs a second one. The global villa switcher is built: "All villas" or one villa, choice remembered per device until logout. Add-villa screen is stage B.
 
 ---
 
@@ -29,11 +31,13 @@ Scope: the standalone Vue 3 + Quasar PWA that talks to the Laravel API. Three ro
 | Staff (later, stage C) | Phone only | Today · Week. No Me tab: the mockup puts the account in the header avatar, never in a bottom tab. | Narrow centered column |
 | Owner | Phone, read-only | No bottom bar, single read-only overview (mockup). The header has a month selector. A ledger page and bookings per villa are open, see villaops-flows-owner.md. | Centered column |
 
-**Header per role:** Manager: villa selector (disabled until the villa scope work: API and screens) + date + bell (disabled until notifications) + avatar menu. Staff: page title + subtitle + role pill + avatar menu. Owner: portfolio title + month selector + avatar menu.
+**Header per role:** Manager: villa selector + date + bell (disabled until notifications) + avatar menu. Staff: page title + subtitle + role pill + avatar menu. Owner: portfolio title + month selector + avatar menu.
 
 **Manager FAB (QFab + QFabAction):** Snap receipt · Add cost · Add direct booking · Block dates. (Add task later.)
 
 Layout: `QLayout` with `QHeader`, `QPageContainer`, `QFooter` + `QTabs` on mobile; `QDrawer` on `$q.screen.gt.sm`. From 1024px: centred shell (max 1024px) on a `primary` backdrop; header inside the shell. See `DESIGN.md`.
+
+**Mockups and navigation:** Stitch mockups govern UI and UX (layouts, components, visual patterns). Tab and menu structure is decided separately; mockups are not the authority on where screens live in the navigation.
 
 ### Login and access
 
@@ -147,7 +151,7 @@ requested ──▶ reserved ──▶ booked ──▶ completed ──▶ sett
 | **Costs** | Month list of cost lines · filter chips by category · receipt thumbnails | `QTable` grid, `QChip`, `QInfiniteScroll` | FAB, then Snap receipt or Add cost |
 | **Snap receipt** | Camera opens at once · upload · draft appears with a "reading receipt" chip, then prefilled vendor, amount, date, items, category guess | `QFile` (camera capture), `QChip`, `QSkeleton` | Confirm |
 | **Add cost** | Grid of prefilled cost-item chips (laundry, cleaning, pool, garden, electricity, groceries, repairs) · amount (numeric keypad) · date (today) · optional receipt, vendor, note | Chip grid, `QInput` (numeric), `QDate`, `QFile` | Save (confirmed) |
-| **Statement import** | Reached from a link on the Today page (route `/money/import`; no tab bar yet — the Money tab remains the plan). Step 1 pick file. Step 2 preview: rows grouped by check-out month, newest first. Month header: month, counting bookings, net total. Row: guest name or booking number, check-in–check-out, net right-aligned, one badge (New, Changed, Not invoiced, Cancelled, Check payment, Blocked). On tap: booking number, invoice number, final, commission, fee; old/new values if changed; flag UI with receiver toggle and amount input. Filters: Needs attention / All (default All); Show cancelled toggle. Step 3 confirm (with ConfirmDialog when invoiced rows change). | `QFile`, `QList`, `QBtnToggle`, `QInput`, `ConfirmDialog` | Confirm import |
+| **Statement import** | Reached from the avatar menu (manager, phone only, temporary entry point). Where the import lives in the final tab structure is open — to decide with the money plan. Route: `/money/import`. Step 1 pick file. Step 2 preview: rows grouped by check-out month, newest first. Month header: month, counting bookings, net total. Row: guest name or booking number, check-in–check-out, net right-aligned, one badge (New, Changed, Not invoiced, Cancelled, Check payment, Blocked). On tap: booking number, invoice number, final, commission, fee; old/new values if changed; flag UI with receiver toggle and amount input. Filters: Needs attention / All (default All); Show cancelled toggle. Step 3 confirm (with ConfirmDialog when invoiced rows change). | `QFile`, `QList`, `QBtnToggle`, `QInput`, `ConfirmDialog` | Confirm import |
 | **Money** | Month tabs · KPI cards (income, costs, fee, result, balance) · expandable categories · ledger drill-down | `QTabs`, `QCard`, `QExpansionItem` | Drill down |
 | **Month close / Statements** | Open items check · statement preview (rebuild any time) · Finalize · invoice PDF · record transfer to owner | `QList`, `QExpansionItem`, `QBtn` | Finalize, Share PDF, Record transfer |
 | **More** | Grouped list: villa settings (fee rule 15%, PB1 0%, float, iCal URLs, CSV format), cost items (no prices), recurring costs, vendors, categories, owner access, dark mode | `QList`, `QToggle` | n/a (plain CRUD, kept deliberately basic) |

@@ -161,9 +161,9 @@ bruno/booking/
 | `api/composer.json`, `composer.lock` | Add `league/csv` (free; not installed today) |
 | `api/tests/Arch/ArchTest.php` | One rule: Booking never imports Money |
 | `pwa/src/boot/api.ts` | Send `FormData` without the JSON content type |
-| `pwa/src/router/routes.ts`, nav, `en.json` | Route, a Money tab holding this screen, strings |
+| `pwa/src/router/routes.ts`, `en.json` | Route `/money/import` added under MainLayout; link in the AppHeader avatar menu (temporary); strings |
 
-## 9. Screen: Import (manager, Money tab)
+## 9. Screen: Import (manager, avatar menu on mobile — temporary entry point)
 
 - **Step 1:** pick file.
 - **Step 2, preview:** rows grouped by income month, newest first. Month header: month, number of counting bookings, net total.

@@ -476,12 +476,12 @@ pwa/
 │   ├── router/                routes.ts (combines the domain routes), role guards
 │   ├── pages/                 only screens that combine domains: Today, Overview, and 404
 │   ├── components/            shared only (second domain uses it): AppDrawer.vue, AppHeader.vue, AppTabBar.vue, ConfirmDialog.vue, ScreenState.vue; planned: ResponsiveList, EmptyState, StatusChip, MoneyText, DateRangeSheet
-│   ├── composables/           shared behaviour, for example useVilla (single villa in the MVP, ready for a switcher)
+│   ├── composables/           shared behaviour: useVilla (villa switcher built, "All villas" default, persisted per device)
 │   ├── stores/                Pinia setup only
 │   ├── platform/              wrappers for camera, files, push, storage (Capacitor later)
 │   ├── domains/               each: api.ts, queries.ts, types/, routes.ts, pages/, components/, store.ts only for app state
 │   │   ├── identity/          Login, session store
-│   │   ├── property/          villa data, VillaTag (VillaSwitcher later, stage B)
+│   │   ├── property/          villa data, VillaTag, VillaSwitcher
 │   │   ├── booking/           api.ts, queries.ts, routes.ts, types/StatementImport.ts,
 │   │   │                      pages/StatementImportPage.vue, components/StatementImportRow.vue
 │   │   │                      later: Calendar, DirectBookingForm
@@ -502,6 +502,8 @@ pwa/
 ```
 
 The service worker does not cache API responses at first. Check VueUse and Quasar components before building your own.
+
+**Villa filter convention:** later list endpoints that return per-villa data take an optional villa filter; without it they return all villas the user can access.
 
 ---
 
@@ -1021,7 +1023,7 @@ This follows the roadmap. Reinder checks steps 1 to 6; the management company ge
 6. **Calendar:** iCal import, month calendar, overlap flags, direct bookings by hand. Gate: a week of real stays appears without retyping. Whether direct bookings follow the check-out month rule is open for this step. (17 Dec 2026.)
 7. **Go live:** hand over to the management company. Gate: two live months closed in under an hour each, without the Google Sheet.
 
-After the MVP (roadmap stages): **B** villa switcher, add-villa screen, owner logins per villa, website API, holds; **C** staff scheduling on the iCal calendar, notifications, Indonesian; **D** signup, billing, company isolation, automatic FX.
+After the MVP (roadmap stages): **B** add-villa screen, owner logins per villa, website API, holds; **C** staff scheduling on the iCal calendar, notifications, Indonesian; **D** signup, billing, company isolation, automatic FX.
 
 ---
 

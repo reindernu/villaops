@@ -39,7 +39,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/domains/identity/types/user.ts` — `UserResource` TypeScript type
 - `src/domains/property/types/property.ts` — `PropertyResource` TypeScript type
 - `src/domains/identity/routes.ts` — identity route definitions
-- `src/composables/useVilla.ts` — `useVilla()`: shared module-level `_chosenVilla` (null = "All villas"); returns `{ villa, properties, isLoading, isError, refetch, chooseVilla }`; loading never auto-selects; watch clears an inaccessible stored villa on list load; `initStoredVilla`, `clearStoredVilla` (called by boot and logout/401)
+- `src/composables/useVilla.ts` — `useVilla()`: shared module-level `_chosenVilla` (null = "All villas"); returns `{ villa, properties, isLoading, isError, refetch, chooseVilla, locked, lockVilla, unlockVilla }`; loading never auto-selects; watch clears an inaccessible stored villa on list load; `initStoredVilla`, `clearStoredVilla` (called by boot and logout/401)
 - `src/router/guards.ts` — `homeForRole(role)`, `registerGuards(router)`; guards `/today` (superuser, manager, staff) and `/overview` (owner)
 - `src/layouts/AuthLayout.vue` — shell for `/login`
 - `src/layouts/MainLayout.vue` — authenticated shell: AppHeader, router-view, AppTabBar or AppDrawer (when role has ≥ 2 visible nav items); passes `user` and `navItems` to both; handles logout via ConfirmDialog; refreshes `/me` on mount
@@ -51,7 +51,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
 - `src/components/ErrorPage.vue` — shared full-page error layout: logo (25% wide, height auto), title, message, button; full-page errors use ErrorPage
 - `src/components/ConfirmDialog.vue` — base confirmation dialog, opened with `$q.dialog`
-- `src/domains/property/components/VillaSwitcher.vue` — dropdown (`q-btn` + `q-menu`); props: `manageableOnly?` (hides "All villas", shows only manage-access villas), `iconClass?`, `nameClass?`; uses `useVilla()` internally; fallthrough attrs go to `q-btn`; label = villa name, "All villas", or "Choose a villa" (manageableOnly, nothing chosen)
+- `src/domains/property/components/VillaSwitcher.vue` — dropdown (`q-btn` + `q-menu`); props: `manageableOnly?` (hides "All villas", shows only manage-access villas), `iconClass?`, `nameClass?`, `disable?`; uses `useVilla()` internally; fallthrough attrs go to `q-btn`; label = villa name, "All villas", or "Choose a villa" (manageableOnly, nothing chosen)
 - `src/platform/storage.ts` — added `clearVilla()` to delete `last_villa` from IndexedDB without touching token or user
 - `tests/guards.spec.ts` — route guard tests
 - `tests/storage.spec.ts` — storage plain-copy test

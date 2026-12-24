@@ -1,5 +1,7 @@
 # VillaOps: Manager flows
 
+> **Changed 24 Dec 2026 (villa selector, import entry point).** Villa selector built: "All villas" or one villa, remembered per device until logout. Statement import entry point moved to the avatar menu (mobile, temporary); final placement comes with the money plan. Add-villa screen stays stage B.
+>
 > **Changed 29 Nov 2026.** The manager is the villa management company: it holds the money, does all the input, and is the app's main user. The MVP replaces their Google Sheet for Villa Agapanthus. New or rewritten: receipt capture with extraction (12), the simple cost form with prefilled cost items (12), the monthly Booking.com payout CSV upload as the source of income (13), the automatically generated invoice PDF with the 15% fee posted once and the owner balance carried over (13), and iCal as calendar only (14). Holds, website requests, rate plans, tasks, staff and notifications are marked **later** with their roadmap stage; their flows are kept for then. One villa in the MVP: no villa switcher.
 
 All flows for the manager role, in Mermaid. Companion files: `villaops-flows-staff.md`, `villaops-flows-owner.md`. UI details are in `villaops-ux-ui-plan.md`.
@@ -49,7 +51,7 @@ flowchart TD
 - Same API and token system as the owner role; the role decides what the token may call.
 - Push permission is asked only once notifications exist (later).
 - Passkey login is a later upgrade.
-- One villa in the MVP, so there is no villa switcher. The switcher ("All villas" or one villa, remembered per device) comes at stage B.
+- Villa selector built 24 Dec 2026: "All villas" or one villa, remembered per device until logout. Add-villa screen comes at stage B.
 
 ---
 
@@ -85,7 +87,7 @@ flowchart TD
     FAB --> F4["Block dates"]
 ```
 
-Header on every screen: villa name left (switcher later, stage B). Bell present in the header but disabled until notifications exist. Inbox is reached from the Today banner. The Tasks tab and the Staff and Rate plans settings come later (stages B and C).
+Header on every screen: `VillaSwitcher` left (shows current villa or "All villas"). Bell present in the header but disabled until notifications exist. Inbox is reached from the Today banner. The Tasks tab and the Staff and Rate plans settings come later (stages B and C).
 
 ---
 
@@ -406,6 +408,8 @@ flowchart TD
     I --> L["Later changes become adjustments in the next open month"]
 ```
 
+**Entry point (24 Dec 2026):** Statement import is currently reached from the avatar menu on mobile (temporary). "Money tab: pick the month" reflects the planned flow once the tab structure is decided with the money plan.
+
 The invoice PDF (statement) is what the management company now builds by hand. Every number on it is computed from lines in the app:
 
 | Line | Source |
@@ -472,7 +476,7 @@ flowchart TD
     E --> E1["Add, rename, reorder or archive cost items; no prices"]
 ```
 
-- Fee rule, PB1 rate, float and CSV format are per-villa settings, so villa 2 can differ without code changes. Villa 2 itself is added with a command until the add-villa screen (stage B).
+- Fee rule, PB1 rate, float and CSV format are per-villa settings, so villa 2 can differ without code changes. Villa 2 itself is added with a command until the add-villa screen (stage B). Locally, DevSeeder creates Test Villa B and C.
 - Later: Staff (stage C), Rate plans (stage B), Notifications (with the staff app).
 
 ---

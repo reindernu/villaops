@@ -39,7 +39,7 @@ The MVP runs one villa, but adding villas later must be quick. That is done in t
 - Every per-villa value is a setting on the villa, not a constant: fee rule (15%), PB1 rate (0%), currency, iCal feeds, CSV import mapping.
 - Every query scoped by account and villa through one policy layer, with a test that one villa's owner never sees another villa.
 
-**Not in the MVP:** villa switcher, add-villa screen, all-villas list, portfolio reports. Villa 2 is added with a seed command until the add-villa screen is built at stage B.
+**Not in the MVP:** add-villa screen, all-villas list, portfolio reports. Villa selector built 24 Dec 2026. Villa 2 is added with a seed command until the add-villa screen is built at stage B.
 
 **Guardrails, so it stays small:** one villa live, no history import, one company, and nothing new until the company has used it for a month.
 
@@ -67,7 +67,7 @@ Five modules for one villa. Items marked (guess) are my reading and need your ye
 
 | Module | In the MVP | Left out for now |
 | --- | --- | --- |
-| Core | One account, one villa (multi-villa ready in data), manager, staff, superuser and owner logins. Sanctum token auth. English only. | Villa switcher, add-villa screen, staff screens, signup, billing |
+| Core | One account, one villa (multi-villa ready in data), manager, staff, superuser and owner logins. Sanctum token auth. English only. | Add-villa screen, staff screens, signup, billing |
 | Statement import | Upload the monthly Booking.com reservation statements overview CSV, preview the rows, match them to bookings by reservation number, confirm. Duplicate rows rejected. Airbnb CSV as a second mapping once the villa is listed. | Automatic fetching from Booking.com |
 | Calendar | iCal import per feed every 15 minutes, a month calendar of stays, overlap flags. Direct bookings added by hand. | Holds, booking requests, rate plans, staff tasks |
 | Expenses | Add expense with receipt photo, extracted by your Laravel extractor into a draft the manager confirms. Prefilled cost items without a price (laundry, cleaning, pool, garden, electricity and so on), so the manager taps an item and types only the amount. Categories, vendors. | Offline queue, typed tax lines |
@@ -117,7 +117,7 @@ After the MVP, villas go live in widening rings, and each ring has to work befor
 | Stage | What gets built | Gate to the next stage |
 | --- | --- | --- |
 | A. Agapanthus live | The MVP | Two clean months |
-| B. 2 to 3 more villas of the same company | Villa switcher, add-villa screen, owner logins per villa, website API | One clean month each |
+| B. 2 to 3 more villas of the same company | Add-villa screen, owner logins per villa, website API | One clean month each |
 | C. All their villas | Staff scheduling on top of the iCal calendar, all-villas list | The company stops using the sheet |
 | D. A second management company (SaaS) | Signup, billing, company isolation tests | A pilot company closes its own month |
 
@@ -133,7 +133,7 @@ After the MVP, villas go live in widening rings, and each ring has to work befor
 
 | Feature | Returns at | Why it waits |
 | --- | --- | --- |
-| Villa switcher, add-villa screen, owner logins for other villas | Stage B | One villa needs none of it; the data model is ready |
+| Add-villa screen, owner logins for other villas | Stage B | One villa needs none of it; the data model is ready. Villa switcher built 24 Dec 2026. |
 | Website API | Stage B, or sooner if direct bookings grow | One direct booking in four months |
 | Staff app, tasks, planning, cancel and cover | Stage C, sooner if that is the company's biggest time sink | Needs the iCal calendar first, which the MVP builds |
 | Push notifications, WhatsApp | With the staff app | The manager checks the app daily |
