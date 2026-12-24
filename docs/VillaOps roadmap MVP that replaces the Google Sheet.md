@@ -2,6 +2,8 @@
 
 Nov 29, 2026 · @Reinder
 
+> **Changed 24 Dec 2026 (income month rule, payout and transfer wording).** Questions section: "revenue posts on the payout date" corrected — revenue counts in the check-out month (decided step 3, 17 Dec 2026). Conflicts section updated to match. "Payout" = OTA to manager; "transfer" = manager to owner.
+>
 > **Changed 5 Dec 2026 (owner-paid costs, step 2 status, password reset).** Step 2 status updated: API Identity and Property domains committed on `feature/auth-core`; PWA auth and login screen done (uncommitted, same branch); open: CI, VPS deploy, Backblaze backups. Step 4: owner-paid costs added to scope (superuser-only, no ledger entry). Password reset added as go-live gate.
 >
 > **Changed 3 Dec 2026 (logins and design files).** Superuser and staff logins are in the MVP (step 2, Core row, "Who uses it"). Staff screens (tasks, planning) remain at stage C.
@@ -56,7 +58,7 @@ These come from working the management sheet and invoices for July to October 20
 | PB1 (PBJT) | Per-villa rate, posted as an owner cost if above 0 | 0%, you pay it via your own NPWP |
 | Float | Amount the company keeps on account for costs | 5,000,000 IDR |
 | Owner balance | Carries over month to month, never typed in | Starts from the October closing balance |
-| Transfers to owner | Recorded as payouts that reduce the balance | Aug 11,206,509, Sep 0, Oct 16,911,013 |
+| Transfers to owner | Recorded as transfers that reduce the balance | Aug 11,206,509, Sep 0, Oct 16,911,013 |
 | Corrections | A closed month is never edited; an adjustment goes into the next open month |  |
 
 Re-importing the same CSV changes nothing: each payout row has a dedupe key, so a file imported twice cannot double the income.
@@ -161,7 +163,7 @@ Business plan v2 replaces v1. Move v1 to an `archive/` folder before any repo ex
 | Timeline | 4 phases over 12 weeks | 6 phases, indicative | No dates until step 2 sets a pace |
 | Pricing | Tiers and a flat per-villa fee | Same inconsistency, undecided | Out of scope until stage D |
 
-**Settled here:** the fee posts once at finalize, never at the repeatable "statement built" step (review conflict 6, and the September double fee). Revenue posts on payout date, so `settled` only follows `completed` (review conflict 8). *(Changed in step 3: revenue counts in the check-out month; the payout date may replace this once a payout CSV with a payout date column exists.)* No holds in the MVP, so reserved-to-booked on payment (conflict 5) does not arise.
+**Settled here:** the fee posts once at finalize, never at the repeatable "statement built" step (review conflict 6, and the September double fee). Revenue counts in the check-out month (changed step 3, 17 Dec 2026), so `settled` follows `completed` (review conflict 8). No holds in the MVP, so reserved-to-booked on payment (conflict 5) does not arise.
 
 **Still open:** the Operations-on-Booking dependency rule (review conflict 3) matters at stage C. Review conflict 4, the missing `source` column for manual versus CSV payouts, now matters in the MVP: add the column in step 3.
 
@@ -171,7 +173,7 @@ Business plan v2 replaces v1. Move v1 to an `archive/` folder before any repo ex
 
 - You are the owner and supervise. The management company holds the money, keeps a 5,000,000 IDR float, and is the main user.
 - The MVP replaces the Google Sheet with easier input. Multi-villa is ready in the data model, not in screens.
-- Money comes from the monthly Booking.com payout CSV (Airbnb later); revenue posts on the payout date. iCal is for the calendar and later staff, never for money.
+- Money comes from the monthly Booking.com reservation statements overview CSV (Airbnb later). Revenue counts in the check-out month of the booking (decided step 3, 17 Dec 2026). iCal is for the calendar and later staff, never for money.
 - Fee: 15% of income, direct bookings included. PB1: 0%, paid by you via your NPWP.
 - Test month: October 2026, result 16,261,013 IDR.
 - Receipt extraction uses your Laravel extractor; model still to pick.

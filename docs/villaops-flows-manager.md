@@ -1,5 +1,7 @@
 # VillaOps: Manager flows
 
+> **Changed 24 Dec 2026 (income month rule, payout and transfer wording).** Section 13: revenue from the reservation statements CSV counts in the check-out month of the booking, not on the payout date (decided step 3, 17 Dec 2026, now explicit here). The rule lives only in `Booking/Services/IncomeRules`; changing it there applies to open months only. "Payout" = OTA to manager; "transfer" = manager to owner.
+>
 > **Changed 24 Dec 2026 (villa selector, import entry point).** Villa selector built: "All villas" or one villa, remembered per device until logout. Statement import entry point moved to the avatar menu (mobile, temporary); final placement comes with the money plan. Add-villa screen stays stage B.
 >
 > **Changed 29 Nov 2026.** The manager is the villa management company: it holds the money, does all the input, and is the app's main user. The MVP replaces their Google Sheet for Villa Agapanthus. New or rewritten: receipt capture with extraction (12), the simple cost form with prefilled cost items (12), the monthly Booking.com payout CSV upload as the source of income (13), the automatically generated invoice PDF with the 15% fee posted once and the owner balance carried over (13), and iCal as calendar only (14). Holds, website requests, rate plans, tasks, staff and notifications are marked **later** with their roadmap stage; their flows are kept for then. One villa in the MVP: no villa switcher.
@@ -392,7 +394,7 @@ flowchart TD
     C6 --> C7
     C7 --> C8["Total net shown, to compare with the bank"]
     C8 --> C9["Confirm import"]
-    C9 --> C10["Revenue, OTA commission and payment fee posted on each row's payout date"]
+    C9 --> C10["Revenue, OTA commission and payment fee posted for each booking's check-out month (step 5)"]
     C10 --> D["Check open items: draft costs, direct bookings without payment"]
     D --> E{"All clear?"}
     E -->|no| F["Resolve in Inbox"]
@@ -415,7 +417,7 @@ The invoice PDF (statement) is what the management company now builds by hand. E
 | Line | Source |
 |---|---|
 | Opening balance | Last month's closing balance (carried over, never typed) |
-| Income | Payout CSV rows plus direct-booking payments, by payout date |
+| Income | Reservation statements CSV rows, by check-out month; direct-booking payments by payment received date |
 | OTA commission and payment fees | Payout CSV rows (informational if the income line is already net) |
 | Costs, itemised | Confirmed costs in the month |
 | PB1 | 0% for Agapanthus (the owner pays it via their own NPWP); shown only if the villa's rate is above 0 |
@@ -424,7 +426,7 @@ The invoice PDF (statement) is what the management company now builds by hand. E
 | Transfers to owner | Recorded transfers dated in the month |
 | Closing balance | Opening plus result minus transfers; the float (5,000,000 IDR) is shown as kept on account |
 
-- Revenue counts on the payout date, so a stay that ends on 30 October and is paid on 2 November counts in November. The PDF lists stays with their dates for reference.
+- Revenue counts in the calendar month of the check-out date (changed 17 Dec 2026). A stay that checks out on 30 October counts in October, regardless of when Booking.com pays. The rule lives in `Booking/Services/IncomeRules` and can later switch to payout date; the change applies to open months only, and no booking may be counted twice or skipped. Direct-booking payments continue to count on the payment received date (open decision). The PDF lists both check-out date and payment date for reference.
 - The fee can only be posted at finalize. Building or rebuilding the preview never posts it, which makes September's double fee impossible.
 - A separate management invoice (commission plus reimbursables plus tax on the fee) is later, only if it is needed; in the MVP the fee is one line on this PDF.
 - First month: the October 2026 closing balance is entered once at go-live as the opening balance.
@@ -516,5 +518,5 @@ All types are toggleable in More, with quiet hours.
 - Booking.com reservation statements overview CSV: used in step 3; columns are known. Booking.com payout CSV columns for step 5 payout-date matching: unknown until the management company sends a sample.
 - Payout rows with no reservation number on the iCal booking: default is to match on check-in and check-out dates and ask the manager when more than one fits (guess).
 - Extractor model: open (free tiers first: Groq, Gemini, GLM; Ollama locally).
-- Whether the PDF lists stays by check-out month for the management company's habit, while the money still counts on payout date (guess: list both dates, total by payout date).
+- Whether the PDF lists both check-out date and payout date per booking row, with totals by check-out month (guess: list both dates, total by check-out month).
 - Later: iCal overlap with a held date (manual resolution), the "cover needed" broadcast, whether days off auto-reopen tasks, and staff logging costs from a task.

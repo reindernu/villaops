@@ -1,5 +1,7 @@
 # VillaOps: Database Schema and ERD
 
+> **Changed 24 Dec 2026 (income month rule, entry_date comment).** Section 7.2: `ledger_entries.entry_date` comment updated — OTA income counts in the check-out month (per `IncomeRules`), not the payout date; direct-booking payments use `received_on`. Section 12 posting rule note added.
+>
 > **Changed 5 Dec 2026 (owner-paid costs, step 2 columns).** Section 1: step 2 marker added listing tables migrated in the skeleton; `audit_logs` convention note updated. Section 12: new posting rule — an expense with `paid_by = owner` posts nothing, taking precedence over the bearer-based rules. Section 14: `audit_logs` migration moved to step 4 (Expenses).
 >
 > **Changed 3 Dec 2026 (logins and design files).** `users`: role column removed (roles live in the spatie/laravel-permission tables); `email` is `citext NOT NULL` unique across all accounts; `password` is `NOT NULL` for every role; phone is not used for login. `personal_access_tokens`: `revoked_at` removed, `abilities` column stays unused, 90-day lifetime, logout deletes the token. `login_challenges` and `access_links` tables removed. Role enum adds `superuser`. Sections 3, 6, 7, 8 and 14 updated to reflect the domain names `Shared/Identity/Property` and `Money`.
@@ -104,7 +106,7 @@ erDiagram
     OWNER_STATEMENTS ||--o| MANAGEMENT_INVOICES : "billed by (later)"
 ```
 
-In the MVP the staff, task, hold and notification parts of this diagram are **later**. The money path is: statement import rows and confirmed expenses post ledger entries per villa; finalizing the month posts the fee once and snapshots the statement; owner payouts reduce the running balance.
+In the MVP the staff, task, hold and notification parts of this diagram are **later**. The money path is: statement import rows and confirmed expenses post ledger entries per villa; finalizing the month posts the fee once and snapshots the statement; owner transfers reduce the running balance.
 
 ---
 
@@ -359,7 +361,7 @@ Indexes and rules: `users (email)` unique, `users (account_id, phone)`, `propert
 
 Bookings, holds and blocks live in **one table** so a single exclusion constraint can prevent overlaps. Payments are separate rows, not extra statuses.
 
-**MVP:** bookings come from three places: the iCal import (dates only, for the calendar), the payout CSV (a row with no matching booking creates one), and manual entry for the rare direct booking. A booking carries no money postings of its own; revenue posts from payout rows or manual payments on the date the money arrives. Holds (`requested`, `reserved`, `expires_at`) and rate plans are **later** (stage B, with the website API).
+**MVP:** bookings come from three places: the iCal import (dates only, for the calendar), the reservation statements CSV (a row with no matching booking creates one), and manual entry for the rare direct booking. A booking carries no money postings of its own; OTA revenue posts in the booking's check-out month (per `IncomeRules`); direct-booking payments post on the date received. Holds (`requested`, `reserved`, `expires_at`) and rate plans are **later** (stage B, with the website API).
 
 ### 4.1 ERD
 
@@ -485,7 +487,7 @@ booking_payments                                      -- money received for a bo
   fx_rate                    numeric(18,8)?
   amount_base_minor          bigint?
   method                     varchar(12)             -- cash | transfer | qris | card | ota_payout | other
-  received_on                date                    -- the payout date for CSV rows; decides the month
+  received_on                date                    -- payout date from the OTA CSV row, or the date money was received for manual payments; stored for reference (entry_date is set by IncomeRules on check-out month for OTA rows)
   reference                  varchar(120)?
   source                     varchar(12)             -- manual | payout_csv  (review conflict 4: manual only for direct bookings)
   note                       text?
@@ -1070,8 +1072,8 @@ ledger_entries                                        -- append-only, never upda
   id                         uuid PK
   account_id                 uuid FK accounts
   property_id                uuid FK properties
-  entry_date                 date                    -- accounting date, decides the period. Revenue, OTA commission and payment
-                                                      -- fees use the payout date (booking_payments.received_on), never check-in
+  entry_date                 date                    -- accounting date, decides the period. OTA revenue, commission and payment
+                                                      -- fees: check-out month of the booking (Booking/Services/IncomeRules). Direct-booking payments: received_on. Never check-in.
   posted_at                  timestamptz             -- when the row was written (ordering)
   type                       varchar(24)             -- revenue | ota_commission | payment_fee | expense | management_commission | tax | payout | adjustment | reversal
   party                      varchar(12)             -- owner | manager | guest | ota | tax_authority
@@ -1524,7 +1526,7 @@ Notes:
 
 Sign convention: positive increases the owner's net, negative reduces it. Every posting uses a `dedupe_key`, so retries never duplicate it.
 
-Revenue is accrual-on-checkout: it counts in the calendar month of the booking's check-out date (changed 17 Dec 2026). A booking changing status posts nothing. iCal posts nothing. Payout-date accounting is a later option once a payout CSV with a payout-date column exists.
+Revenue is accrual-on-checkout: OTA income counts in the calendar month of the booking's check-out date (changed 17 Dec 2026). The rule lives only in `Booking/Services/IncomeRules`; switching it to payout date later applies to open months only — closed statements never change, and no booking may be counted twice or skipped. A booking changing status posts nothing. iCal posts nothing. Direct-booking payments use `received_on` (open decision).
 
 | Event | Entries posted | Entry date |
 |---|---|---|

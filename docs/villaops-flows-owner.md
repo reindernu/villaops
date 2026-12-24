@@ -1,5 +1,7 @@
 # VillaOps: Owner flows
 
+> **Changed 24 Dec 2026 (owner navigation, villa switcher, Finances, income month, open decisions).** Owner tabs are now Home · Calendar · Finances (replaces Overview · Calendar · Costs · Statements). No More tab: top-right avatar menu opens profile, language, dark mode, contact the manager and log out. A villa switcher (All / each villa) in the header scopes Home, Calendar and Finances; hidden when the owner has only one villa. Home shows balance, alerts, one card per villa and this month's bookings. Finances has Statements (the manager's monthly invoice, one per villa per month, with the PDF, transfers and the 15% fee as one line) and Expenses (cost lines with supplier receipts). OTA statements are the source of income lines; the owner sees per-booking amounts in the statement detail, not the raw OTA file. Wording: "payout" = OTA to manager, "transfer" = manager to owner. Open decisions updated (section 9).
+>
 > **Changed 3 Dec 2026 (logins and design files).** Login is email and password for all roles. Signed owner links and magic-link login removed; passkeys remain a later option.
 >
 > **Changed 29 Nov 2026.** The owner view is now strictly **read-only**. The management company holds the money and does all the input; the owner (Reinder, for Agapanthus) supervises. The owner sees bookings, costs with receipts, the running owner balance, transfers and finalized statements with the invoice PDF, and can change nothing. Login is email and password. One villa in the MVP; the multi-villa overview is kept for stage B. The separate management invoice is gone from the MVP: the 15% fee is one line on the monthly statement PDF.
@@ -10,9 +12,9 @@ Contents
 
 1. Access and login
 2. Navigation map
-3. Overview and villa view
+3. Home
 4. Calendar and schedule
-5. Statements and the invoice PDF
+5. Finances: Statements and Expenses
 6. Questions about a statement
 7. Notifications
 8. Access problems
@@ -42,38 +44,48 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    O["Owner app, read-only"] --> T1["Overview"]
+    O["Owner app, read-only"] --> VS["Villa switcher: All / one villa (hidden with one villa)"]
+    O --> AV["Top-right avatar menu"]
+    O --> T1["Home"]
     O --> T2["Calendar"]
-    O --> T3["Costs"]
-    O --> T4["Statements"]
-    T1 --> A2["Villa view: this month, balance"]
-    T2 --> B2["Month view of stays"]
-    T3 --> D1["Cost lines by month, with receipts"]
-    T4 --> C1["Statement list"]
-    T4 --> C2["Statement detail"]
-    T4 --> C4["Download or share invoice PDF"]
+    O --> T3["Finances"]
+    AV --> AV1["Profile and language"]
+    AV --> AV2["Dark mode"]
+    AV --> AV3["Contact the manager"]
+    AV --> AV4["Log out"]
+    T1 --> H1["Owner balance and alerts"]
+    T1 --> H2["One card per villa"]
+    T1 --> H3["This month's bookings"]
+    T2 --> B2["Month view of stays, scoped by villa switcher"]
+    T3 --> F1["Finances summary"]
+    T3 --> F2["Statements"]
+    T3 --> F3["Expenses"]
+    F2 --> C1["Statement list (one per villa per month, finalized only)"]
+    F2 --> C2["Statement detail: income lines, costs, 15% fee, result, transfers"]
+    F2 --> C4["Download or share invoice PDF"]
+    F3 --> D1["Cost lines by month, with supplier receipts"]
 ```
 
-No plus button, no edit, no delete, no swipe actions anywhere in the owner app.
+No plus button, no edit, no delete, no swipe actions anywhere in the owner app. Tapping a villa card on Home switches the villa switcher to that villa.
 
 ---
 
-## 3. Overview and villa view
+## 3. Home
 
 ```mermaid
 flowchart TD
-    A["Overview"] --> B["Owner balance: what the management company holds for you"]
-    A --> C["This month so far, provisional: income, costs, 15% fee estimate"]
-    A --> D["Last transfer: amount and date"]
-    A --> E["Latest finalized statement"]
-    C --> F["Month switcher"]
-    F --> G["Income lines, costs by category, fee, result"]
+    A["Home"] --> B["Owner balance: what the management company holds for you"]
+    A --> C["Alerts"]
+    A --> D["One card per villa: name, this month's provisional result"]
+    D --> E["Tap a villa card: switches the villa switcher to that villa"]
+    A --> F["This month's bookings: villa, check-in/out dates, nights, source"]
 ```
 
-- Figures come from the ledger, so they match the statements exactly.
-- Income counts in the calendar month of the check-out date, not on the payout date. This can switch to the payout date later, when a payout CSV exists.
-- Months that are not yet finalized are labelled as provisional; the fee shown there is an estimate until the month is finalized.
-- Later (stage B): one card per villa when an owner has more than one.
+- Figures come from the ledger and match the statements exactly.
+- Income counts in the calendar month of the check-out date, not on the payout date. The rule lives in `Booking/Services/IncomeRules` and can later switch to payout date; the change applies to open months only, and no booking may be counted twice or skipped.
+- Months not yet finalized are labelled as provisional; the fee shown is an estimate until finalized.
+- The detailed money breakdown (income lines, costs by category, fee, result) is in Finances, not on Home.
+- The villa switcher scopes Home, Calendar and Finances. "All villas" shows totals and all villa cards; selecting one villa shows Home for that villa only.
 
 ---
 
@@ -81,36 +93,51 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["Calendar"] --> C["Month view"]
+    A["Calendar, scoped by villa switcher"] --> C["Month view"]
     C --> D["Booked days: solid"]
     C --> F["Blocked days: owner stay or maintenance"]
     C --> G["Tap a day"]
     G --> H["Booking dates, nights, source"]
 ```
 
-- The calendar comes from iCal and direct bookings. No guest financials per booking; money is shown per month.
+- The calendar comes from iCal and direct bookings. No guest financials per booking; money is shown in Finances.
+- The villa switcher scopes the calendar to one villa or shows all villas. How multiple villas are shown (stacked rows vs. one at a time) is an open decision (section 9).
 - Later: held days (stage B), the work schedule of cleans and maintenance with no staff names (stage C), and owner-stay block requests that go to the manager for approval.
 
 ---
 
-## 5. Statements and the invoice PDF
+## 5. Finances: Statements and Expenses
 
 ```mermaid
 flowchart TD
-    A["Statements"] --> B["List by month, finalized only"]
+    A["Finances"] --> S["Summary: income, costs, fee, result, balance for the selected period"]
+    A --> SL["Statements"]
+    A --> EX["Expenses"]
+    SL --> B["List by villa and month, finalized only"]
     B --> C["Open a statement"]
-    C --> D["Opening balance, income, costs, 15% fee, result, transfers, closing balance"]
-    D --> E["Expand: income lines with check-out months, cost lines with receipts"]
+    C --> D["Opening balance · income · costs · 15% fee · result · transfers · closing balance"]
+    D --> E["Expand income: one line per booking with check-out date, amount, source"]
+    D --> EE["Expand costs: cost lines by category with receipt thumbnails"]
     C --> F["Download the invoice PDF"]
     C --> G["Share with the phone share sheet"]
     C --> K{"Correction after finalization?"}
     K -->|yes| L["Shown as an adjustment line in a later statement"]
+    EX --> EX1["Cost lines by month, with supplier receipt photos"]
 ```
 
-- The invoice PDF is the document the management company used to make by hand; it is now generated automatically when they finalize the month.
-- Result = income minus costs minus the 15% management fee (PB1 is 0% for Agapanthus; the owner pays it via their own NPWP). Closing balance = opening balance plus result minus transfers, and it carries into next month.
-- The fee is posted once per month, so it can never appear twice.
-- Amounts are in IDR. Finalized statements never change; corrections appear in the next open month.
+**Statements**
+
+- The monthly statement is the invoice the management company used to make by hand; it is now generated automatically when they finalize the month. One statement per villa per month.
+- Income lines in the statement come from the Booking.com reservation statements overview CSV imported by the manager. The owner sees per-booking income amounts (check-out date, amount, source) in the statement detail. The raw OTA file is not visible to the owner; it is the manager's source data, not a separate owner report.
+- The 15% management fee is one line, posted once at finalize. It can never appear twice.
+- Result = income minus costs minus the 15% management fee (PB1 is 0% for Agapanthus; the owner pays it via their own NPWP). Closing balance = opening balance plus result minus transfers; it carries into the next month.
+- "Transfer" = the manager paying the owner. These are recorded by the manager as transfers that reduce the owner balance.
+- Finalized statements never change; corrections appear in the next open month as adjustment lines.
+- Amounts are in IDR.
+
+**Expenses**
+
+- Cost lines the manager confirmed, organized by month, with supplier receipt photos if attached.
 
 ---
 
@@ -161,6 +188,13 @@ flowchart TD
 
 - Whether owners see guest first names in the calendar (default: no).
 - Whether the provisional month shows the fee estimate or only income and costs (default: shows the estimate, labelled).
+- **May the owner add anything** (own paid expenses, receipts, notes, flags, block dates)? Until decided: read-only.
+- **Taxes screen and who pays PB1 for other villas.** Agapanthus: 0%, owner pays via own NPWP. Open for other villas when added.
+- **Download of the original Booking.com file.** The owner sees per-booking income lines in the statement detail. Whether the original OTA file is also downloadable by the owner is open.
+- **A separate management fee invoice.** The 15% fee is one line on the statement PDF. A separate management invoice (commission plus reimbursables plus tax on the fee) is later; see `villaops-technical-plan.md` D16.
+- **Documents and contract in the app.** Whether the owner can store or access villa documents and the management contract is open.
+- **One balance per villa or one total.** With multiple villas, whether the owner balance is one combined total or one per villa is open.
+- **Calendar: all villas on one timeline, one row each.** Whether the multi-villa calendar shows all villas stacked (one row per villa) or one villa at a time is open.
+- **Ledger view:** whether the owner gets a dedicated ledger view (running balance per entry) is open.
+- **Direct booking income date:** whether direct booking income counts on the payment received date or on the check-out date is open (documented as: payment received date per manager flow section 6; left for step 6 to decide).
 - Later: the work schedule (stage C), owner-stay block requests.
-- **Ledger page and bookings per villa (open, to brainstorm):** whether the owner has a dedicated per-villa bookings list (including future bookings) and a ledger view is open and to brainstorm.
-- **Conflict — owner navigation:** this doc lists Overview, Calendar, Costs, Statements as owner navigation. The mockup shows no bottom bar for the owner. Mark as conflict to resolve before the owner screens are built.

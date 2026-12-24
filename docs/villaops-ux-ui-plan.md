@@ -1,5 +1,7 @@
 # VillaOps: UX/UI Plan (Quasar, mobile-first)
 
+> **Changed 24 Dec 2026 (owner navigation, Finances, income month).** Owner tabs redesigned: Home · Calendar · Finances (replaces Overview · Calendar · Costs · Statements). No More tab: top-right avatar menu handles profile, language, dark mode, contact manager and log out. Villa switcher in the owner header scopes Home, Calendar and Finances; hidden with one villa. Sections 2, 6.3 and 12.4 updated.
+>
 > **Changed 24 Dec 2026 (villa selector, import entry point).** Villa selector built: global `useVilla` composable, `VillaSwitcher` dropdown, "All villas" default, choice persisted per device until logout. Statement import reached from the avatar menu on mobile (temporary; final placement comes with the money plan). Later list endpoints take an optional villa filter; without it they return all villas the user can access. Add-villa screen stays stage B; `DevSeeder` adds test villas for local development.
 >
 > **Changed 5 Dec 2026 (login screen spec).** Login screen documented as built: no "Remember me" or "Forgot password?", button "Sign in", inline error messages for all states (section 2).
@@ -29,9 +31,9 @@ Scope: the standalone Vue 3 + Quasar PWA that talks to the Laravel API. Three ro
 |---|---|---|---|
 | Manager | Phone + laptop | Today · Inbox · Calendar · Tasks · Villas (tabs without a route are shown disabled; Costs and Money have no tab in the mockups — where they live is open, to discuss) | Left QDrawer with the same items, Inbox badge |
 | Staff (later, stage C) | Phone only | Today · Week. No Me tab: the mockup puts the account in the header avatar, never in a bottom tab. | Narrow centered column |
-| Owner | Phone, read-only | No bottom bar, single read-only overview (mockup). The header has a month selector. A ledger page and bookings per villa are open, see villaops-flows-owner.md. | Centered column |
+| Owner | Phone, read-only | Three tabs: Home · Calendar · Finances. No More tab: top-right avatar menu (profile, language, dark mode, contact manager, log out). Villa switcher in the header (All / each villa); hidden with one villa. | Centered column |
 
-**Header per role:** Manager: villa selector + date + bell (disabled until notifications) + avatar menu. Staff: page title + subtitle + role pill + avatar menu. Owner: portfolio title + month selector + avatar menu.
+**Header per role:** Manager: villa selector + date + bell (disabled until notifications) + avatar menu. Staff: page title + subtitle + role pill + avatar menu. Owner: villa switcher (All / each villa; hidden with one villa) + month selector + avatar menu (profile, language, dark mode, contact manager, log out).
 
 **Manager FAB (QFab + QFabAction):** Snap receipt · Add cost · Add direct booking · Block dates. (Add task later.)
 
@@ -173,12 +175,13 @@ Staff see no money screens. In the Team view they see colleagues only at villas 
 
 | Page | Content | Components |
 |---|---|---|
-| **Overview** | Owner balance · this month (provisional): income, costs, fee estimate · last transfer · latest statement. One card per villa at stage B | `QCard` |
-| **Calendar** | Bookings and blocks, no guest financials | `QDate` (events) |
-| **Costs** | Cost lines by month with receipt photos | `QList`, `QImg` |
-| **Statements** | Finalized statements with the invoice PDF | `QList`, `QBtn` |
+| **Home** | Owner balance · alerts · one card per villa (name, provisional result) · tap a card to switch the villa switcher · this month's bookings (villa, dates, nights, source) | `QCard`, `QList` |
+| **Calendar** | Month view of bookings and blocks, scoped by villa switcher, no guest financials | `QDate` (events) |
+| **Finances** | Summary (income, costs, fee, result, balance) · Statements tab · Expenses tab | `QTabs`, `QCard`, `QList` |
+| **Finances – Statements** | Finalized statements, one per villa per month. Statement detail: income lines (per booking, check-out date, amount, source), cost lines, 15% fee, result, transfers, opening/closing balance. Download or share the invoice PDF | `QList`, `QExpansionItem`, `QBtn` |
+| **Finances – Expenses** | Cost lines by month with supplier receipt photos | `QList`, `QImg` |
 
-No add, edit, delete or swipe actions anywhere. Owners log in with email and password from the start.
+No add, edit, delete or swipe actions anywhere. Owners log in with email and password from the start. The villa switcher (All / each villa) in the owner header scopes Home, Calendar and Finances; hidden when the owner has one villa.
 
 ### 6.4 Task flow and staff cancellation (sick or unavailable)
 
@@ -398,11 +401,17 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    O[Owner: link or login] --> OV[Overview]
-    OV --> V[Villa: net this month]
+    O[Owner: login] --> VS[Villa switcher: All / one villa]
+    O --> AV[Avatar menu: profile, language, dark mode, contact manager, log out]
+    O --> HM[Home]
+    HM --> HB[Balance and alerts]
+    HM --> HC[One card per villa: tap to switch villa]
+    HM --> HK[This month's bookings: villa, dates, nights, source]
     O --> CA[Calendar]
-    CA --> BK[Bookings: dates only]
-    O --> SM[Statements]
-    SM --> SD[Statement: totals]
+    CA --> BK[Bookings and blocks, scoped by villa switcher]
+    O --> FN[Finances]
+    FN --> FS[Statements: list by villa and month]
+    FS --> SD[Statement detail: income lines, costs, fee, transfers, balance]
     SD --> PDF[Download or share PDF]
+    FN --> FE[Expenses: cost lines with receipts]
 ```

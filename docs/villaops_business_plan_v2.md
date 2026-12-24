@@ -1,5 +1,7 @@
 # Business Plan: VillaOps (v2)
 
+> **Changed 24 Dec 2026 (owner navigation, income month rule).** Section 5.2: owner tabs updated to Home · Calendar · Finances. Income counts in the check-out month (decided step 3, 17 Dec 2026, now explicit).
+>
 > **Changed 3 Dec 2026 (logins and design files).** Section 1.5: design is Google Stitch HTML plus `DESIGN.md`. Section 4.7: owner links removed. Section 5.3: Claude Code follows `DESIGN.md` and the Stitch HTML for looks, using Quasar components; no screenshots. Phase table row 4: owner links removed.
 >
 > **Changed 29 Nov 2026.** v2 now replaces v1, which moved to `archive/`. The roadmap doc of 29 Nov is the current plan for scope and build order; where this plan differs, the roadmap wins. Updated here: PostgreSQL (not MySQL); the management company holds the money and is the main user, the owner is read-only; income comes from the monthly Booking.com reservation statements overview CSV (Airbnb later) and counts in the check-out month (changed 17 Dec 2026); iCal is calendar only; the fee is 15% of income, posted once; PB1 is 0% (the owner pays it via their own NPWP); the owner balance carries over; the receipt extractor is the `laravel-data-extractor` package; the website API is out of the MVP; three repos (`villaops-api`, `villaops-app`, `laravel-data-extractor`); no paid third-party software. The phase table in section 7 is replaced by the roadmap's steps 0 to 7 and stages A to D. Sections 3.1, 3.2, 3.4, 3.5, 4.2, 7, 8 and 9 were touched; the rest (vision, market, staff operations) still reads as the long-term plan; pricing (section 6) is unchanged and out of scope until stage D.
@@ -16,7 +18,7 @@ Updated to reflect the decisions made during the architecture and UX sessions. C
 
 Global property management systems focus on channel distribution. VillaOps focuses on what managers do every day around the bookings: scheduling staff, tracking every cost, and producing the numbers owners ask for:
 
-$$\text{Gross Revenue} - \text{OTA Commission} - \text{Itemized Costs} - \text{Management Commission} = \text{Net Owner Payout}$$
+$$\text{Gross Revenue} - \text{OTA Commission} - \text{Itemized Costs} - \text{Management Commission} = \text{Net Owner Transfer}$$
 
 It combines four things in one app:
 
@@ -116,7 +118,7 @@ The website booking calendar is a view onto the app, not a separate system. It r
 - **Prefilled cost items without a price** (laundry, cleaning, pool, garden, electricity and so on): tap an item, type the amount.
 - Taxes are typed lines (type, rate, base, amount, direction), configurable rather than hard-coded. Confirm local tax treatment with an accountant before fixing defaults.
 - **Paid by** (owner, manager, cash) so out-of-pocket costs can be reimbursed through the management invoice.
-- An **append-only ledger** records revenue, OTA commission, expenses, commission, taxes and payouts, with original amount, currency, rate and base-currency amount.
+- An **append-only ledger** records revenue, OTA commission, expenses, commission, taxes and transfers, with original amount, currency, rate and base-currency amount.
 - Finalizing a statement **locks the period**. Later corrections become adjustments in the next period.
 
 ### 3.5 Statements and invoices
@@ -221,7 +223,7 @@ Phone first (390px), inbox-driven for the manager, at most three taps for freque
 |---|---|
 | Manager | Today, Calendar, Tasks, Money, More, plus a global plus button |
 | Staff | Today, Week, Me |
-| Owner | Overview, Calendar, Statements |
+| Owner | Home, Calendar, Finances |
 
 Two shared templates cover nearly everything: a dashboard stack (Today, Money, owner overview) and a list plus sheet (expenses, bookings, statements, tasks, ledger). A single `ResponsiveList` shows cards on mobile and a table on desktop.
 
