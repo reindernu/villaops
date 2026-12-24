@@ -6,6 +6,12 @@ Structure and request flow: `docs/architecture.md` (project-kit standard, bindin
 
 `DatabaseSeeder` → CurrencySeeder → RoleSeeder → AgapanthusSeeder (idempotent; never overwrites passwords; reads all config from `VILLAOPS_*` env keys)
 
+`DevSeeder` — local-only; creates Test Villa B and Test Villa C with bookings, incomes and a statement import record per villa; idempotent. Run command:
+
+```bash
+ddev exec -d /var/www/html/api bash -c "php artisan db:seed --class='App\\Domains\\Booking\\Database\\Seeders\\DevSeeder'"
+```
+
 The seeder matches users by email only. If two logins in .env share an email, or the email already belongs to an existing user, that user is silently reused. Later: the seeder refuses this.
 
 **Config**: `config/villaops.php` (VILLAOPS_* env keys) · `config/permission.php` (`model_morph_key: model_uuid`, `teams: false`) · `config/backup.php` (spatie/laravel-backup, disk `backups` → Backblaze B2, scheduled daily 03:00/04:00 and weekly Sunday 03:30 Asia/Makassar; see deploy/README.md → Backups) · `config/services.php` (`heartbeats.backup` → `HEARTBEAT_BACKUP_URL`; the scheduled `backup:run` pings this URL on success, a blank value skips the ping)
