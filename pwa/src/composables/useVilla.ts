@@ -1,36 +1,67 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { Property } from '@/domains/property/types/property'
-import { setVilla } from '@/platform/storage'
+import { setVilla, clearVilla } from '@/platform/storage'
 import { usePropertiesQuery } from '@/domains/property/queries'
 
-const _storedVilla = ref<Property | null>(null)
+const _chosenVilla = ref<Property | null>(null)
+const _locked = ref(false)
 
 export function initStoredVilla(villa: Property | null): void {
-  _storedVilla.value = villa
+  _chosenVilla.value = villa
 }
 
 export function clearStoredVilla(): void {
-  _storedVilla.value = null
+  _chosenVilla.value = null
 }
 
 export function useVilla() {
   const propertiesQuery = usePropertiesQuery()
 
-  const villa = computed<Property | null>(() => {
-    const first = propertiesQuery.data.value?.at(0) ?? null
-    if (first) {
-      _storedVilla.value = first
-      void setVilla(first)
-    }
-    return first ?? _storedVilla.value
-  })
+  watch(
+    () => propertiesQuery.data.value,
+    (props) => {
+      if (!props || _chosenVilla.value === null) return
+      const stillAccessible = props.some((p) => p.id === _chosenVilla.value!.id)
+      if (!stillAccessible) {
+        _chosenVilla.value = null
+        void clearVilla()
+      }
+    },
+  )
 
-  const isLoading = computed(() => propertiesQuery.isLoading.value && _storedVilla.value === null)
+  const villa = computed<Property | null>(() => _chosenVilla.value)
+
+  const isLoading = computed(() => propertiesQuery.isLoading.value && _chosenVilla.value === null)
+
+  const locked = computed(() => _locked.value)
+
+  function chooseVilla(v: Property | null): void {
+    if (_locked.value) return
+    _chosenVilla.value = v
+    if (v !== null) {
+      void setVilla(v)
+    } else {
+      void clearVilla()
+    }
+  }
+
+  function lockVilla(): void {
+    _locked.value = true
+  }
+
+  function unlockVilla(): void {
+    _locked.value = false
+  }
 
   return {
     villa,
+    properties: propertiesQuery.data,
     isLoading,
     isError: propertiesQuery.isError,
     refetch: propertiesQuery.refetch,
+    chooseVilla,
+    locked,
+    lockVilla,
+    unlockVilla,
   }
 }

@@ -39,20 +39,23 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/domains/identity/types/user.ts` — `UserResource` TypeScript type
 - `src/domains/property/types/property.ts` — `PropertyResource` TypeScript type
 - `src/domains/identity/routes.ts` — identity route definitions
-- `src/composables/useVilla.ts` — `useVilla()`: first property or stored last villa; `initStoredVilla`, `clearStoredVilla`
+- `src/composables/useVilla.ts` — `useVilla()`: shared module-level `_chosenVilla` (null = "All villas"); returns `{ villa, properties, isLoading, isError, refetch, chooseVilla }`; loading never auto-selects; watch clears an inaccessible stored villa on list load; `initStoredVilla`, `clearStoredVilla` (called by boot and logout/401)
 - `src/router/guards.ts` — `homeForRole(role)`, `registerGuards(router)`; guards `/today` (superuser, manager, staff) and `/overview` (owner)
 - `src/layouts/AuthLayout.vue` — shell for `/login`
 - `src/layouts/MainLayout.vue` — authenticated shell: AppHeader, router-view, AppTabBar or AppDrawer (when role has ≥ 2 visible nav items); passes `user` and `navItems` to both; handles logout via ConfirmDialog; refreshes `/me` on mount
-- `src/pages/TodayPage.vue` — home for superuser, manager, staff; shows Import statement button for managers and superusers (`canImport` check)
+- `src/pages/TodayPage.vue` — home for superuser, manager, staff; no import button (moved to avatar menu)
 - `src/pages/OverviewPage.vue` — home for owner (empty state)
-- `src/components/AppHeader.vue` — props: `user: User`, `navItems: NavItem[]`; emits `logout`; role-aware header (manager: villa selector + date + bell + avatar menu; staff: title/subtitle + role pill + avatar menu; owner: portfolio title + month selector + avatar menu); manager mobile toolbar hidden on desktop; staff/owner toolbars show on both mobile and desktop (no desktop mockup for these roles); desktop top bar (page title + disabled "All villas" chip + disabled "Add expense"/"New booking") rendered for manager/superuser only
+- `src/components/AppHeader.vue` — props: `user: User`, `navItems: NavItem[]`; emits `logout`; role-aware header (manager: VillaSwitcher + date + bell + avatar menu; staff: title/subtitle + role pill + avatar menu; owner: portfolio title + month selector + avatar menu); manager avatar menu has "Import statement" link when at least one manageable villa exists; manager mobile toolbar hidden on desktop; staff/owner toolbars show on both mobile and desktop; desktop top bar (page title + VillaSwitcher chip + disabled "Add expense"/"New booking") rendered for manager/superuser only
 - `src/components/AppTabBar.vue` — mobile bottom tab bar (prop: `items: NavItem[]`); visible below 1024px; disabled items (no route) render as `<button disabled>` with 0.4 opacity; active tab uses primary colour, icons always unfilled
 - `src/components/AppDrawer.vue` — desktop left drawer (props: `items: NavItem[]`, `user: User`); emits `logout`; 256px wide, logo-hor + role label at top, active item has secondary-container pill, disabled items show muted, bottom section has avatar row (primary-bg initials + name + role) and logout icon button; shown above 1024px via Quasar `show-if-above`
 - `src/components/ScreenState.vue` — shared loading/empty/error/offline display
 - `src/components/ErrorPage.vue` — shared full-page error layout: logo (25% wide, height auto), title, message, button; full-page errors use ErrorPage
 - `src/components/ConfirmDialog.vue` — base confirmation dialog, opened with `$q.dialog`
+- `src/domains/property/components/VillaSwitcher.vue` — dropdown (`q-btn` + `q-menu`); props: `manageableOnly?` (hides "All villas", shows only manage-access villas), `iconClass?`, `nameClass?`; uses `useVilla()` internally; fallthrough attrs go to `q-btn`; label = villa name, "All villas", or "Choose a villa" (manageableOnly, nothing chosen)
+- `src/platform/storage.ts` — added `clearVilla()` to delete `last_villa` from IndexedDB without touching token or user
 - `tests/guards.spec.ts` — route guard tests
 - `tests/storage.spec.ts` — storage plain-copy test
+- `tests/villa.spec.ts` — useVilla unit tests: default null, choice persisted, cleared on logout, inaccessible villa falls back
 
 ## What is built (step 3, PWA part)
 
@@ -63,9 +66,9 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/domains/booking/queries.ts` — new: `usePreviewImport()` and `useConfirmImport()` useMutation hooks
 - `src/domains/booking/routes.ts` — new: route `/money/import` under MainLayout
 - `src/domains/booking/types/StatementImport.ts` — TypeScript types matching both Resources
-- `src/domains/booking/pages/StatementImportPage.vue` — full import screen: idle → preview → confirmed states, filters, month groups, flagged-row answers, ConfirmDialog for invoiced changes. Reached from the Today page (no tab bar yet); the Money tab is the plan.
+- `src/domains/booking/pages/StatementImportPage.vue` — full import screen: VillaSwitcher (manageable-only) above file picker; auto-selects if exactly one manageable villa; villa change resets to idle and ignores in-flight previews; switcher disabled while confirm runs; redirects to /today if no manageable villas; idle → preview → confirmed states, filters, month groups, flagged-row answers, ConfirmDialog for invoiced changes.
 - `src/domains/booking/components/StatementImportRow.vue` — always-visible summary + badge, expand on tap, old values, block reason, flag UI with receiver toggle and amount input
-- `src/pages/TodayPage.vue` — changed: Import statement button for managers/superusers (see step 2 entry above)
+- `src/pages/TodayPage.vue` — changed: removed Import statement button (now in AppHeader avatar menu)
 - `src/router/routes.ts` — changed: `...bookingRoutes` added
 
 ## Styles

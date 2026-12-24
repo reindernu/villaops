@@ -7,6 +7,9 @@
 
     <h2 class="import-page__title">{{ t('booking.import_title') }}</h2>
 
+    <!-- Villa selector (manageable villas only) -->
+    <VillaSwitcher manageable-only outlined no-caps class="import-page__villa-select" />
+
     <!-- Villa loading -->
     <ScreenState v-if="villaLoading" loading />
 
@@ -18,13 +21,14 @@
           accept=".csv,text/csv"
           :label="t('booking.pick_file')"
           outlined
+          :disable="villa === null"
           class="import-page__file-input"
         />
         <q-btn
           unelevated
           color="primary"
           :label="t('booking.preview')"
-          :disable="pickedFile === null"
+          :disable="pickedFile === null || villa === null"
           :loading="previewMutation.isPending.value"
           @click="runPreview"
         />
@@ -221,17 +225,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, watchEffect, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useVilla } from '@/composables/useVilla'
-import { useIdentityStore } from '@/domains/identity/store'
 import { usePreviewImport, useConfirmImport } from '../queries'
 import { formatMoney } from '@/utils/money'
 import ScreenState from '@/components/ScreenState.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import StatementImportRow from '../components/StatementImportRow.vue'
+import VillaSwitcher from '@/domains/property/components/VillaSwitcher.vue'
 import type { ApiError } from '@/boot/api'
 import type {
   StatementImportPreview,
@@ -244,22 +248,39 @@ import type { AnswerPayload } from '../api'
 const { t } = useI18n()
 const $q = useQuasar()
 const router = useRouter()
-const { villa, isLoading: villaLoading } = useVilla()
-const identityStore = useIdentityStore()
+const {
+  villa,
+  properties,
+  isLoading: villaLoading,
+  chooseVilla,
+  lockVilla,
+  unlockVilla,
+} = useVilla()
 
-const canImport = computed(
-  () => villa.value?.access === 'manage' || identityStore.user?.role === 'superuser',
+onUnmounted(unlockVilla)
+
+const manageableVillas = computed(
+  () => properties.value?.filter((p) => p.access === 'manage') ?? [],
 )
 
+// Redirect if no manageable villas after the list loads
 watch(
-  [villaLoading, villa, canImport],
-  () => {
-    if (!villaLoading.value && villa.value !== null && !canImport.value) {
+  properties,
+  (props) => {
+    if (!props) return
+    if (props.filter((p) => p.access === 'manage').length === 0) {
       void router.push('/today')
     }
   },
   { immediate: true },
 )
+
+// Auto-select if exactly one manageable villa and none currently chosen
+watchEffect(() => {
+  if (manageableVillas.value.length === 1 && villa.value === null) {
+    chooseVilla(manageableVillas.value[0]!)
+  }
+})
 
 type Step = 'idle' | 'preview' | 'confirmed'
 const step = ref<Step>('idle')
@@ -275,19 +296,36 @@ const answers = ref<Record<string, AnswerPayload>>({})
 const previewMutation = usePreviewImport()
 const confirmMutation = useConfirmImport()
 
+// Reset to idle when villa changes
+watch(villa, (newVilla, oldVilla) => {
+  if (oldVilla !== undefined && newVilla?.id !== oldVilla?.id) {
+    step.value = 'idle'
+    pickedFile.value = null
+    previewData.value = null
+    resultData.value = null
+    previewError.value = null
+    confirmError.value = null
+    answers.value = {}
+    previewMutation.reset()
+  }
+})
+
 async function runPreview(): Promise<void> {
   if (!pickedFile.value || !villa.value) return
+  const villaId = villa.value.id
   previewError.value = null
   confirmError.value = null
   try {
     const data = await previewMutation.mutateAsync({
-      propertyId: villa.value.id,
+      propertyId: villaId,
       file: pickedFile.value,
     })
+    if (villa.value?.id !== villaId) return
     previewData.value = data
     answers.value = {}
     step.value = 'preview'
   } catch (err) {
+    if (villa.value?.id !== villaId) return
     previewError.value = err as ApiError
     step.value = 'idle'
   }
@@ -295,18 +333,24 @@ async function runPreview(): Promise<void> {
 
 async function doConfirm(): Promise<void> {
   if (!pickedFile.value || !villa.value || !previewData.value) return
+  const villaId = villa.value.id
   confirmError.value = null
+  lockVilla()
   try {
     const data = await confirmMutation.mutateAsync({
-      propertyId: villa.value.id,
+      propertyId: villaId,
       file: pickedFile.value,
       token: previewData.value.token,
       answers: Object.values(answers.value),
     })
+    if (villa.value?.id !== villaId) return
     resultData.value = data
     step.value = 'confirmed'
   } catch (err) {
+    if (villa.value?.id !== villaId) return
     confirmError.value = err as ApiError
+  } finally {
+    unlockVilla()
   }
 }
 
@@ -433,6 +477,10 @@ function formatMonth(ym: string): string {
   font-weight: 700;
   color: var(--color-on-surface);
   margin: 0 0 $spacing-xl;
+}
+
+.import-page__villa-select {
+  margin-bottom: $spacing-xl;
 }
 
 .import-page__upload {

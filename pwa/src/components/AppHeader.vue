@@ -1,10 +1,12 @@
 <template>
   <!-- Mobile header: manager / superuser — hidden on desktop -->
   <q-toolbar v-if="isManager" class="vo-header__toolbar vo-header__toolbar--mobile">
-    <q-btn flat no-caps disable class="vo-header__villa-btn" :aria-label="t('nav.all_villas')">
-      <span class="vo-header__villa-name">{{ t('nav.all_villas') }}</span>
-      <q-icon name="sym_r_expand_more" aria-hidden="true" class="vo-header__icon-sm" />
-    </q-btn>
+    <VillaSwitcher
+      flat
+      class="vo-header__villa-btn"
+      name-class="vo-header__villa-name"
+      icon-class="vo-header__icon-sm"
+    />
     <q-space />
     <span class="vo-header__date">{{ formattedDate }}</span>
     <q-btn
@@ -19,6 +21,12 @@
       <span class="vo-header__avatar">{{ initials }}</span>
       <q-menu anchor="bottom right" self="top right">
         <q-list dense>
+          <q-item v-if="canSeeImport" v-close-popup clickable :to="importRoute">
+            <q-item-section avatar>
+              <q-icon name="sym_r_upload_file" />
+            </q-item-section>
+            <q-item-section>{{ t('booking.import_statement') }}</q-item-section>
+          </q-item>
           <q-item v-close-popup clickable @click="$emit('logout')">
             <q-item-section avatar>
               <q-icon name="sym_r_logout" />
@@ -83,10 +91,7 @@
   <q-toolbar v-if="isManager" class="vo-header__toolbar vo-header__toolbar--desktop">
     <div class="vo-header__desktop-left">
       <span class="vo-header__page-title">{{ pageTitle }}</span>
-      <q-btn flat no-caps disable class="vo-header__villa-chip" :aria-label="t('nav.all_villas')">
-        <span>{{ t('nav.all_villas') }}</span>
-        <q-icon name="sym_r_expand_more" aria-hidden="true" class="vo-header__icon-xs" />
-      </q-btn>
+      <VillaSwitcher flat class="vo-header__villa-chip" icon-class="vo-header__icon-xs" />
     </div>
     <q-space />
     <div class="vo-header__desktop-actions">
@@ -114,8 +119,10 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useVilla } from '@/composables/useVilla'
 import type { User } from '@/domains/identity/types/user'
 import type { NavItem } from '@/config/nav'
+import VillaSwitcher from '@/domains/property/components/VillaSwitcher.vue'
 
 const props = defineProps<{
   user: User
@@ -126,8 +133,15 @@ defineEmits<{ logout: [] }>()
 
 const { t } = useI18n()
 const route = useRoute()
+const { properties } = useVilla()
 
 const isManager = computed(() => props.user.role === 'manager' || props.user.role === 'superuser')
+
+const canSeeImport = computed(
+  () => isManager.value && (properties.value?.some((p) => p.access === 'manage') ?? false),
+)
+
+const importRoute = '/money/import'
 
 const initials = computed(() =>
   props.user.name
