@@ -32,7 +32,9 @@
   },
   "nav": {
     "today": "Today",
+    "home": "Home",
     "overview": "Overview",
+    "finances": "Finances",
     "calendar": "Calendar",
     "costs": "Costs",
     "money": "Money",
@@ -61,8 +63,24 @@
       "owner": "Owner"
     }
   },
+  "menu": {
+    "villas": "Villas",
+    "staff": "Staff",
+    "profile": "Profile",
+    "language": "Language",
+    "dark_mode": "Dark mode",
+    "notifications": "Notifications",
+    "contact_manager": "Contact manager"
+  },
+  "fab": {
+    "snap_receipt": "Snap receipt",
+    "add_cost": "Add cost",
+    "add_direct_booking": "Add direct booking",
+    "block_dates": "Block dates"
+  },
   "page": {
     "today": "Today",
+    "home": "Home",
     "overview": "Overview"
   },
   "state": {

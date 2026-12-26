@@ -17,25 +17,7 @@
       :aria-label="t('nav.notifications')"
       class="vo-header__icon-btn"
     />
-    <q-btn flat round class="vo-header__avatar-btn" :aria-label="t('nav.account_menu')">
-      <span class="vo-header__avatar">{{ initials }}</span>
-      <q-menu anchor="bottom right" self="top right">
-        <q-list dense>
-          <q-item v-if="canSeeImport" v-close-popup clickable :to="importRoute">
-            <q-item-section avatar>
-              <q-icon name="sym_r_upload_file" />
-            </q-item-section>
-            <q-item-section>{{ t('booking.import_statement') }}</q-item-section>
-          </q-item>
-          <q-item v-close-popup clickable @click="$emit('logout')">
-            <q-item-section avatar>
-              <q-icon name="sym_r_logout" />
-            </q-item-section>
-            <q-item-section>{{ t('nav.logout') }}</q-item-section>
-          </q-item>
-        </q-list>
-      </q-menu>
-    </q-btn>
+    <AppUserMenu :user="user" :can-import="canSeeImport" @logout="$emit('logout')" />
   </q-toolbar>
 
   <!-- Header: staff — shown on mobile and desktop (no desktop mockup; mobile content used in both) -->
@@ -46,19 +28,7 @@
     </div>
     <q-space />
     <span class="vo-header__role-pill">{{ t('nav.role.' + user.role) }}</span>
-    <q-btn flat round class="vo-header__avatar-btn" :aria-label="t('nav.account_menu')">
-      <span class="vo-header__avatar">{{ initials }}</span>
-      <q-menu anchor="bottom right" self="top right">
-        <q-list dense>
-          <q-item v-close-popup clickable @click="$emit('logout')">
-            <q-item-section avatar>
-              <q-icon name="sym_r_logout" />
-            </q-item-section>
-            <q-item-section>{{ t('nav.logout') }}</q-item-section>
-          </q-item>
-        </q-list>
-      </q-menu>
-    </q-btn>
+    <AppUserMenu :user="user" @logout="$emit('logout')" />
   </q-toolbar>
 
   <!-- Header: owner — shown on mobile and desktop (no desktop mockup; mobile content used in both) -->
@@ -68,23 +38,18 @@
       <div class="vo-header__subtitle">{{ formattedMonth }}</div>
     </div>
     <q-space />
+    <VillaSwitcher
+      v-if="properties && properties.length > 1"
+      flat
+      class="vo-header__villa-btn"
+      name-class="vo-header__villa-name"
+      icon-class="vo-header__icon-sm"
+    />
     <q-btn flat no-caps disable class="vo-header__month-btn" :aria-label="t('nav.select_month')">
       <span>{{ formattedMonthShort }}</span>
       <q-icon name="sym_r_expand_more" aria-hidden="true" class="vo-header__icon-xs" />
     </q-btn>
-    <q-btn flat round class="vo-header__avatar-btn" :aria-label="t('nav.account_menu')">
-      <span class="vo-header__avatar">{{ initials }}</span>
-      <q-menu anchor="bottom right" self="top right">
-        <q-list dense>
-          <q-item v-close-popup clickable @click="$emit('logout')">
-            <q-item-section avatar>
-              <q-icon name="sym_r_logout" />
-            </q-item-section>
-            <q-item-section>{{ t('nav.logout') }}</q-item-section>
-          </q-item>
-        </q-list>
-      </q-menu>
-    </q-btn>
+    <AppUserMenu :user="user" @logout="$emit('logout')" />
   </q-toolbar>
 
   <!-- Desktop top bar: manager/superuser only; other roles use their toolbar above on desktop -->
@@ -123,6 +88,7 @@ import { useVilla } from '@/composables/useVilla'
 import type { User } from '@/domains/identity/types/user'
 import type { NavItem } from '@/config/nav'
 import VillaSwitcher from '@/domains/property/components/VillaSwitcher.vue'
+import AppUserMenu from '@/components/AppUserMenu.vue'
 
 const props = defineProps<{
   user: User
@@ -139,17 +105,6 @@ const isManager = computed(() => props.user.role === 'manager' || props.user.rol
 
 const canSeeImport = computed(
   () => isManager.value && (properties.value?.some((p) => p.access === 'manage') ?? false),
-)
-
-const importRoute = '/money/import'
-
-const initials = computed(() =>
-  props.user.name
-    .split(' ')
-    .filter((w) => w.length > 0)
-    .map((w) => w[0]!.toUpperCase())
-    .slice(0, 2)
-    .join(''),
 )
 
 const firstName = computed(() => props.user.name.split(' ')[0] ?? props.user.name)

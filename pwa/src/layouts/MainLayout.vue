@@ -21,6 +21,15 @@
     </q-page-container>
 
     <AppTabBar v-if="navItems.length >= 2" :items="navItems" />
+
+    <q-page-sticky
+      v-if="currentUser && hasFab"
+      position="bottom-right"
+      :offset="[16, 16]"
+      class="lt-md"
+    >
+      <AppFab :role="currentUser.role" />
+    </q-page-sticky>
   </q-layout>
 </template>
 
@@ -41,6 +50,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import AppDrawer from '@/components/AppDrawer.vue'
+import AppFab from '@/components/AppFab.vue'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -58,11 +68,16 @@ const navItems = computed(() => {
   return navItemsForRole(user.role, router)
 })
 
+const hasFab = computed(() => {
+  const role = currentUser.value?.role
+  return role === 'manager' || role === 'superuser' || role === 'staff'
+})
+
 watch(freshUser, (newUser) => {
   if (!newUser) return
   identityStore.updateUser(newUser)
   const correctHome = homeForRole(newUser.role)
-  if (route.path !== correctHome && (route.path === '/today' || route.path === '/overview')) {
+  if (route.path !== correctHome && (route.path === '/today' || route.path === '/home')) {
     void router.push(correctHome)
   }
 })

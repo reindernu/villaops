@@ -28,13 +28,7 @@
         </nav>
       </div>
       <div class="vo-drawer__bottom">
-        <div class="vo-drawer__avatar-row">
-          <span class="vo-drawer__avatar">{{ initials }}</span>
-          <div class="vo-drawer__user-info">
-            <span class="vo-drawer__user-name">{{ user.name }}</span>
-            <span class="vo-drawer__user-role">{{ t('nav.role.' + user.role) }}</span>
-          </div>
-        </div>
+        <AppUserMenu :user="user" drawer @logout="$emit('logout')" />
         <q-btn
           flat
           round
@@ -49,14 +43,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { NavItem } from '@/config/nav'
 import type { User } from '@/domains/identity/types/user'
 import logoHor from '@/assets/logos/logo-hor.png'
+import AppUserMenu from '@/components/AppUserMenu.vue'
 
-const props = defineProps<{
+defineProps<{
   items: NavItem[]
   user: User
 }>()
@@ -66,13 +61,4 @@ defineEmits<{ logout: [] }>()
 const route = useRoute()
 const { t } = useI18n()
 const drawerOpen = ref(false)
-
-const initials = computed(() =>
-  props.user.name
-    .split(' ')
-    .filter((w) => w.length > 0)
-    .map((w) => w[0]!.toUpperCase())
-    .slice(0, 2)
-    .join(''),
-)
 </script>

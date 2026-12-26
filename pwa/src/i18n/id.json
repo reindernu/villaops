@@ -32,7 +32,9 @@
   },
   "nav": {
     "today": "Hari ini",
+    "home": "Beranda",
     "overview": "Ikhtisar",
+    "finances": "Keuangan",
     "calendar": "Kalender",
     "costs": "Biaya",
     "money": "Keuangan",
@@ -61,8 +63,24 @@
       "owner": "Pemilik"
     }
   },
+  "menu": {
+    "villas": "Villa",
+    "staff": "Staf",
+    "profile": "Profil",
+    "language": "Bahasa",
+    "dark_mode": "Mode gelap",
+    "notifications": "Notifikasi",
+    "contact_manager": "Hubungi manajer"
+  },
+  "fab": {
+    "snap_receipt": "Foto kwitansi",
+    "add_cost": "Tambah biaya",
+    "add_direct_booking": "Tambah pemesanan langsung",
+    "block_dates": "Blokir tanggal"
+  },
   "page": {
     "today": "Hari ini",
+    "home": "Beranda",
     "overview": "Ikhtisar"
   },
   "state": {

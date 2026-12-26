@@ -17,6 +17,12 @@ const ALL_NAV_ITEMS: NavItem[] = [
     roles: ['superuser', 'manager', 'staff'],
   },
   {
+    routeName: 'home',
+    labelKey: 'nav.home',
+    icon: 'sym_r_home',
+    roles: ['owner'],
+  },
+  {
     routeName: 'inbox',
     labelKey: 'nav.inbox',
     icon: 'sym_r_inbox',
@@ -26,25 +32,19 @@ const ALL_NAV_ITEMS: NavItem[] = [
     routeName: 'calendar',
     labelKey: 'nav.calendar',
     icon: 'sym_r_calendar_month',
-    roles: ['superuser', 'manager'],
+    roles: ['superuser', 'manager', 'staff', 'owner'],
+  },
+  {
+    routeName: 'finances',
+    labelKey: 'nav.finances',
+    icon: 'sym_r_account_balance_wallet',
+    roles: ['superuser', 'manager', 'owner'],
   },
   {
     routeName: 'tasks',
     labelKey: 'nav.tasks',
     icon: 'sym_r_checklist',
     roles: ['superuser', 'manager'],
-  },
-  {
-    routeName: 'villas',
-    labelKey: 'nav.villas',
-    icon: 'sym_r_villa',
-    roles: ['superuser', 'manager'],
-  },
-  {
-    routeName: 'week',
-    labelKey: 'nav.week',
-    icon: 'sym_r_date_range',
-    roles: ['staff'],
   },
 ]
 

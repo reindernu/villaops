@@ -23,7 +23,7 @@ function makeRouter() {
     routes: [
       { path: '/login', component: { template: '<div/>' } },
       { path: '/today', component: { template: '<div/>' } },
-      { path: '/overview', component: { template: '<div/>' } },
+      { path: '/home', component: { template: '<div/>' } },
     ],
   })
   registerGuards(router)
@@ -35,7 +35,7 @@ describe('homeForRole', () => {
     ['superuser', '/today'],
     ['manager', '/today'],
     ['staff', '/today'],
-    ['owner', '/overview'],
+    ['owner', '/home'],
     [null, '/today'],
     [undefined, '/today'],
   ])('returns correct home for role "%s"', (role, expected) => {
@@ -68,23 +68,33 @@ describe('route guards', () => {
     expect(router.currentRoute.value.path).toBe('/today')
   })
 
-  it('redirects owner from /today to /overview', async () => {
+  it('redirects owner from /today to /home', async () => {
     mockStore.mockReturnValue({
       token: 'tok',
       user: { role: 'owner' },
     } as unknown as ReturnType<typeof useIdentityStore>)
     const router = makeRouter()
     await router.push('/today')
-    expect(router.currentRoute.value.path).toBe('/overview')
+    expect(router.currentRoute.value.path).toBe('/home')
   })
 
-  it('redirects manager from /overview to /today', async () => {
+  it('redirects manager from /home to /today', async () => {
     mockStore.mockReturnValue({
       token: 'tok',
       user: { role: 'manager' },
     } as unknown as ReturnType<typeof useIdentityStore>)
     const router = makeRouter()
-    await router.push('/overview')
+    await router.push('/home')
     expect(router.currentRoute.value.path).toBe('/today')
+  })
+
+  it('redirects owner from /login to /home', async () => {
+    mockStore.mockReturnValue({
+      token: 'tok',
+      user: { role: 'owner' },
+    } as unknown as ReturnType<typeof useIdentityStore>)
+    const router = makeRouter()
+    await router.push('/login')
+    expect(router.currentRoute.value.path).toBe('/home')
   })
 })

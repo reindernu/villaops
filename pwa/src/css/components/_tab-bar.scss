@@ -57,3 +57,11 @@
     padding-bottom: 0 !important;
   }
 }
+
+// FAB: hidden on desktop; Quasar q-page-sticky already accounts for the
+// q-footer height so the offset is from the top of the tab bar.
+.vo-fab {
+  @include bp-up('md') {
+    display: none !important;
+  }
+}

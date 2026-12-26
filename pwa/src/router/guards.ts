@@ -2,7 +2,7 @@ import type { Router } from 'vue-router'
 import { useIdentityStore } from '@/domains/identity/store'
 
 export function homeForRole(role: string | null | undefined): string {
-  return role === 'owner' ? '/overview' : '/today'
+  return role === 'owner' ? '/home' : '/today'
 }
 
 export function registerGuards(router: Router): void {
@@ -19,7 +19,7 @@ export function registerGuards(router: Router): void {
       return homeForRole(identity.user?.role)
     }
 
-    if (to.path === '/today' || to.path === '/overview') {
+    if (to.path === '/today' || to.path === '/home') {
       const correctHome = homeForRole(identity.user?.role)
       if (to.path !== correctHome) return correctHome
     }

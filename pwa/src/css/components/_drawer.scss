@@ -84,7 +84,29 @@
   font-variation-settings: 'FILL' 0;
 }
 
-// ---- bottom section: avatar row + logout button ----
+// ---- bottom section: user trigger button + logout button ----
+
+// Button that opens the user menu popover in the drawer footer.
+// Mirrors the layout of the removed static avatar row.
+.vo-drawer__user-trigger {
+  appearance: none;
+  border: none;
+  background: none;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  flex: 1;
+  min-width: 0;
+  padding: 0 $spacing-xs;
+  cursor: pointer;
+  border-radius: $rounded-sm;
+  text-align: left;
+
+  &:hover {
+    background: var(--color-surface-container-low);
+  }
+}
 
 .vo-drawer__bottom {
   padding-top: $spacing-lg;
