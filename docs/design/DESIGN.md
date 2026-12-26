@@ -3,6 +3,8 @@ name: "Bali Villa Ops — Design System"
 description: "Calm, sunlight-legible mobile-first design system for Bali villa management and field staff operations, built for Vue + Quasar."
 ---
 
+> **Changed 27 Dec 2026 (navigation, FAB actions, account menu).** Quick-create FAB: per-role actions documented (manager, staff, owner). Account menu: built as `q-menu` popover anchored to avatar button (mobile and desktop), not a bottom sheet — original spec said `q-dialog position="bottom"` for mobile but `q-menu` was built instead.
+>
 > **Changed 5 Dec 2026 (desktop framing and account).** From 1024px the app sits in a centred shell, at most `1024px` wide, on a `primary` backdrop, with a white header; Login is a card on that backdrop. Dark backdrop and account rules are recorded for later steps.
 >
 > **Changed 5 Dec 2026 (login screen components).** Login screen component mapping added to Quasar Component Mapping: filled inputs, unelevated primary button labelled "Sign in", password show/hide via `:type` binding, inline `error` prop for field-level messages.
@@ -28,7 +30,7 @@ Follow these rules on every screen without exception:
 - **Dark mode:** Uses the `dark` colour set verbatim with identical layout, spacing, and content—no new borders or surface containers beyond the desktop shell's side borders. From 1024px the backdrop around the shell is `primary-container` (`#1B5E4A`); the shell is `surface` with `outline-variant` side borders and a `surface-container-low` header. (Later step.)
 - **Desktop framing (from 1024px):** The whole shell (header and workspace, later also the `256px` left drawer) is at most `1024px` wide, centred, full window height, on `surface` with a soft shadow. The backdrop around it is `primary` (`#004534`). The header sits inside the shell, white (`surface-container-lowest`) with a `1px` `outline-variant` bottom line.
 - **Disabled nav items:** tab bar items and drawer items that are not yet routable render at 0.4 opacity with the default cursor.
-- **Account (later step):** Account is never a bottom tab. Mobile places an initials avatar button in the top-right header that opens an Account bottom sheet; desktop places a profile popover and a standalone `logout` icon in the sidebar footer. `Log out` always asks for confirmation.
+- **Account:** Account is never a bottom tab. Mobile places an initials avatar button in the top-right header that opens a `q-menu` popover (original spec: bottom sheet; built as popover); desktop places the same in the sidebar footer button, plus a standalone `logout` icon. `Log out` always asks for confirmation.
 - **Login:** Flat and cardless below 1024px. From 1024px a centred `surface` card with `16px` radius and soft shadow on the `primary` backdrop. No sign-up and no social login.
 - **Screen states:** Every screen must handle four states: loading (`q-skeleton`), empty, error (with retry action), and offline (with sync status notice).
 
@@ -38,14 +40,14 @@ Follow these rules on every screen without exception:
 | --- | --- | --- |
 | Page shell & top bar | `q-layout`, `q-header`, `q-page` | Flat `surface` background, `16px` horizontal padding, no header drop shadow. From 1024px: centred shell, max `1024px`, white header with bottom line. |
 | Bottom navigation | `q-footer`, `q-tabs`, `q-tab` | Fixed bottom bar on `surface`, active tab uses `primary` ink and icon. |
-| Account & log out (later step) | `q-avatar`, `q-menu`, `q-dialog` | Mobile top-right avatar opens a bottom sheet; desktop sidebar footer opens a popover plus a standalone `logout` icon; `Log out` always opens a confirmation `q-dialog`. |
+| Account & log out | `q-avatar`, `q-menu`, `q-dialog` | Mobile top-right avatar button opens a `q-menu` popover anchored to the button (original spec said `q-dialog position="bottom"` bottom sheet, but `q-menu` was built); desktop sidebar footer button opens a `q-menu` popover plus a standalone `logout` icon button; `Log out` always opens a confirmation `q-dialog`. Role-based menu items: manager/superuser — Import statement (when has manageable villa), Villas, Staff, Profile, Language, Dark mode, Log out; staff — Profile, Language, Dark mode, Notifications, Contact manager, Log out; owner — Profile, Language, Dark mode, Contact manager, Log out. |
 | Section list & rows | `q-list`, `q-item`, `q-separator` | Full-width flat rows (`min-height: 44px`) below 1024px, no cards; cards allowed from 1024px. Use `q-separator inset` (`outline-variant`). |
 | Form inputs & selects | `q-input`, `q-select` (`filled`) | Always `filled` on `surface-container-low`, `10px` radius, no `outlined` prop or heavy border. |
 | Filter & choice chips | `q-chip` | Unselected: tinted fill, no border. Selected: solid `primary` fill, `on-primary` text, check icon. |
 | Primary action button | `q-btn` (`unelevated`) | Solid `primary` fill, `on-primary` text, `10px` radius, `min-height: 44px`, verb-first label. |
 | Buttons (all) | `q-btn` | Normal case, not uppercase; `text-transform: none` set globally in `app.scss`. |
 | Destructive / rare action | `q-btn` (`flat`) or `q-menu` + `q-dialog` | Text link or overflow menu item only; always open a confirmation `q-dialog` before acting. |
-| Quick-create "+" button | `q-fab`, `q-fab-action` | Floating bottom-right `primary` FAB expanding to `New booking` and `Add expense`. |
+| Quick-create "+" button | `q-fab`, `q-fab-action` | Floating bottom-right `primary` FAB, mobile only (`.vo-fab` CSS class). Actions per role: manager/superuser — Snap receipt · Add cost · Add direct booking · Block dates; staff (later, stage C) — Snap receipt · Add cost; owner — no FAB shown. |
 | Bottom sheets & forms | `q-dialog` (`position="bottom"` or `maximized`) | `16px` top radius on `surface`, `16px` padding, sticky primary action at bottom. |
 | Notices & access notes | `q-banner` | Tinted container (`surface-container-low` or semantic `-bg`), `12px` radius, `14px+` text. |
 | Calendar stay bars | Evaluate QCalendar before building a custom component (check half-day bars) | Fixed `24px` height, `4px` radius, `status-*-bg` fill, `status-*-text` label, `1px` `status-*` border (`dashed` for `Requested`). |

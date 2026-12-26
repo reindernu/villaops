@@ -1,5 +1,7 @@
 # VillaOps PWA — Claude Code Rules
 
+> **Changed 27 Dec 2026 (navigation).** Step 3 `routes.ts` description: `...moneyRoutes` removed (never existed). Section heading "step 4" renamed to "navigation" (step 4 is Expenses).
+
 ## App list (plan section 8)
 
 The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setup, PWA mode).
@@ -71,9 +73,9 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 - `src/domains/booking/pages/StatementImportPage.vue` — full import screen: VillaSwitcher (manageable-only) above file picker; auto-selects if exactly one manageable villa; villa change resets to idle and ignores in-flight previews; switcher disabled while confirm runs; redirects to /today if no manageable villas; idle → preview → confirmed states, filters, month groups, flagged-row answers, ConfirmDialog for invoiced changes.
 - `src/domains/booking/components/StatementImportRow.vue` — always-visible summary + badge, expand on tap, old values, block reason, flag UI with receiver toggle and amount input
 - `src/pages/TodayPage.vue` — changed: removed Import statement button
-- `src/router/routes.ts` — changed: `...bookingRoutes` and `...moneyRoutes` added; `home` route (OverviewPage at `/home`) replaces former `overview` route at `/overview`
+- `src/router/routes.ts` — changed: `...bookingRoutes` added; `home` route (OverviewPage at `/home`) replaces former `overview` route at `/overview`
 
-## What is built (step 4, PWA part)
+## What is built (navigation, PWA part)
 
 - `src/domains/shared/initials.ts` — new: `userInitials(name)` shared helper; replaces duplicated computation in AppHeader (via AppUserMenu) and AppDrawer
 - `src/config/nav.ts` — changed: manager/superuser tabs are Today, Inbox, Calendar, Finances, Tasks; staff tabs are Today, Calendar; owner tabs are Home, Calendar, Finances; `villas` and `week` entries removed

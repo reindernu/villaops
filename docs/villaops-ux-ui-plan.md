@@ -1,5 +1,7 @@
 # VillaOps: UX/UI Plan (Quasar, mobile-first)
 
+> **Changed 27 Dec 2026 (navigation, Finances, staff screens, recurring tasks).** Manager tabs: Today · Inbox · Calendar · Finances · Tasks (all five built, non-routable shown disabled). Statement import route: `/finances/import`; stays in avatar menu until Finances is built. Staff tabs: Today · Calendar (stage C). + button actions per role documented. User menu items per role documented. Section 12.1 flowchart updated to new tabs. Sections 2, 3, 6.1, 6.2, 6.4, 8, 9, 11, 12.1 updated.
+>
 > **Changed 24 Dec 2026 (owner navigation, Finances, income month).** Owner tabs redesigned: Home · Calendar · Finances (replaces Overview · Calendar · Costs · Statements). No More tab: top-right avatar menu handles profile, language, dark mode, contact manager and log out. Villa switcher in the owner header scopes Home, Calendar and Finances; hidden with one villa. Sections 2, 6.3 and 12.4 updated.
 >
 > **Changed 24 Dec 2026 (villa selector, import entry point).** Villa selector built: global `useVilla` composable, `VillaSwitcher` dropdown, "All villas" default, choice persisted per device until logout. Statement import reached from the avatar menu on mobile (temporary; final placement comes with the money plan). Later list endpoints take an optional villa filter; without it they return all villas the user can access. Add-villa screen stays stage B; `DevSeeder` adds test villas for local development.
@@ -29,13 +31,15 @@ Scope: the standalone Vue 3 + Quasar PWA that talks to the Laravel API. Three ro
 
 | Role | Device | Mobile bottom tabs | Desktop |
 |---|---|---|---|
-| Manager | Phone + laptop | Today · Inbox · Calendar · Tasks · Villas (tabs without a route are shown disabled; Costs and Money have no tab in the mockups — where they live is open, to discuss) | Left QDrawer with the same items, Inbox badge |
-| Staff (later, stage C) | Phone only | Today · Week. No Me tab: the mockup puts the account in the header avatar, never in a bottom tab. | Narrow centered column |
+| Manager | Phone + laptop | Today · Inbox · Calendar · Finances · Tasks (all five built; non-routable tabs shown disabled until built) | Left QDrawer with the same items, Inbox badge |
+| Staff (later, stage C) | Phone only | Today · Calendar | Left QDrawer on desktop (same as other roles) |
 | Owner | Phone, read-only | Three tabs: Home · Calendar · Finances. No More tab: top-right avatar menu (profile, language, dark mode, contact manager, log out). Villa switcher in the header (All / each villa); hidden with one villa. | Centered column |
 
 **Header per role:** Manager: villa selector + date + bell (disabled until notifications) + avatar menu. Staff: page title + subtitle + role pill + avatar menu. Owner: villa switcher (All / each villa; hidden with one villa) + month selector + avatar menu (profile, language, dark mode, contact manager, log out).
 
-**Manager FAB (QFab + QFabAction):** Snap receipt · Add cost · Add direct booking · Block dates. (Add task later.)
+**FAB per role (mobile only, QFab + QFabAction):** Manager/superuser: Snap receipt · Add cost · Add direct booking · Block dates. Staff (later, stage C): Snap receipt · Add cost. Owner: no FAB.
+
+**Avatar menu items per role:** Manager/superuser: Import statement (when has manageable villa) · Villas · Staff · Profile · Language · Dark mode · Log out. Staff: Profile · Language · Dark mode · Notifications · Contact manager · Log out. Owner: Profile · Language · Dark mode · Contact manager · Log out. On desktop the same menu opens from the sidebar footer button, next to a standalone logout icon.
 
 Layout: `QLayout` with `QHeader`, `QPageContainer`, `QFooter` + `QTabs` on mobile; `QDrawer` on `$q.screen.gt.sm`. From 1024px: centred shell (max 1024px) on a `primary` backdrop; header inside the shell. See `DESIGN.md`.
 
@@ -73,7 +77,7 @@ All messages are inline, never modal. The screen has four states: default, loadi
 - Quasar variables (`quasar.variables.scss`): one primary color, a neutral grey scale, semantic status colors.
 - One typeface. Money is the key data: large, tabular figures, right-aligned.
 - Default field heights on mobile; no `dense` below `md`.
-- Dark mode via `$q.dark`, toggle in More.
+- Dark mode via `$q.dark`, toggle in the avatar menu (user menu).
 - Feedback: QSkeleton for loading, Notify toasts with Undo, QLinearProgress for uploads, a visible "N pending sync" chip for the offline queue.
 
 ### Status palette (used everywhere)
@@ -153,10 +157,12 @@ requested ──▶ reserved ──▶ booked ──▶ completed ──▶ sett
 | **Costs** | Month list of cost lines · filter chips by category · receipt thumbnails | `QTable` grid, `QChip`, `QInfiniteScroll` | FAB, then Snap receipt or Add cost |
 | **Snap receipt** | Camera opens at once · upload · draft appears with a "reading receipt" chip, then prefilled vendor, amount, date, items, category guess | `QFile` (camera capture), `QChip`, `QSkeleton` | Confirm |
 | **Add cost** | Grid of prefilled cost-item chips (laundry, cleaning, pool, garden, electricity, groceries, repairs) · amount (numeric keypad) · date (today) · optional receipt, vendor, note | Chip grid, `QInput` (numeric), `QDate`, `QFile` | Save (confirmed) |
-| **Statement import** | Reached from the avatar menu (manager, phone only, temporary entry point). Where the import lives in the final tab structure is open — to decide with the money plan. Route: `/money/import`. Step 1 pick file. Step 2 preview: rows grouped by check-out month, newest first. Month header: month, counting bookings, net total. Row: guest name or booking number, check-in–check-out, net right-aligned, one badge (New, Changed, Not invoiced, Cancelled, Check payment, Blocked). On tap: booking number, invoice number, final, commission, fee; old/new values if changed; flag UI with receiver toggle and amount input. Filters: Needs attention / All (default All); Show cancelled toggle. Step 3 confirm (with ConfirmDialog when invoiced rows change). | `QFile`, `QList`, `QBtnToggle`, `QInput`, `ConfirmDialog` | Confirm import |
-| **Money** | Month tabs · KPI cards (income, costs, fee, result, balance) · expandable categories · ledger drill-down | `QTabs`, `QCard`, `QExpansionItem` | Drill down |
-| **Month close / Statements** | Open items check · statement preview (rebuild any time) · Finalize · invoice PDF · record transfer to owner | `QList`, `QExpansionItem`, `QBtn` | Finalize, Share PDF, Record transfer |
-| **More** | Grouped list: villa settings (fee rule 15%, PB1 0%, float, iCal URLs, CSV format), cost items (no prices), recurring costs, vendors, categories, owner access, dark mode | `QList`, `QToggle` | n/a (plain CRUD, kept deliberately basic) |
+| **Statement import** | Reached from the avatar menu (manager and superuser with a manageable villa; temporary entry point until Finances is built). Route: `/finances/import`. Step 1 pick file. Step 2 preview: rows grouped by check-out month, newest first. Month header: month, counting bookings, net total. Row: guest name or booking number, check-in–check-out, net right-aligned, one badge (New, Changed, Not invoiced, Cancelled, Check payment, Blocked). On tap: booking number, invoice number, final, commission, fee; old/new values if changed; flag UI with receiver toggle and amount input. Filters: Needs attention / All (default All); Show cancelled toggle. Step 3 confirm (with ConfirmDialog when invoiced rows change). | `QFile`, `QList`, `QBtnToggle`, `QInput`, `ConfirmDialog` | Confirm import |
+| **Finances** *(not built; replaces Costs, Money and Month close)* | Summary tab · Statements tab · Expenses tab; shared with owner (read-only on owner side). Costs, Money and Month close below are absorbed here. | `QTabs`, `QCard`, `QList` | n/a (not built yet) |
+| **Costs** *(not built; planned under Finances tab)* | Month list of cost lines · filter chips by category · receipt thumbnails | `QTable` grid, `QChip`, `QInfiniteScroll` | FAB, then Snap receipt or Add cost |
+| **Money** *(not built; planned under Finances tab)* | Month tabs · KPI cards (income, costs, fee, result, balance) · expandable categories · ledger drill-down | `QTabs`, `QCard`, `QExpansionItem` | Drill down |
+| **Month close / Statements** *(not built; planned under Finances tab)* | Open items check · statement preview (rebuild any time) · Finalize · invoice PDF · record transfer to owner | `QList`, `QExpansionItem`, `QBtn` | Finalize, Share PDF, Record transfer |
+| **More** *(removed; settings moved to avatar menu)* | Villa settings, cost items, recurring costs, vendors, categories, owner access — all moved to avatar menu (user menu) | — | — |
 | **Later** | Holds in the Inbox, booking status toggle and rate-plan prices (stage B); Tasks planning and Task form (stage C); notifications; charts | | |
 
 ### 6.2 Staff
@@ -165,11 +171,10 @@ requested ──▶ reserved ──▶ booked ──▶ completed ──▶ sett
 
 | Page | Content | Components |
 |---|---|---|
-| **Today** | Task cards in time order, across all their villas. Each shows villa, map link, access notes, checklist, one big status button (Accept, Start, Done). Done asks for a photo. **"Can't make it"** on each task, plus **"I can't work today"** for the whole day. Optional "log a cost" | `QCard`, `QCheckbox`, `QBtn`, `QFile`, `QPullToRefresh`, `QBtnToggle` (reason chips) |
-| **Week** | Toggle **Mine / Team**. *Mine:* own tasks by day. *Team:* for the selected day, one section per villa they work at, listing staff on site with role chip and time window, plus guest check-in/out markers (no guest names or money) | `QBtnToggle`, `QTabs` (day strip), `QList` grouped by villa, `QAvatar`, `QChip`; tablet/desktop: week grid per villa (QCalendar extension, verify) |
-| **Me** | Notification toggles (per type), quiet hours, language, install prompt, **Days off** (mark future dates unavailable) | `QToggle`, `QSelect`, `QDate` (multiple) |
+| **Today** | Task cards in time order, across all their villas. Each shows villa, map link, access notes, checklist, one big status button (Accept, Start, Done). Done asks for a photo. **"Can't make it"** on each task, plus **"I can't work today"** for the whole day. Staff can log a cost from a task; the cost stays draft until the manager approves it. **"Report problem"** (photo + note) sends the report to the manager's Inbox. | `QCard`, `QCheckbox`, `QBtn`, `QFile`, `QPullToRefresh`, `QBtnToggle` (reason chips) |
+| **Calendar** | Month view, any month ahead. Toggle **Mine / Team**. *Mine:* own tasks by day — tap a day for its jobs. *Team:* for the selected day, one section per villa they work at, listing staff on site with role chip and time window, plus guest check-in/out markers (no guest names or money). Holiday requests are made here (manager approves or declines in the Inbox). | `QBtnToggle`, `QDate` (events), `QList` grouped by villa, `QAvatar`, `QChip`; tablet/desktop: week grid per villa (QCalendar extension, verify) |
 
-Staff see no money screens. In the Team view they see colleagues only at villas where they have a task that week, never the whole company.
+No Me page. Account is in the header avatar menu (profile, language, dark mode, notifications, contact manager, log out). **"I can't work today"** stays immediate (cancels the whole day's tasks at once). Staff see no money screens except their own draft costs. In the Team view they see colleagues only at villas where they have a task that week, never the whole company.
 
 ### 6.3 Owner (read-only)
 
@@ -183,7 +188,7 @@ Staff see no money screens. In the Team view they see colleagues only at villas 
 
 No add, edit, delete or swipe actions anywhere. Owners log in with email and password from the start. The villa switcher (All / each villa) in the owner header scopes Home, Calendar and Finances; hidden when the owner has one villa.
 
-### 6.4 Task flow and staff cancellation (sick or unavailable)
+### 6.4 Task flow, staff cancellation (sick or unavailable) and holiday requests
 
 ```mermaid
 flowchart LR
@@ -204,7 +209,7 @@ Rules:
 2. The task returns to **Unassigned** automatically. The staff member is unassigned and the reason is logged. Nothing is deleted.
 3. The manager gets an **urgent push**, more urgent the closer the task is. Under 24 hours turns red in the unassigned list.
 4. **Finding cover is one tap:** the Assign picker lists staff with the right role who are free in that time window, sorted by lightest day. Staff on a day off or already booked are greyed out with the reason.
-5. **Days off** (in Me) feed the same availability check, so the planner warns before assigning someone unavailable.
+5. **Holiday requests** are made in the Calendar; the manager approves or declines in the Inbox. Approved holidays feed the same availability check, so the planner warns before assigning someone unavailable.
 6. Later, optional: broadcast "cover needed" to free staff, first to accept gets the task.
 
 API additions: `POST /tasks/{id}/cancel` (reason), `POST /me/unavailable-days`, `GET /tasks/{id}/available-staff`, `GET /me/schedule?scope=team&from=&to=` (task windows, assignee name and role only, guest in/out markers per villa).
@@ -242,7 +247,7 @@ MOBILE                          DESKTOP
 │ Tasks today         │         └────┴──────────────────────────────┘
 │  ▸ Clean B · Wayan  │
 ├─────────────────────┤
-│ Today Cal Costs $ ⋯ │  [+]
+│ Today Inbox Cal Fin Tsk │  [+]
 └─────────────────────┘
 ```
 
@@ -264,7 +269,7 @@ MOBILE                          DESKTOP
 │ └─────────────────┘ │         Tap row: detail in the right pane
 │ tap card → sheet ↑  │
 ├─────────────────────┤
-│ Today Cal Costs $ ⋯ │  [+]
+│ Today Inbox Cal Fin Tsk │  [+]
 └─────────────────────┘
 ```
 
@@ -295,8 +300,8 @@ INBOX CARD (hold)                     ADD EXPENSE (maximized sheet)
 | Snap a receipt | FAB, Snap receipt, photo (3), confirm later with 1 swipe |
 | Add a prefilled cost | FAB, Add cost, cost item, Save (4, plus typing the amount) |
 | Confirm a draft | 1 swipe |
-| Upload the monthly payout CSV | Money, Upload, pick file, Confirm (4) |
-| Finalize the month and share the PDF | Money, Finalize, Share (3) |
+| Upload the monthly statement CSV | Finances, Import statement (avatar menu until built), Upload, pick file, Confirm (5) |
+| Finalize the month and share the PDF | Finances, Finalize, Share (3) |
 | Later: accept a website request, extend a hold, assign a task, staff flows | As before (stages B and C) |
 
 ---
@@ -320,7 +325,7 @@ Plus the shared `ResponsiveList` and the status palette. If these feel right, ev
 - Open decision: if an OTA booking arrives via iCal for dates already held, default to manual resolution with both flagged.
 - Open decision: whether the cancel reason is visible to the manager only (default) or also to colleagues.
 - Open decision: whether to build the "cover needed" broadcast in the first version (default: no).
-- Open decision: whether staff log a cost from a task (creates a draft expense linked to the task) in the first version.
+- Staff logging costs from a task is decided: the cost stays draft until the manager approves it (stage C).
 - Login logo is centred on screen. The stitch mockup shows it left-aligned; the centred layout is intentional.
 - Rule: every element in the mockups is built; whatever is not available yet (no route, no function) is shown disabled.
 
@@ -335,38 +340,46 @@ The task flow with staff cancellation is in section 6.4.
 ```mermaid
 flowchart TD
     M[Manager app] --> T1[Today]
-    M --> T2[Calendar]
-    M --> T3[Tasks]
-    M --> T4[Money]
-    M --> T5[More]
+    M --> T2[Inbox]
+    M --> T3[Calendar]
+    M --> T4[Finances]
+    M --> T5[Tasks]
+    M --> AV[Avatar menu]
+    M --> FAB[Plus button]
     T1 --> A1[Open inbox]
     T1 --> A2[Confirm draft cost]
     T1 --> A3[Reserve a hold]
     T1 --> A4[Release a hold]
     T1 --> A5[Extend a hold]
-    T2 --> B1[Add booking]
-    T2 --> B2[Block dates]
-    T2 --> B3[Set price]
-    T2 --> B4[Edit booking]
-    T2 --> B5[Cancel stay]
-    T3 --> C1[Add task]
-    T3 --> C2[Assign staff]
-    T3 --> C3[Reassign]
-    T3 --> C4[Skip a visit]
-    T3 --> C5[Check photo]
+    T2 --> I1[Draft costs]
+    T2 --> I2[Import issues]
+    T3 --> B1[Add booking]
+    T3 --> B2[Block dates]
+    T3 --> B3[Set price]
+    T3 --> B4[Edit booking]
+    T3 --> B5[Cancel stay]
     T4 --> D1[Add expense]
-    T4 --> D2[Import payout CSV]
+    T4 --> D2[Import statement CSV]
     T4 --> D3[Finalize statement]
     T4 --> D4[Share PDF]
     T4 --> D5[Create invoice]
-    T5 --> E1[Villas]
-    T5 --> E2[Staff]
-    T5 --> E3[Owners]
-    T5 --> E4[Cost rules]
-    T5 --> E5[Rate plans]
+    T5 --> C1[Add task]
+    T5 --> C2[Assign staff]
+    T5 --> C3[Reassign]
+    T5 --> C4[Skip a visit]
+    T5 --> C5[Check photo]
+    AV --> E1[Villas]
+    AV --> E2[Staff]
+    AV --> E3[Owners]
+    AV --> E4[Cost rules]
+    AV --> E5[Rate plans]
+    FAB --> F1[Snap receipt]
+    FAB --> F2[Add cost]
+    FAB --> F3[Add direct booking]
+    FAB --> F4[Block dates]
 ```
 
-The global + button opens: add expense, add booking, add task, block dates.
+The global + button (mobile only) opens: Snap receipt · Add cost · Add direct booking · Block dates. Settings (Villas, Staff, Owners, Cost rules, Rate plans) are in the avatar menu.
 
 ### 12.2 Manager: website request to settled booking
 

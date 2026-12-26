@@ -1,5 +1,7 @@
 # VillaOps: Database Schema and ERD
 
+> **Changed 27 Dec 2026 (recurring task window, stage C open decisions).** `recurring_task_rules.materialised_until` comment: rolling 3-month window (was 4 weeks). Section 15: two new open decisions added — holiday request approval status (stage C) and problem report storage (stage C).
+>
 > **Changed 24 Dec 2026 (income month rule, entry_date comment).** Section 7.2: `ledger_entries.entry_date` comment updated — OTA income counts in the check-out month (per `IncomeRules`), not the payout date; direct-booking payments use `received_on`. Section 12 posting rule note added.
 >
 > **Changed 5 Dec 2026 (owner-paid costs, step 2 columns).** Section 1: step 2 marker added listing tables migrated in the skeleton; `audit_logs` convention note updated. Section 12: new posting rule — an expense with `paid_by = owner` posts nothing, taking precedence over the bearer-based rules. Section 14: `audit_logs` migration moved to step 4 (Expenses).
@@ -705,7 +707,7 @@ recurring_task_rules
   window_start, window_end   time?
   default_staff_id           uuid FK staff_members?
   paused                     boolean
-  materialised_until         date?                   -- rolling 4-week window marker
+  materialised_until         date?                   -- rolling 3-month window marker
   created_at, updated_at     timestamptz
 
 tasks
@@ -1598,3 +1600,5 @@ At this data size, avoid extra indexes until a query needs one; every index slow
 | 7 | Guest data retention rule | Decide before launch; add a scheduled anonymisation job |
 | 8 | Website content tables (villa descriptions, photos, amenities) | Out of scope here; they stay in the website or a later content module |
 | 9 | Whether `media` should use uuid primary keys | Package default bigint is fine, only the morph target is a uuid |
+| 10 | Approval status storage for holiday requests (stage C: staff requests time off in the calendar, manager approves or declines in the Inbox) | Open |
+| 11 | Where problem reports are stored (stage C: staff 'Report problem' on a job posts photo and note to the manager's Inbox) | Open |

@@ -1,5 +1,7 @@
 # VillaOps: Technical Plan
 
+> **Changed 27 Dec 2026 (navigation, DevSeeder, recurring task window).** Section 5: DevSeeder added under Booking/Database/Seeders. Section 6: AppFab.vue, AppUserMenu.vue, ErrorPage.vue added to components; shared/initials.ts added to domains; money/ marked "later (step 4 Expenses and after)". D18: recurring task materialisation window updated from 4 weeks to 3 months.
+>
 > **Changed 24 Dec 2026 (income month rule, IncomeRules location).** D10: OTA income counts in the check-out month; the rule lives only in `Booking/Services/IncomeRules` so it can later switch to payout date without touching other code. Direct-booking income date is open.
 >
 > **Changed 9 Dec 2026 (CI, deploy and backups).** Step 2 Part 2 built and merged: four GitHub Actions workflows (`ci.yml`, `security-audit.yml`, `deploy-staging.yml`, `deploy-production.yml`), rsync deploy with `deploy/release.sh`, `spatie/laravel-backup` to Backblaze B2. D24 updated: `lefthook` is not installed; no pre-commit hook; CI uses `ci.yml` and `security-audit.yml` (not `api.yml`/`pwa.yml`). D25 updated: environments (staging and production on the same VPS), build on the server, SSH deploy key for the extractor, actual backup schedule and retention. D26: actual CSP string. Section 4.1: folder tree updated to match what was built.
@@ -411,7 +413,8 @@ api/
 │   │   │   ├── Providers/         BookingServiceProvider
 │   │   │   ├── Routes/            api.php
 │   │   │   ├── Database/Migrations/   create_bookings_table, create_booking_incomes_table, create_statement_imports_table
-│   │   │   │   └── Factories/     BookingFactory, BookingIncomeFactory
+│   │   │   │   ├── Factories/     BookingFactory, BookingIncomeFactory
+│   │   │   │   └── Seeders/       DevSeeder (local only, idempotent)
 │   │   │   ├── Events/            later: BookingConfirmed, BookingChanged, BookingCancelled, HoldExpired
 │   │   │   └── Jobs/              later: SyncIcalFeed, ExpireHolds
 │   │   ├── Operations/            later (stage C): staff scheduling on top of the iCal calendar
@@ -477,17 +480,18 @@ pwa/
 │   ├── layouts/               MainLayout.vue, AuthLayout.vue
 │   ├── router/                routes.ts (combines the domain routes), role guards
 │   ├── pages/                 only screens that combine domains: Today, Overview, and 404
-│   ├── components/            shared only (second domain uses it): AppDrawer.vue, AppHeader.vue, AppTabBar.vue, ConfirmDialog.vue, ScreenState.vue; planned: ResponsiveList, EmptyState, StatusChip, MoneyText, DateRangeSheet
+│   ├── components/            shared only (second domain uses it): AppDrawer.vue, AppFab.vue, AppHeader.vue, AppTabBar.vue, AppUserMenu.vue, ConfirmDialog.vue, ErrorPage.vue, ScreenState.vue; planned: ResponsiveList, EmptyState, StatusChip, MoneyText, DateRangeSheet
 │   ├── composables/           shared behaviour: useVilla (villa switcher built, "All villas" default, persisted per device)
 │   ├── stores/                Pinia setup only
 │   ├── platform/              wrappers for camera, files, push, storage (Capacitor later)
 │   ├── domains/               each: api.ts, queries.ts, types/, routes.ts, pages/, components/, store.ts only for app state
+│   │   ├── shared/            initials.ts (userInitials helper)
 │   │   ├── identity/          Login, session store
 │   │   ├── property/          villa data, VillaTag, VillaSwitcher
 │   │   ├── booking/           api.ts, queries.ts, routes.ts, types/StatementImport.ts,
 │   │   │                      pages/StatementImportPage.vue, components/StatementImportRow.vue
 │   │   │                      later: Calendar, DirectBookingForm
-│   │   ├── money/             Costs (receipt capture, cost form), Payouts (CSV upload and preview), Month (close, invoice PDF), Statements
+│   │   ├── money/             later (step 4 Expenses and after): Costs (receipt capture, cost form), Payouts (CSV upload and preview), Month (close, invoice PDF), Statements
 │   │   └── operations/        later (stage C): staff Today, Week, Me
 │   ├── offline/               later: Dexie schema and replay logic
 │   ├── i18n/                  en.json (English); id.json (fully translated into Indonesian)
@@ -677,7 +681,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
 | Extract receipt | On upload (queued) | MVP |
 | Generate recurring costs | Monthly (and per checkout) | MVP |
 | Expire holds | Every few minutes | Later (stage B) |
-| Materialise recurring tasks (4-week window) | Daily | Later (stage C) |
+| Materialise recurring tasks (rolling 3-month window) | Daily | Later (stage C) |
 | Task reminders (evening before, 1 hour before) | Hourly | Later (stage C) |
 | Daily summaries | Morning | Later |
 

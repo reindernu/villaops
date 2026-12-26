@@ -1,5 +1,7 @@
 # VillaOps: Manager flows
 
+> **Changed 27 Dec 2026 (navigation, recurring task window, stage C inbox).** Section 2 navigation flowchart updated: Inbox tab added; Costs → Finances; Money → Finances; More → avatar menu; costs sub-actions reattached to + button and Finances; settings sub-actions moved to avatar menu. Section 3: "Money tab" reference updated to Finances. Section 8: recurring task window changed from 4 weeks to 3 months. Section 13: "Money tab" reference updated to Finances. Section 15: "More" updated to "Avatar menu (user menu)". Section 16: notification toggles moved to user menu. Section 18: Inbox additions noted (stage C: staff draft costs, holiday requests, problem reports).
+>
 > **Changed 24 Dec 2026 (income month rule, payout and transfer wording).** Section 13: revenue from the reservation statements CSV counts in the check-out month of the booking, not on the payout date (decided step 3, 17 Dec 2026, now explicit here). The rule lives only in `Booking/Services/IncomeRules`; changing it there applies to open months only. "Payout" = OTA to manager; "transfer" = manager to owner.
 >
 > **Changed 24 Dec 2026 (villa selector, import entry point).** Villa selector built: "All villas" or one villa, remembered per device until logout. Statement import entry point moved to the avatar menu (mobile, temporary); final placement comes with the money plan. Add-villa screen stays stage B.
@@ -62,34 +64,38 @@ flowchart TD
 ```mermaid
 flowchart TD
     M["Manager app"] --> T1["Today"]
-    M --> T2["Calendar"]
-    M --> T3["Costs"]
-    M --> T4["Money"]
-    M --> T5["More"]
+    M --> T2["Inbox"]
+    M --> T3["Calendar"]
+    M --> T4["Finances"]
+    M --> T5["Tasks"]
+    M --> AV["Avatar menu"]
     M --> FAB["Plus button"]
     T1 --> A1["Open inbox"]
     T1 --> A2["Confirm draft cost"]
-    T2 --> B1["Add direct booking"]
-    T2 --> B2["Block dates"]
-    T2 --> B4["Edit booking"]
-    T2 --> B5["Cancel stay"]
-    T3 --> C1["Snap a receipt"]
-    T3 --> C2["Tap a cost item, type the amount"]
-    T3 --> C3["Month's cost list"]
-    T4 --> D2["Upload payout CSV"]
+    T2 --> I1["Draft costs and import issues"]
+    T3 --> B1["Add direct booking"]
+    T3 --> B2["Block dates"]
+    T3 --> B4["Edit booking"]
+    T3 --> B5["Cancel stay"]
+    T4 --> C1["Snap a receipt"]
+    T4 --> C2["Tap a cost item, type the amount"]
+    T4 --> C3["Month's cost list"]
+    T4 --> D2["Import statement CSV"]
     T4 --> D3["Finalize month"]
     T4 --> D4["Share invoice PDF"]
     T4 --> D5["Record transfer to owner"]
-    T5 --> E1["Villa settings"]
-    T5 --> E3["Owner access"]
-    T5 --> E4["Cost items and recurring costs"]
+    T5 --> TC1["Add task"]
+    T5 --> TC2["Assign staff"]
+    AV --> E1["Villa settings"]
+    AV --> E3["Owner access"]
+    AV --> E4["Cost items and recurring costs"]
     FAB --> F1["Snap a receipt"]
     FAB --> F2["Add cost"]
     FAB --> F3["Add direct booking"]
     FAB --> F4["Block dates"]
 ```
 
-Header on every screen: `VillaSwitcher` left (shows current villa or "All villas"). Bell present in the header but disabled until notifications exist. Inbox is reached from the Today banner. The Tasks tab and the Staff and Rate plans settings come later (stages B and C).
+Header on every screen: `VillaSwitcher` left (shows current villa or "All villas"). Bell present in the header but disabled until notifications exist. Inbox is a tab (also reached from the Today banner). Settings (villa settings, owner access, cost items, staff, rate plans) are in the avatar menu. The Tasks tab and staff screens come later (stage C).
 
 ---
 
@@ -109,7 +115,7 @@ flowchart TD
     BN --> B5["Failed iCal sync"]
     B5 --> SY["Villa settings: sync status"]
     CI --> BD["Booking detail"]
-    KP --> MO["Money tab"]
+    KP --> MO["Finances tab"]
 ```
 
 Every banner line is one tap into the filtered list. Pull to refresh on the whole page. Later: holds expiring, unassigned tasks and staff cancellations join the banner (stages B and C).
@@ -139,6 +145,8 @@ flowchart TD
 Order in the Inbox: drafts with warnings first, then other drafts, then direct bookings without a payment. OTA bookings never wait here for money: their income is imported with the reservation statements overview CSV (section 13), so there is no "missing income" item for them.
 
 Later (stage B): website holds return to the top of the Inbox with a countdown chip (neutral, amber under 6h, red under 1h), with advance, release and extend actions.
+
+Later (stage C): staff draft costs (staff logs a cost from a task; it arrives here for manager approval), holiday requests (staff requests time off in the Calendar; manager approves or declines here), and staff problem reports (staff taps "Report problem" on a job with a photo and note; it arrives here).
 
 ---
 
@@ -251,7 +259,7 @@ flowchart TD
 ```
 
 - Generated tasks only notify staff once assigned, never on generation.
-- Recurring rules: skip one visit (rain, guests in), edit this or all future, pause a rule. Occurrences are created in a rolling 4-week window.
+- Recurring rules: skip one visit (rain, guests in), edit this or all future, pause a rule. Occurrences are created in a rolling 3-month window.
 - Manual task form: villa, type, date and window, assignee, notes, photos. It can also be created from a cost.
 
 ---
@@ -380,7 +388,7 @@ The monthly Booking.com payout CSV is the source of income (Airbnb later, as a s
 
 ```mermaid
 flowchart TD
-    A["Money tab: pick the month"] --> B["Overview: income so far, costs, owner balance"]
+    A["Finances tab: pick the month"] --> B["Overview: income so far, costs, owner balance"]
     B --> C["Upload payout CSV"]
     C --> C1["Pick the Booking.com file"]
     C1 --> C0{"Same file confirmed with no changes?"}
@@ -410,7 +418,7 @@ flowchart TD
     I --> L["Later changes become adjustments in the next open month"]
 ```
 
-**Entry point (24 Dec 2026):** Statement import is currently reached from the avatar menu on mobile (temporary). "Money tab: pick the month" reflects the planned flow once the tab structure is decided with the money plan.
+**Entry point (27 Dec 2026):** Statement import is reached from the avatar menu (manager and superuser with a manageable villa; temporary until Finances tab is built). "Finances tab: pick the month" reflects the planned flow once Finances is built.
 
 The invoice PDF (statement) is what the management company now builds by hand. Every number on it is computed from lines in the app:
 
@@ -463,15 +471,19 @@ An imported booking never overwrites another booking or a block silently. There 
 
 ---
 
-## 15. More: settings and access
+## 15. Avatar menu (user menu): settings and access
+
+The More tab is replaced by the avatar menu (top-right header button on mobile, sidebar footer button on desktop). Settings for all roles now live here.
 
 ```mermaid
 flowchart TD
-    A["More"] --> B["Villa settings"]
+    A["Avatar menu"] --> B["Villa settings"]
     A --> D["Owner access"]
     A --> E["Cost items and recurring costs"]
     A --> G["Vendors and categories"]
     A --> H["Dark mode"]
+    A --> P["Profile"]
+    A --> L["Language"]
     B --> B1["Details, fee rule (15% of income), PB1 rate (0%), float (5,000,000), iCal URLs, payout CSV format"]
     D --> D1["Invite the owner: email login, read-only"]
     D --> D2["Revoke access"]
@@ -498,7 +510,7 @@ flowchart TD
 | iCal conflict with a hold | High | Resolve |
 | Drafts waiting | Low (daily summary) | Open Inbox |
 
-All types are toggleable in More, with quiet hours.
+All types are toggleable in the avatar menu (user menu), with quiet hours.
 
 ---
 
@@ -519,4 +531,4 @@ All types are toggleable in More, with quiet hours.
 - Payout rows with no reservation number on the iCal booking: default is to match on check-in and check-out dates and ask the manager when more than one fits (guess).
 - Extractor model: open (free tiers first: Groq, Gemini, GLM; Ollama locally).
 - Whether the PDF lists both check-out date and payout date per booking row, with totals by check-out month (guess: list both dates, total by check-out month).
-- Later: iCal overlap with a held date (manual resolution), the "cover needed" broadcast, whether days off auto-reopen tasks, and staff logging costs from a task.
+- Later (stage C): iCal overlap with a held date (manual resolution); the "cover needed" broadcast; whether holiday-request approval status is a separate `unavailable_days` kind or a new table (see database-schema open decision 10); where staff problem reports are stored (see database-schema open decision 11). Staff logging costs from a task is decided: cost stays draft until manager approves.

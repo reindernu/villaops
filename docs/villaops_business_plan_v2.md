@@ -1,5 +1,7 @@
 # Business Plan: VillaOps (v2)
 
+> **Changed 27 Dec 2026 (navigation tabs).** Section 5.2: manager tabs updated to Today · Inbox · Calendar · Finances · Tasks; staff tabs updated to Today · Calendar (stage C).
+>
 > **Changed 24 Dec 2026 (owner navigation, income month rule).** Section 5.2: owner tabs updated to Home · Calendar · Finances. Income counts in the check-out month (decided step 3, 17 Dec 2026, now explicit).
 >
 > **Changed 3 Dec 2026 (logins and design files).** Section 1.5: design is Google Stitch HTML plus `DESIGN.md`. Section 4.7: owner links removed. Section 5.3: Claude Code follows `DESIGN.md` and the Stitch HTML for looks, using Quasar components; no screenshots. Phase table row 4: owner links removed.
@@ -221,8 +223,8 @@ Phone first (390px), inbox-driven for the manager, at most three taps for freque
 
 | Role | Mobile tabs |
 |---|---|
-| Manager | Today, Calendar, Tasks, Money, More, plus a global plus button |
-| Staff | Today, Week, Me |
+| Manager | Today, Inbox, Calendar, Finances, Tasks, plus a global plus button |
+| Staff | Today, Calendar (later, stage C) |
 | Owner | Home, Calendar, Finances |
 
 Two shared templates cover nearly everything: a dashboard stack (Today, Money, owner overview) and a list plus sheet (expenses, bookings, statements, tasks, ledger). A single `ResponsiveList` shows cards on mobile and a table on desktop.
