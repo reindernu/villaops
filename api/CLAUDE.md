@@ -109,10 +109,10 @@ Routes live in the domain (`Routes/api.php`, registered by the domain provider u
 ```
 Booking    ──▶  (no business domain)
 Operations ──▶  Booking
-Money      ──▶  Booking, Operations
+Finance    ──▶  Booking, Operations
 ```
 
-Booking must not import Costs, Ledger, Operations or Statements. Core domains (Shared, Identity, Property) never import a business domain; Shared imports no other domain. Enforced by `tests/Arch/ArchTest.php`.
+Booking must not import Finance or Operations. Core domains (Shared, Identity, Property) never import a business domain; Shared imports no other domain. Enforced by `tests/Arch/ArchTest.php`.
 
 ## What is built (step 3, API part)
 
@@ -134,7 +134,7 @@ Booking must not import Costs, Ledger, Operations or Statements. Core domains (S
 - `Property/Policies/PropertyPolicy.php` — `manage` ability added, used by statement import endpoints
 - `bootstrap/app.php` — `ResolveAccount` is listed before `SubstituteBindings` so the property's account scope is set before Laravel resolves a Property model from the route
 - Package added: `league/csv`
-- Arch rule added: `Booking` domain never imports `Money` domain (`tests/Arch/ArchTest.php`)
+- Arch rule added: `Booking` domain never imports `Finance` domain (`tests/Arch/ArchTest.php`)
 
 ## Known follow-ups (step 3)
 

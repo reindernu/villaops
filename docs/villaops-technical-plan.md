@@ -1,5 +1,7 @@
 # VillaOps: Technical Plan
 
+> **Changed 27 Dec 2026 (domain and cost renames).** Domain `Money` renamed to `Finance` throughout. Tables: `cost_categories` → `expense_categories`, `cost_items` → `expense_presets`, `cost_templates` → `recurring_expenses`. Classes: `CostCategory` → `ExpenseCategory`, `CostItem` → `ExpensePreset`, `CostTemplate` → `RecurringExpense`. Columns: `cost_item_id` → `expense_preset_id`, `template_id` → `recurring_expense_id`, `default_cost_category_id` → `default_expense_category_id`. Expense `source` value `cost_item` → `preset`. Sections 3.1, 5, 6, 8, 9 updated.
+>
 > **Changed 27 Dec 2026 (navigation, DevSeeder, recurring task window).** Section 5: DevSeeder added under Booking/Database/Seeders. Section 6: AppFab.vue, AppUserMenu.vue, ErrorPage.vue added to components; shared/initials.ts added to domains; money/ marked "later (step 4 Expenses and after)". D18: recurring task materialisation window updated from 4 weeks to 3 months.
 >
 > **Changed 24 Dec 2026 (income month rule, IncomeRules location).** D10: OTA income counts in the check-out month; the rule lives only in `Booking/Services/IncomeRules` so it can later switch to payout date without touching other code. Direct-booking income date is open.
@@ -60,7 +62,7 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
 | Files | Spatie MediaLibrary on a private local disk on the VPS |
 | Roles | `spatie/laravel-permission` (D8) |
 | Translated data | `spatie/laravel-translatable` |
-| Receipt extraction | `reindernu/laravel-data-extractor` (own Composer package, private repo), behind a `ReceiptReader` interface in Money |
+| Receipt extraction | `reindernu/laravel-data-extractor` (own Composer package, private repo), behind a `ReceiptReader` interface in Finance |
 | Payout import | CSV import per OTA mapping (Booking.com first, Airbnb later) with preview, matching and dedupe |
 | PDFs | DomPDF in the MVP; Browsershot only if DomPDF falls short |
 | Notifications | Later (with the staff app): notification abstraction with an outbox, Web Push (VAPID), WhatsApp Cloud API as fallback. MVP: none, the manager checks the app |
@@ -81,7 +83,7 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
 ```
                     Laravel API  (/api/v1)   [villaops/api]
        Actions + DTOs, policies at the boundary, one write door
-   Shared | Identity | Property | Booking | Operations | Money
+   Shared | Identity | Property | Booking | Operations | Finance
         |            |              |            |
      PostgreSQL   Local disk    Queue workers (database driver) + scheduler
                                                   |
@@ -102,7 +104,7 @@ Versions: the business plan names Laravel 13 and PHP 8.4. Package choices below 
 ### 3.1 Dependency rule between domains
 
 ```
-Money -> Operations -> Property -> Identity -> Shared
+Finance -> Operations -> Property -> Identity -> Shared
   \----> Booking ----> Property
 ```
 
@@ -113,9 +115,9 @@ Money -> Operations -> Property -> Identity -> Shared
 | `Property` | Villas, villa access, owners, rates |
 | `Booking` | Reservations, availability, guests, iCal, statement imports (Booking.com reservation statements overview CSV) |
 | `Operations` | Cleaning and maintenance: tasks and scheduling (later, stage C) |
-| `Money` | Income, expenses, receipts, ledger, statements |
+| `Finance` | Income, expenses, receipts, ledger, statements |
 
-- Lower layers never import higher ones. **Booking imports nothing from Money or Operations.**
+- Lower layers never import higher ones. **Booking imports nothing from Finance or Operations.**
 - A higher domain may call a lower one directly, in the same transaction.
 - Where a lower layer must trigger something above it, it dispatches an event (for example `BookingConfirmed`), and the higher domain listens.
 - Normal Eloquent relations and foreign keys across domains are allowed, pointing downwards.
@@ -425,8 +427,8 @@ api/
 │   │   │   ├── Listeners/         BookingTaskGenerator, FlagTasksOnBookingChange
 │   │   │   ├── Jobs/              MaterialiseRecurringTasks, SendTaskReminders
 │   │   │   └── Notifications/
-│   │   └── Money/
-│   │       ├── Models/            Category, CostItem (prefilled, no price), Vendor, CostTemplate, Expense, ExpenseTax, Receipt,
+│   │   └── Finance/
+│   │       ├── Models/            ExpenseCategory, ExpensePreset (prefilled, no price), Vendor, RecurringExpense, Expense, ExpenseTax, Receipt,
 │   │       │                      LedgerEntry, LedgerPeriod, PayoutImport, PayoutImportRow, OwnerPayout,
 │   │       │                      CommissionRule, OwnerStatement, StatementLine
 │   │       ├── Actions/           CreateExpense, ConfirmExpense, RejectDraft, GenerateRecurringCosts, AttachReceipt,
@@ -446,7 +448,7 @@ api/
 │   └── api/public.php             later (stage B): unauthenticated, rate-limited availability and booking-request routes
 ├── database/
 │   ├── migrations/                framework tables only (cache, jobs)
-│   └── seeders/                   AgapanthusSeeder (spans domains: account, villa, settings, logins; cost items later)
+│   └── seeders/                   AgapanthusSeeder (spans domains: account, villa, settings, logins; presets later)
 ├── config/villaops.php            app-wide defaults only (time zone, iCal poll interval); per-villa values live in property settings
 ├── resources/views/pdf/           owner invoice (monthly statement) Blade template for DomPDF
 ├── tests/                         cross-domain tests only; domain tests live in tests/Domains/<Domain>/
@@ -491,7 +493,7 @@ pwa/
 │   │   ├── booking/           api.ts, queries.ts, routes.ts, types/StatementImport.ts,
 │   │   │                      pages/StatementImportPage.vue, components/StatementImportRow.vue
 │   │   │                      later: Calendar, DirectBookingForm
-│   │   ├── money/             later (step 4 Expenses and after): Costs (receipt capture, cost form), Payouts (CSV upload and preview), Month (close, invoice PDF), Statements
+│   │   ├── finance/           later (step 4 Expenses and after): Costs (receipt capture, cost form), Payouts (CSV upload and preview), Month (close, invoice PDF), Statements
 │   │   └── operations/        later (stage C): staff Today, Week, Me
 │   ├── offline/               later: Dexie schema and replay logic
 │   ├── i18n/                  en.json (English); id.json (fully translated into Indonesian)
@@ -523,7 +525,7 @@ Built first (roadmap step 0), while the payout CSV sample is still missing. Full
 - **Providers:** Groq (new, free-tier tuning), Gemini (second opinion, free tier), Ollama (unlimited local runs). No paid model; if free tiers fail, the manager types the cost in. Model choice is still open.
 - **Tuning:** a fixed set of about 20 receipts with expected JSON in `tests/fixtures/receipt/`, and `php artisan extractor:score receipt --provider=groq`. Target: 18 of 20 totals exact.
 - **Server needs:** PHP Imagick with ImageMagick and libheif for HEIC.
-- **How VillaOps uses it:** `villaops/api` requires the package and calls it only through the `ReceiptReader` interface in Money. A queued `ExtractReceipt` job sends the photo; the result becomes a `draft` expense the manager confirms. If the extractor later runs as its own service, only the `ReceiptReader` implementation changes (to an HTTP call).
+- **How VillaOps uses it:** `villaops/api` requires the package and calls it only through the `ReceiptReader` interface in Finance. A queued `ExtractReceipt` job sends the photo; the result becomes a `draft` expense the manager confirms. If the extractor later runs as its own service, only the `ReceiptReader` implementation changes (to an HTTP call).
 - **Secrets:** no `.env` in any repo. The Gemini key from the uploaded zip must be rotated before the repo exists.
 
 ---
@@ -657,7 +659,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
 - Spatie MediaLibrary on a private local disk on the VPS, outside the public web folder, served only through short-lived signed URLs (confirm the setup for a local disk when building). Changed 1 Dec: replaces S3-compatible storage.
 - The phone compresses images before upload; upload is multipart to `POST /expenses/{id}/receipt` against a client-generated expense ID. HEIC is accepted; the extractor converts it.
 - Receipt extraction uses the `laravel-data-extractor` package (section 6a) through the `ReceiptReader` interface, called from a queued job, so it can be swapped or faked in tests. Its result creates a `draft` expense and never a confirmed one.
-- **Prefilled cost items:** each villa has a list of cost items without a price (laundry, cleaning, pool, garden, electricity, groceries and so on), each linked to a category. The manager taps an item and types only the amount; a receipt photo is optional for those.
+- **Presets:** each villa has a list of presets without a price (laundry, cleaning, pool, garden, electricity, groceries and so on), each linked to a category. The manager taps a preset and types only the amount; a receipt photo is optional for those.
 
 ### D16. PDFs
 
@@ -693,7 +695,7 @@ Database queue driver in the MVP; Redis and Horizon once volume justifies them. 
 - **Pinia** for session and UI state; **TanStack Vue Query** for server state, caching, optimistic updates and refetch on focus.
 - **Forms:** Quasar validation rules for client checks, with server 422 errors mapped back to fields.
 - **i18n:** `vue-i18n` set up from the start, English only in the MVP (manager and owner). Indonesian is added with the staff app, because staff default to Bahasa Indonesia. `id.json` exists empty from the skeleton, so every string is translatable and Indonesian can be added without refactoring.
-- **Charts:** Quasar has none; use Chart.js or ECharts for the Money page.
+- **Charts:** Quasar has none; use Chart.js or ECharts for the Finance page.
 - **Rejected:** PrimeVue and Vuetify (weaker mobile defaults), a shadcn-style setup (more to build), Ionic Vue (weaker for dense desktop tables).
 - **Design (changed 3 Dec 2026):** the design comes from Google Stitch and is kept in `docs/design/`: `DESIGN.md` (style guide and design tokens) and `stitch/` (HTML, for looks only). No screenshots; no separate tokens file. The HTML is **for looks only**: Claude Code builds with Quasar components, installs no Tailwind and copies no markup. Screens are checked against the MVP scope before use.
 
@@ -732,8 +734,8 @@ Database queue driver in the MVP; Redis and Horizon once volume justifies them. 
 | Ledger | Pest | Invariants, period locks, reversals, fee posted once, owner balance carry-over, statement totals |
 | Extraction | Pest with `FakeReceiptReader` | Draft expense from a fake result; no test calls a real provider |
 | Contract | OpenAPI diff in CI | Later, once Scramble is added |
-| Frontend | Vitest and component tests | ResponsiveList, status chips, expense form with cost items, import preview |
-| End to end | Playwright, mobile viewport first | Add expense from a receipt photo, add a cost item with an amount, upload a payout CSV, close the month and open the PDF |
+| Frontend | Vitest and component tests | ResponsiveList, status chips, expense form with presets, import preview |
+| End to end | Playwright, mobile viewport first | Add expense from a receipt photo, add a preset with an amount, upload a payout CSV, close the month and open the PDF |
 
 ### D24. Code quality: linting, static analysis and CI
 
@@ -975,8 +977,8 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 
 **API (`api/`)**
 
-- Domains are `Shared`, `Identity`, `Property`, `Booking`, `Operations`, `Money`. A domain's files, including routes, migrations, factories and seeders, live inside it. Create a folder only when it is used. `Shared` holds only what several domains really use.
-- Dependencies point one way (3.1): Money > Operations > Property > Identity > Shared, and Money > Booking > Property. Booking must not import Money or Operations.
+- Domains are `Shared`, `Identity`, `Property`, `Booking`, `Operations`, `Finance`. A domain's files, including routes, migrations, factories and seeders, live inside it. Create a folder only when it is used. `Shared` holds only what several domains really use.
+- Dependencies point one way (3.1): Finance > Operations > Property > Identity > Shared, and Finance > Booking > Property. Booking must not import Finance or Operations.
 - One shape for every endpoint (3.3, D27): Policy check, DTO, Action for writes; Query class for reads; Resource for responses. Controllers hold no logic, no queries and no `DB` facade. No exceptions for simple resources.
 - Action contract (3.3, D28): an Action has one public method, `handle()`, taking the DTO and the actor. `handle()` and everything it calls know nothing about HTTP: no `Request`, no response, no session, no `Auth` facade. The transaction, actor and audit hook run inside `handle()` through the `BaseAction` helper, never around it. Validation (the DTO's `rules()`) and Policy checks stay at the controller boundary. Jobs, commands and listeners call the same `handle()`. Do not add the `laravel-actions` package or `AsAction` traits; that decision is made only through D28.
 - DTO contract (3.3, D5): one readonly DTO per input extending `BaseData`; `rules()` is the only place field rules exist and is `public static`, with no request, user or database state. No FormRequests, no `validate()` in controllers or Actions. Build DTOs with `fromRequest()` (HTTP), `fromArray()` (jobs, imports) and `validateSubset()` (PATCH).
@@ -986,7 +988,7 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 - Once the generator exists, create new resources with `php artisan villaops:make-endpoint <Domain> <Resource>`, never by hand-copying files. Until then, copy the shape of the first hand-written endpoint exactly.
 - Revenue only comes from statement imports (Booking.com reservation statements CSV) or manual direct-booking payments; iCal never posts money. The management fee posts only in `FinalizeStatement`.
 - Every per-villa value (fee rate, PB1 rate, float, currency, CSV mapping) is read from property settings, never hard-coded.
-- Receipt extraction only through the `ReceiptReader` interface; never call the extractor package directly from controllers or Actions.
+- Receipt extraction only through the `ReceiptReader` interface in Finance; never call the extractor package directly from controllers or Actions.
 - Domain models are written only in Actions; run the arch tests before finishing any task.
 - Money is an integer plus currency; dates are half-open ranges; times are UTC.
 - Every write endpoint accepts an `Idempotency-Key` and a client UUID where created on the phone.
@@ -1024,7 +1026,7 @@ This follows the roadmap. Reinder checks steps 1 to 6; the management company ge
 1. **Golden test:** the October 2026 reservation statements overview CSV (bookings.csv), October costs, expected result 16,261,013 IDR. Gate: the test exists and fails. It lives in `villaops`, so while the CSV is missing, step 2 goes first.
 2. **Skeleton:** the `villaops` repo (section 4.1), CI (Pint, PHPStan, ESLint), auth, account, villa with its settings, superuser, manager, staff and owner logins with access tests, Quasar shell, deploy to the Hostinger VPS, backups to Backblaze with a tested restore before real data. Gate: the manager logs in on a phone.
 3. **Statement import:** upload the Booking.com reservation statements overview CSV, preview rows grouped by check-out month, match to bookings, confirm. Gate: manager imports the file on a phone on staging.
-4. **Expenses:** receipt photo, extraction into drafts, prefilled cost items, categories, vendors, recurring costs. Gate: October's costs match the sheet's cost total.
+4. **Expenses:** receipt photo, extraction into drafts, presets, expense categories, vendors, recurring costs. Gate: October's costs match the sheet's cost total.
 5. **Ledger and statement:** fee at finalize, owner balance, float, transfers, invoice PDF, month lock. Gate: the golden test passes, and finalizing twice cannot post the fee twice. Golden test calls are rewritten here; the test encodes "not OK = no income". Months before go-live are closed in this step. (17 Dec 2026.)
 6. **Calendar:** iCal import, month calendar, overlap flags, direct bookings by hand. Gate: a week of real stays appears without retyping. Whether direct bookings follow the check-out month rule is open for this step. (17 Dec 2026.)
 7. **Go live:** hand over to the management company. Gate: two live months closed in under an hour each, without the Google Sheet.
@@ -1064,7 +1066,7 @@ After the MVP (roadmap stages): **B** add-villa screen, owner logins per villa, 
 | 23 | How DTO rules appear in OpenAPI request bodies (Scramble) | Open until D6. Approach: small Scramble extension reading static `rules()` (D5, D6); request bodies wait if it proves awkward |
 | 24 | Share `BaseData` with the Jalan Tikus project as a small package | Open |
 | 25 | ~~How the `Role` enum, token abilities and package roles relate~~ | **Closed 3 Dec 2026: package roles only, no `users.role`, no token abilities, teams off** |
-| 26 | ~~May Booking call Money directly~~ | **Closed 3 Dec 2026: no. Money may use Booking, never the reverse** |
+| 26 | ~~May Booking call Finance directly~~ | **Closed 3 Dec 2026: no. Finance may use Booking, never the reverse** |
 | 27 | ~~Where domain tests live~~ | **Closed 3 Dec 2026: domain tests in `tests/Domains/<Domain>/`; architecture, golden and role-matrix tests in `tests/Arch/`, `tests/Golden/`, `tests/Policy/`** |
 | 28 | ~~What the superuser may do~~ | **Closed 3 Dec 2026: passes every Policy, never bypasses Action rules or constraints** |
 | 29 | ~~Staff login~~ | **Closed 3 Dec 2026: email and password now, one empty screen** |

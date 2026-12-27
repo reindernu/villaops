@@ -6,7 +6,7 @@ Status: **approved by Reinder, 17 Dec 2026.**
 
 The manager uploads the Booking.com "reservation statements overview" CSV, sees a preview with net income per booking and per month, answers flagged rows, and confirms.
 
-**Not in step 3:** Money domain, iCal, matching to iCal placeholders, direct bookings, ledger entries, management fee, month close, bookings list, import history screen, a settings screen, Airbnb, a payout CSV reader, Idempotency-Key middleware.
+**Not in step 3:** Finance domain, iCal, matching to iCal placeholders, direct bookings, ledger entries, management fee, month close, bookings list, import history screen, a settings screen, Airbnb, a payout CSV reader, Idempotency-Key middleware.
 
 ## 2. Rules
 
@@ -159,7 +159,7 @@ bruno/booking/
 | `Property` model | The four new columns |
 | `api/bootstrap/providers.php` | Register `BookingServiceProvider` |
 | `api/composer.json`, `composer.lock` | Add `league/csv` (free; not installed today) |
-| `api/tests/Arch/ArchTest.php` | One rule: Booking never imports Money |
+| `api/tests/Arch/ArchTest.php` | One rule: Booking never imports Finance |
 | `pwa/src/boot/api.ts` | Send `FormData` without the JSON content type |
 | `pwa/src/router/routes.ts`, `en.json` | Route `/money/import` added under MainLayout; link in the AppHeader avatar menu (temporary); strings |
 
@@ -221,7 +221,7 @@ Through `/sync-context`, per item. Nothing is edited now.
 | Doc | Change |
 | --- | --- |
 | Roadmap | Revenue date to check-out month (goal, money rules, answered 29 Nov, "Settled here"); source file is the reservation statements overview; step 1 status; steps 1 and 3 no longer wait for a payout CSV; step 3 scope and gate |
-| Technical plan | Constraints table, 3.1 domain table (import is in Booking), D10, D13a, D23 payout tests, section 5 Money and Booking trees, section 8 revenue line, section 9 steps 1 and 3, open 4b |
+| Technical plan | Constraints table, 3.1 domain table (import is in Booking), D10, D13a, D23 payout tests, section 5 Finance and Booking trees, section 8 revenue line, section 9 steps 1 and 3, open 4b |
 | Database schema | Section 2, section 3 property columns, section 4 (bookings, `booking_incomes`, `statement_imports`), section 7 import tables, section 8 `gross_minor` comment, section 12 posting rules, section 14, open 5a and 5b |
 | Manager flows | Sections 4, 5, 13, 14, 18 |
 | Owner flows | Sections 3 and 5 (payout date) |
@@ -235,7 +235,7 @@ Through `/sync-context`, per item. Nothing is edited now.
 - **Golden test (step 5).** It plans to call `importBookings($villa, path, '2026-10')`, which is not the API in this spec. The calls get rewritten on activation; the assertions stay. It also encodes "status not OK means no income", which changes under this spec (a cancellation with an amount counts). Its October numbers are not affected.
 - **Months before go-live (step 5).** The file contains July to September and the owner balance starts from the October closing balance. Those months must be treated as closed, or that income counts twice.
 - **Direct bookings (step 6).** Current docs count them on the payment date. Whether they follow the check-out rule is open.
-- **Project instructions** say the Money vs Booking order is not decided. It is: Money may use Booking, never the reverse (technical plan, open decision 26).
+- **Project instructions** say the Finance vs Booking order is not decided. It is: Finance may use Booking, never the reverse (technical plan, open decision 26).
 
 ## 14. Build budget
 

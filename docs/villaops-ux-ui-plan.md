@@ -156,13 +156,13 @@ requested ──▶ reserved ──▶ booked ──▶ completed ──▶ sett
 | **Direct booking form / detail** | Dates (live conflict banner) · guest · total price · optional: guests, contact, notes · record payment (amount, date received) | `QSelect`, `QDate` range, `QInput`, `QBanner` | Save |
 | **Costs** | Month list of cost lines · filter chips by category · receipt thumbnails | `QTable` grid, `QChip`, `QInfiniteScroll` | FAB, then Snap receipt or Add cost |
 | **Snap receipt** | Camera opens at once · upload · draft appears with a "reading receipt" chip, then prefilled vendor, amount, date, items, category guess | `QFile` (camera capture), `QChip`, `QSkeleton` | Confirm |
-| **Add cost** | Grid of prefilled cost-item chips (laundry, cleaning, pool, garden, electricity, groceries, repairs) · amount (numeric keypad) · date (today) · optional receipt, vendor, note | Chip grid, `QInput` (numeric), `QDate`, `QFile` | Save (confirmed) |
+| **Add cost** | Grid of preset chips (laundry, cleaning, pool, garden, electricity, groceries, repairs) · amount (numeric keypad) · date (today) · optional receipt, vendor, note | Chip grid, `QInput` (numeric), `QDate`, `QFile` | Save (confirmed) |
 | **Statement import** | Reached from the avatar menu (manager and superuser with a manageable villa; temporary entry point until Finances is built). Route: `/finances/import`. Step 1 pick file. Step 2 preview: rows grouped by check-out month, newest first. Month header: month, counting bookings, net total. Row: guest name or booking number, check-in–check-out, net right-aligned, one badge (New, Changed, Not invoiced, Cancelled, Check payment, Blocked). On tap: booking number, invoice number, final, commission, fee; old/new values if changed; flag UI with receiver toggle and amount input. Filters: Needs attention / All (default All); Show cancelled toggle. Step 3 confirm (with ConfirmDialog when invoiced rows change). | `QFile`, `QList`, `QBtnToggle`, `QInput`, `ConfirmDialog` | Confirm import |
 | **Finances** *(not built; replaces Costs, Money and Month close)* | Summary tab · Statements tab · Expenses tab; shared with owner (read-only on owner side). Costs, Money and Month close below are absorbed here. | `QTabs`, `QCard`, `QList` | n/a (not built yet) |
 | **Costs** *(not built; planned under Finances tab)* | Month list of cost lines · filter chips by category · receipt thumbnails | `QTable` grid, `QChip`, `QInfiniteScroll` | FAB, then Snap receipt or Add cost |
-| **Money** *(not built; planned under Finances tab)* | Month tabs · KPI cards (income, costs, fee, result, balance) · expandable categories · ledger drill-down | `QTabs`, `QCard`, `QExpansionItem` | Drill down |
+| **Finance** *(not built; planned under Finances tab)* | Month tabs · KPI cards (income, costs, fee, result, balance) · expandable categories · ledger drill-down | `QTabs`, `QCard`, `QExpansionItem` | Drill down |
 | **Month close / Statements** *(not built; planned under Finances tab)* | Open items check · statement preview (rebuild any time) · Finalize · invoice PDF · record transfer to owner | `QList`, `QExpansionItem`, `QBtn` | Finalize, Share PDF, Record transfer |
-| **More** *(removed; settings moved to avatar menu)* | Villa settings, cost items, recurring costs, vendors, categories, owner access — all moved to avatar menu (user menu) | — | — |
+| **More** *(removed; settings moved to avatar menu)* | Villa settings, presets, recurring costs, vendors, categories, owner access — all moved to avatar menu (user menu) | — | — |
 | **Later** | Holds in the Inbox, booking status toggle and rate-plan prices (stage B); Tasks planning and Task form (stage C); notifications; charts | | |
 
 ### 6.2 Staff
@@ -232,7 +232,7 @@ On save: blocks dates on the calendar. Money posts only when a payment is record
 
 ## 8. Two main templates
 
-### Template A: Dashboard stack (Today, Money, Owner overview)
+### Template A: Dashboard stack (Today, Finance, Owner overview)
 
 ```
 MOBILE                          DESKTOP
@@ -298,7 +298,7 @@ INBOX CARD (hold)                     ADD EXPENSE (maximized sheet)
 | Flow | Taps |
 |---|---|
 | Snap a receipt | FAB, Snap receipt, photo (3), confirm later with 1 swipe |
-| Add a prefilled cost | FAB, Add cost, cost item, Save (4, plus typing the amount) |
+| Add a preset | FAB, Add cost, preset, Save (4, plus typing the amount) |
 | Confirm a draft | 1 swipe |
 | Upload the monthly statement CSV | Finances, Import statement (avatar menu until built), Upload, pick file, Confirm (5) |
 | Finalize the month and share the PDF | Finances, Finalize, Share (3) |
@@ -311,7 +311,7 @@ INBOX CARD (hold)                     ADD EXPENSE (maximized sheet)
 Don't draw in Figma first. Build the three most important screens as real Quasar pages with **mock data**, reviewed on a real phone:
 
 1. **Today**
-2. **Add cost** (prefilled cost items) and **Snap receipt**
+2. **Add cost** (presets) and **Snap receipt**
 3. **Payout upload** preview
 
 Plus the shared `ResponsiveList` and the status palette. If these feel right, every other page reuses the same patterns. The hold chip waits for stage B.

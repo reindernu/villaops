@@ -78,7 +78,7 @@ flowchart TD
     T3 --> B4["Edit booking"]
     T3 --> B5["Cancel stay"]
     T4 --> C1["Snap a receipt"]
-    T4 --> C2["Tap a cost item, type the amount"]
+    T4 --> C2["Tap a preset, type the amount"]
     T4 --> C3["Month's cost list"]
     T4 --> D2["Import statement CSV"]
     T4 --> D3["Finalize month"]
@@ -88,14 +88,14 @@ flowchart TD
     T5 --> TC2["Assign staff"]
     AV --> E1["Villa settings"]
     AV --> E3["Owner access"]
-    AV --> E4["Cost items and recurring costs"]
+    AV --> E4["Presets and recurring costs"]
     FAB --> F1["Snap a receipt"]
     FAB --> F2["Add cost"]
     FAB --> F3["Add direct booking"]
     FAB --> F4["Block dates"]
 ```
 
-Header on every screen: `VillaSwitcher` left (shows current villa or "All villas"). Bell present in the header but disabled until notifications exist. Inbox is a tab (also reached from the Today banner). Settings (villa settings, owner access, cost items, staff, rate plans) are in the avatar menu. The Tasks tab and staff screens come later (stage C).
+Header on every screen: `VillaSwitcher` left (shows current villa or "All villas"). Bell present in the header but disabled until notifications exist. Inbox is a tab (also reached from the Today banner). Settings (villa settings, owner access, presets, staff, rate plans) are in the avatar menu. The Tasks tab and staff screens come later (stage C).
 
 ---
 
@@ -358,7 +358,7 @@ flowchart TD
     X1 -->|"no, or warnings"| D2["Draft with what was read, warning chip"]
     D --> E["Manager checks and confirms"]
     D2 --> E
-    CF --> CI["Tap a prefilled cost item: laundry, cleaning, pool, garden, electricity, groceries, repairs"]
+    CF --> CI["Tap a preset: laundry, cleaning, pool, garden, electricity, groceries, repairs"]
     CI --> AM["Type only the amount, date defaults to today"]
     AM --> PH{"Add a receipt photo?"}
     PH -->|optional| B1
@@ -375,7 +375,7 @@ flowchart TD
 
 - **Cost items** are per villa and carry no price: the manager taps "Pool" and types 450,000. Category, and a default vendor if set, come from the item. The list is edited in More.
 - **Receipt reading** uses the `laravel-data-extractor` package. It never confirms a cost on its own; a person always confirms. If the extractor is down, the draft simply stays empty and the manager types the amount.
-- Fields on the form: cost item or category, amount, date, vendor (optional), note, receipt (optional). Paid by defaults to the management company. Typed tax lines are later.
+- Fields on the form: preset or category, amount, date, vendor (optional), note, receipt (optional). Paid by defaults to the management company. Typed tax lines are later.
 - Cleaning, laundry, housekeeping, gardener, pool and repairs are owner costs, not part of the fee.
 - The cost total for the month is always the sum of the lines, so a printed line that was not counted (September's tukang line) cannot happen.
 - Later: offline queue for photos (only if a real failure shows up), staff logging costs from a task (stage C).
@@ -487,7 +487,7 @@ flowchart TD
     B --> B1["Details, fee rule (15% of income), PB1 rate (0%), float (5,000,000), iCal URLs, payout CSV format"]
     D --> D1["Invite the owner: email login, read-only"]
     D --> D2["Revoke access"]
-    E --> E1["Add, rename, reorder or archive cost items; no prices"]
+    E --> E1["Add, rename, reorder or archive presets; no prices"]
 ```
 
 - Fee rule, PB1 rate, float and CSV format are per-villa settings, so villa 2 can differ without code changes. Villa 2 itself is added with a command until the add-villa screen (stage B). Locally, DevSeeder creates Test Villa B and C.

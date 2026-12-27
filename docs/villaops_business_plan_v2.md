@@ -117,7 +117,7 @@ The website booking calendar is a view onto the app, not a separate system. It r
 
 - **Recurring cost templates** (fixed amounts auto-confirm; variable amounts create drafts), **per-checkout costs**, and **one-off costs**, tagged to a villa, vendor and category.
 - Receipt capture by camera, with the `laravel-data-extractor` package creating **draft expenses** for the manager to confirm.
-- **Prefilled cost items without a price** (laundry, cleaning, pool, garden, electricity and so on): tap an item, type the amount.
+- **Presets without a price** (laundry, cleaning, pool, garden, electricity and so on): tap a preset, type the amount.
 - Taxes are typed lines (type, rate, base, amount, direction), configurable rather than hard-coded. Confirm local tax treatment with an accountant before fixing defaults.
 - **Paid by** (owner, manager, cash) so out-of-pocket costs can be reimbursed through the management invoice.
 - An **append-only ledger** records revenue, OTA commission, expenses, commission, taxes and transfers, with original amount, currency, rate and base-currency amount.
@@ -227,7 +227,7 @@ Phone first (390px), inbox-driven for the manager, at most three taps for freque
 | Staff | Today, Calendar (later, stage C) |
 | Owner | Home, Calendar, Finances |
 
-Two shared templates cover nearly everything: a dashboard stack (Today, Money, owner overview) and a list plus sheet (expenses, bookings, statements, tasks, ledger). A single `ResponsiveList` shows cards on mobile and a table on desktop.
+Two shared templates cover nearly everything: a dashboard stack (Today, Finance, owner overview) and a list plus sheet (expenses, bookings, statements, tasks, ledger). A single `ResponsiveList` shows cards on mobile and a table on desktop.
 
 ### 5.3 Design process
 
