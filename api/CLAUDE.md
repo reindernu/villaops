@@ -141,6 +141,40 @@ Booking must not import Finance or Operations. Core domains (Shared, Identity, P
 - The already-invoiced check in `StatementImportPreviewQuery`'s month totals arguably belongs in `IncomeRules` or `ImportPlanner`; to review.
 - `BookingComStatementReader` builds placeholder rows (today's dates, final 0, blockReason set) for unreadable rows; `ImportPlanner` marks them blocked and they are never written or counted.
 
+## What is built (step 4 slice 1, API part)
+
+- `Finance/Enums/` ExpenseStatus, ExpenseSource, ExpensePaidBy, ExpenseBearer
+- `Finance/Models/ExpenseCategory.php`, `ExpensePreset.php`, `Expense.php` — all account-scoped via `BelongsToAccount`
+- `Finance/Models/Expense.php` — uses `LogsActivity` (spatie/laravel-activitylog ^5.1); SoftDeletes
+- `Finance/Policies/ExpensePolicy.php` — viewAny, view, create, update, delete, confirm, reject, setOwnerPaid
+- `Finance/Services/ExpenseService.php` — validation helpers and query/totals logic
+- `Finance/DataTransferObjects/` CreateExpenseData, UpdateExpenseData, ConfirmExpenseData, DeleteExpenseData
+- `Finance/Actions/` CreateExpenseAction (idempotent — client UUID), UpdateExpenseAction, ConfirmExpenseAction, RejectExpenseAction, DeleteExpenseAction
+- `Finance/Queries/` ExpenseCategoriesQuery, ExpensePresetsQuery, ExpensesQuery (returns rows + totals)
+- `Finance/Http/Resources/V1/` ExpenseCategoryResource, ExpensePresetResource, ExpenseResource
+- `Finance/Http/Controllers/` ExpenseCategoryController, ExpensePresetController, ExpenseController
+- `Finance/Database/Migrations/` activity_log, expense_categories, expense_presets, expenses tables
+- `Finance/Database/Seeders/FinanceSeeder.php` — seeds categories, presets, and dev-only test data from `data/october-2026-costs.csv`
+- `Finance/Providers/FinanceServiceProvider.php`
+- `Shared/Models/ActivityLog.php` — extends Spatie Activity with `HasUuids` (UUID primary key)
+- `config/activitylog.php` — custom activity_model pointing to `ActivityLog`
+- Package added: `spatie/laravel-activitylog ^5.1`
+- DevSeeder (Booking domain) updated: guard changed to `isProduction()`; villa names updated to Villa Sawah / Villa Karang via `updateOrCreate` on slug
+- Arch rule updated: `Booking` domain never imports `Finance` domain (renamed from Money)
+
+**Gate pattern for policies with a Property context**: use `[Expense::class, $property]` (array form), not `$property` alone, so Laravel resolves `ExpensePolicy` rather than `PropertyPolicy`.
+
+**Activity log**: `LogsActivity` trait fires on model create/update automatically. Manual `Activity::causedBy()->performedOn()->event()->log()` only for confirm, reject, delete (to capture actor and reason).
+
+**Idempotency**: `CreateExpenseAction` checks `Expense::withTrashed()->find($data->id)` before creating. Trashed ID → 404. Existing → authorize view, return it (HTTP 200). New → create (HTTP 201).
+
+**Totals**: returned as `meta.totals.<CURRENCY>` via `->additional()` on the resource collection. No custom collection wrapper.
+
+## Known follow-ups (step 4)
+
+- Month lock (expenses cannot be edited/added for a closed month): planned for step 5.
+- Multi-currency: fx_rate and amount_base_minor columns exist; conversion logic not yet implemented.
+
 ## Before reporting a task done
 
 1. `composer check` (Pint, Larastan, composer audit).

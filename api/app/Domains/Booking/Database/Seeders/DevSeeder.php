@@ -25,8 +25,8 @@ class DevSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->isLocal()) {
-            throw new \RuntimeException('DevSeeder may only run in the local environment.');
+        if (app()->isProduction()) {
+            throw new \RuntimeException('DevSeeder must not run in production.');
         }
 
         $accountName = config('villaops.account_name');
@@ -53,10 +53,10 @@ class DevSeeder extends Seeder
             ->whereHas('roles', fn ($q) => $q->where('name', Role::Staff->value))
             ->first();
 
-        $villaB = Property::withoutGlobalScopes()->firstOrCreate(
+        $villaB = Property::withoutGlobalScopes()->updateOrCreate(
             ['account_id' => $account->id, 'slug' => 'test-villa-b'],
             [
-                'name' => 'Test Villa B',
+                'name' => 'Villa Sawah',
                 'base_currency' => 'IDR',
                 'timezone' => 'Asia/Makassar',
                 'booking_com_hotel_id' => null,
@@ -65,10 +65,10 @@ class DevSeeder extends Seeder
             ],
         );
 
-        $villaC = Property::withoutGlobalScopes()->firstOrCreate(
+        $villaC = Property::withoutGlobalScopes()->updateOrCreate(
             ['account_id' => $account->id, 'slug' => 'test-villa-c'],
             [
-                'name' => 'Test Villa C',
+                'name' => 'Villa Karang',
                 'base_currency' => 'IDR',
                 'timezone' => 'Asia/Makassar',
                 'booking_com_hotel_id' => null,

@@ -1,0 +1,21 @@
+info:
+  name: Reject Expense
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{base_url}}/expenses/{{expense_id}}/reject"
+  auth:
+    type: bearer
+    token: "{{token}}"
+  body:
+    type: json
+    data: "{}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

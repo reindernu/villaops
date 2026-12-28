@@ -1,0 +1,18 @@
+info:
+  name: Get Expenses
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{base_url}}/expenses?property_id={{property_id}}&month={{month}}"
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

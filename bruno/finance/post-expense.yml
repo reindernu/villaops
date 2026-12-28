@@ -1,0 +1,29 @@
+info:
+  name: Create Expense
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url}}/expenses"
+  auth:
+    type: bearer
+    token: "{{token}}"
+  body:
+    type: json
+    data: |
+      {
+        "id": "{{$randomUUID}}",
+        "property_id": "{{property_id}}",
+        "category_id": "{{expense_category_id}}",
+        "amount_minor": 150000,
+        "incurred_on": "{{$today}}",
+        "paid_by": "manager"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
