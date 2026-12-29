@@ -288,4 +288,4 @@ motion:
 
 Copy is direct, calm, and action-oriented in sentence case. Use real Bali domain terms (villa names like *Villa Ombak*, *Villa Sawah*, *Villa Karang*; locations like *Canggu*, *Ubud*, *Sanur*; staff names like *Wayan*, *Made*, *Ketut*, *Putu*; guests like *Sarah M.*, *Liam K.*). Currency is always formatted as `Rp 450.000` (dot-separated thousands, no decimals) on a single line (`white-space: nowrap`). Staff-facing copy is at least `14px` (`body-md` / `label-lg`). Action labels start with verbs (*Assign*, *Accept*, *Start*, *Done*, *Add booking*, *Set price*).
 
-Names, villas, amounts and dates in the mockups are examples only. Never hard-code them or use them as seed data.
+Names, villas, amounts and dates in the mockups are examples only. Never hard-code them in the app; seeders may use them, locally and on staging.

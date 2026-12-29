@@ -380,6 +380,8 @@ flowchart TD
 - The cost total for the month is always the sum of the lines, so a printed line that was not counted (September's tukang line) cannot happen.
 - Later: offline queue for photos (only if a real failure shows up), staff logging costs from a task (stage C).
 
+**Who sees and can change what (built in step 4 API; screens later):** Manager and staff see all expenses of their villas, including owner-paid and drafts. Neither can add or change an expense with `paid_by = owner`. Manager adds confirmed, edits, deletes, confirms and rejects. Staff add drafts and edit or delete only their own drafts.
+
 ---
 
 ## 13. Month close

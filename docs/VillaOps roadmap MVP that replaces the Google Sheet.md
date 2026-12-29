@@ -21,7 +21,7 @@ The MVP replaces the management company's Google Sheet for Villa Agapanthus, wit
 - **Superuser (Reinder):** full access; passes every policy but never bypasses Action rules or database constraints.
 - **Manager (the villa management company):** imports the monthly payout CSV, logs costs, closes the month, records transfers to you.
 - **Staff:** logs in now and sees one empty screen. Staff screens (tasks, planning) are at stage C.
-- **Owner (you):** read-only view of bookings, costs and finalized statements.
+- **Owner (you):** sees all confirmed expenses of their villas and reads bookings and finalized statements; adds, edits and deletes their own owner-paid expenses.
 
 **Done means:**
 
@@ -97,7 +97,7 @@ Step 0 comes first: the extractor is built as its own package with API endpoints
    - **Status:** login, account, villa and roles committed (API and app); CI and deploy done; backups working on staging; production mail working; gate (manager logs in on a phone): not tested
 3. **Statement import.** Upload the Booking.com reservation statements overview CSV, preview rows grouped by check-out month, match to bookings by reservation number, confirm. Gate: manager imports the file on a phone on staging.
    - **Status:** Built: Booking API and the PWA import screen. Gate (manager imports the file on a phone on staging) not yet verified.
-4. **Expenses.** Receipt photo, extraction into drafts, categories, vendors, recurring costs. Owner-paid costs (`paid_by = owner`): no ledger entry, superuser-only, invisible to the owner login, balance, statement and fee (D32). Gate: October's costs entered from receipts match the sheet's cost total.
+4. **Expenses.** Receipt photo, extraction into drafts, categories, vendors, recurring costs. Owner-paid costs (`paid_by = owner`): no ledger entry, invisible to the owner balance, statement and fee. Owner adds, edits and deletes their own; manager and staff see but cannot add or change them (D32). Gate: October's costs entered from receipts match the sheet's cost total.
    - **Status:** not started; needs the extractor model decision (see Still open).
 5. **Ledger and statement.** Fee at finalize, owner balance, float, transfers, PDF, month lock. Gate: the October golden test passes to the rupiah, and finalizing twice cannot post the fee twice.
    - **Status:** not started.

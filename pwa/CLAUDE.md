@@ -10,7 +10,7 @@ The PWA (`pwa/`) is a Quasar 2 app (TypeScript, Composition API with script setu
 
 - Use only the typed API client and query hooks in `domains/<domain>/queries.ts`
 - Pages never call the API directly and hold no business rules
-- The owner role is read-only: no add, edit or delete actions on owner pages
+- The owner role is read-only except for their own owner-paid expenses
 
 ## Where to find what
 

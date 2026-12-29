@@ -428,19 +428,34 @@ api/
 │   │   │   ├── Jobs/              MaterialiseRecurringTasks, SendTaskReminders
 │   │   │   └── Notifications/
 │   │   └── Finance/
-│   │       ├── Models/            ExpenseCategory, ExpensePreset (prefilled, no price), Vendor, RecurringExpense, Expense, ExpenseTax, Receipt,
-│   │       │                      LedgerEntry, LedgerPeriod, PayoutImport, PayoutImportRow, OwnerPayout,
-│   │       │                      CommissionRule, OwnerStatement, StatementLine
-│   │       ├── Actions/           CreateExpense, ConfirmExpense, RejectDraft, GenerateRecurringCosts, AttachReceipt,
-│   │       │                      ImportPayoutCsv (parse + preview), ConfirmPayoutImport, PostRevenue, PostExpense,
-│   │       │                      PostManagementFee, RecordOwnerPayout, ReverseEntry, LockPeriod, PostAdjustment,
-│   │       │                      BuildStatement (repeatable preview, posts nothing), FinalizeStatement (posts the fee once, locks the month)
-│   │       ├── Contracts/         ReceiptReader (interface)
-│   │       ├── Services/          ExtractorReceiptReader (wraps laravel-data-extractor), FakeReceiptReader for tests,
-│   │       │                      PayoutCsvMappings (BookingComMapping, AirbnbMapping later), OwnerBalance,
-│   │       │                      PeriodReport, OccupancyReport, InvoicePdfRenderer (DomPDF)
-│   │       ├── Jobs/              GenerateRecurringCosts, ExtractReceipt
-│   │       └── Listeners/         PostLedgerOnExpenseConfirmed (no listener on booking confirmation: money comes from payouts)
+│   │       ├── Enums/             ExpenseStatus, ExpenseSource, ExpensePaidBy, ExpenseBearer
+│   │       ├── Models/            ExpenseCategory, ExpensePreset (prefilled, no price), Expense
+│   │       │                      later: Vendor, RecurringExpense, ExpenseTax, Receipt, LedgerEntry, LedgerPeriod,
+│   │       │                             PayoutImport, PayoutImportRow, OwnerPayout, CommissionRule, OwnerStatement, StatementLine
+│   │       ├── Policies/          ExpensePolicy
+│   │       ├── DataTransferObjects/ CreateExpenseData, UpdateExpenseData, ConfirmExpenseData, DeleteExpenseData
+│   │       ├── Actions/           CreateExpenseAction, UpdateExpenseAction, ConfirmExpenseAction,
+│   │       │                      RejectExpenseAction, DeleteExpenseAction
+│   │       │                      later: GenerateRecurringCosts, AttachReceipt, ImportPayoutCsv (parse + preview),
+│   │       │                             ConfirmPayoutImport, PostRevenue, PostExpense, PostManagementFee,
+│   │       │                             RecordOwnerPayout, ReverseEntry, LockPeriod, PostAdjustment,
+│   │       │                             BuildStatement (repeatable preview, posts nothing), FinalizeStatement (posts the fee once, locks the month)
+│   │       ├── Queries/           ExpenseCategoriesQuery, ExpensePresetsQuery, ExpensesQuery
+│   │       ├── Services/          ExpenseService
+│   │       │                      later: ExtractorReceiptReader (wraps laravel-data-extractor), FakeReceiptReader for tests,
+│   │       │                             PayoutCsvMappings (BookingComMapping, AirbnbMapping later), OwnerBalance,
+│   │       │                             PeriodReport, OccupancyReport, InvoicePdfRenderer (DomPDF)
+│   │       ├── Contracts/         later: ReceiptReader (interface)
+│   │       ├── Http/
+│   │       │   ├── Controllers/   ExpenseCategoryController, ExpensePresetController, ExpenseController
+│   │       │   └── Resources/V1/  ExpenseCategoryResource, ExpensePresetResource, ExpenseResource
+│   │       ├── Providers/         FinanceServiceProvider
+│   │       ├── Routes/            api.php
+│   │       ├── Database/
+│   │       │   ├── Migrations/    (activity_log, expense_categories, expense_presets, expenses)
+│   │       │   └── Seeders/       FinanceSeeder
+│   │       ├── Jobs/              later: GenerateRecurringCosts, ExtractReceipt
+│   │       └── Listeners/         later: PostLedgerOnExpenseConfirmed
 │   └── Providers/                 AppServiceProvider; each domain's provider lives in its own Providers/ folder
 ├── stubs/                         later: custom stubs used by the endpoint generator
 ├── routes/
@@ -597,7 +612,7 @@ Each entry: decision, why, what was rejected, and when to revisit.
   - **superuser:** Reinder; always exists. Passes every Policy, but never bypasses Action rules or database constraints.
   - **manager:** the villa management company, all input.
   - **staff:** logs in now and sees one empty screen. Staff features come at stage C.
-  - **owner:** read-only (bookings, costs, finalized statements of their own villas). No write endpoints at all, enforced by the policy matrix.
+  - **owner:** reads bookings, confirmed expenses and finalized statements of their own villas; adds, edits and deletes their own owner-paid expenses. All other endpoints are read-only, enforced by the policy matrix.
 - **Source of truth:** the package's roles only. There is no `users.role` column and there are no token abilities. The `Role` enum names the package roles.
 
 ### D9. Multi-tenancy: single database, `account_id` and `property_id` everywhere
@@ -962,10 +977,10 @@ In `src/css/**`, `scss/no-global-function-names` is disabled: `@use` must come b
 ### D32. Owner-paid costs: `paid_by = owner` posts no ledger entry (closed 5 Dec 2026)
 
 - **Decision:** an expense where `paid_by = owner` posts no ledger entry when confirmed, regardless of its `bearer`. Owner-paid costs are invisible to the owner balance, the owner statement, the PDF and the management fee calculation.
-- **Who may access them:** superuser only. The manager cannot list, open, create or modify an expense with `paid_by = owner`. The owner login never sees them. Only the superuser gets the "paid by me" choice in the expense form.
+- **Who may access them:** Owner may add, edit and delete their own owner-paid expenses and view all owner-paid expenses for their villas. Manager and staff may list and view owner-paid expenses but cannot add or change them. Superuser may do all.
 - **Why:** these are costs the owner pays directly, not through the management float. Including them in the managed-account ledger would corrupt the owner balance and inflate the fee basis.
 - **Corrections:** void the expense and create a new one, same as for other expenses. No second table or ledger track.
-- **Required tests:** (a) confirming an expense with `paid_by = owner` posts zero ledger entries; (b) the manager cannot list, open or set `paid_by = owner` on any expense.
+- **Required tests:** (a) confirming an expense with `paid_by = owner` posts zero ledger entries; (b) the manager and staff cannot add or change `paid_by = owner`; (c) the owner can add, edit and delete their own owner-paid expenses; (d) the owner cannot add non-owner-paid expenses.
 - **Later, not in step 4:** a summary screen showing the villa's result minus owner-paid costs for a period.
 - **Relationship to bearer rules:** `paid_by = owner` takes precedence. The bearer-based posting rules in database schema section 12 apply only when `paid_by != owner`.
 
@@ -1002,7 +1017,7 @@ The root `CLAUDE.md` holds the repo layout and shared rules (one prompt may cove
 - Domain code lives in `domains/<domain>/` (`api.ts`, `queries.ts`, `types/`, `routes.ts`, `pages/`, `components/`). `pages/` holds only screens that combine domains and 404. A component moves to `components/` when a second domain uses it. Import with `@/`. Create a folder only when it is used.
 - One typed API client in `boot/`. Pages never call the API directly and hold no business rules; they use the domain's query hooks.
 - Stores only for app state such as the session; server data stays in Vue Query.
-- The owner role is read-only: owner pages show no add, edit or delete actions.
+- The owner role is read-only except for their own owner-paid expenses; all other owner pages show no add, edit or delete actions.
 - Where to find what: shared UI in `components/`, shared behaviour in `composables/`, constants in `config/`, colors in `quasar.variables.scss`, device features in `platform/`.
 - Design in `docs/design/` is for looks only: Quasar components, no Tailwind, no copied markup.
 - Statuses and colors come from `config/statuses.ts`; never color-only.

@@ -33,7 +33,7 @@ Scope: the standalone Vue 3 + Quasar PWA that talks to the Laravel API. Three ro
 |---|---|---|---|
 | Manager | Phone + laptop | Today · Inbox · Calendar · Finances · Tasks (all five built; non-routable tabs shown disabled until built) | Left QDrawer with the same items, Inbox badge |
 | Staff (later, stage C) | Phone only | Today · Calendar | Left QDrawer on desktop (same as other roles) |
-| Owner | Phone, read-only | Three tabs: Home · Calendar · Finances. No More tab: top-right avatar menu (profile, language, dark mode, contact manager, log out). Villa switcher in the header (All / each villa); hidden with one villa. | Centered column |
+| Owner | Phone | Three tabs: Home · Calendar · Finances. No More tab: top-right avatar menu (profile, language, dark mode, contact manager, log out). Villa switcher in the header (All / each villa); hidden with one villa. | Centered column |
 
 **Header per role:** Manager: villa selector + date + bell (disabled until notifications) + avatar menu. Staff: page title + subtitle + role pill + avatar menu. Owner: villa switcher (All / each villa; hidden with one villa) + month selector + avatar menu (profile, language, dark mode, contact manager, log out).
 
@@ -54,7 +54,7 @@ Every role logs in. All use the same API (Sanctum tokens); the role decides whic
 | Superuser | Email and password | Passes every policy; sees the same empty screen as the manager until features are built. |
 | Manager | Email and password (passkey later) | Full access on phone and laptop. |
 | Staff (screens at stage C) | Email and password | Logs in now and sees one empty screen. Staff screens (Today, Week, Me) come at stage C. Long-lived device token. |
-| Owner | Email and password | Read-only: no write endpoints at all. |
+| Owner | Email and password | Read-only except for own owner-paid expenses. |
 
 #### Login screen (as built)
 
@@ -176,7 +176,7 @@ requested ──▶ reserved ──▶ booked ──▶ completed ──▶ sett
 
 No Me page. Account is in the header avatar menu (profile, language, dark mode, notifications, contact manager, log out). **"I can't work today"** stays immediate (cancels the whole day's tasks at once). Staff see no money screens except their own draft costs. In the Team view they see colleagues only at villas where they have a task that week, never the whole company.
 
-### 6.3 Owner (read-only)
+### 6.3 Owner
 
 | Page | Content | Components |
 |---|---|---|
@@ -186,7 +186,7 @@ No Me page. Account is in the header avatar menu (profile, language, dark mode, 
 | **Finances – Statements** | Finalized statements, one per villa per month. Statement detail: income lines (per booking, check-out date, amount, source), cost lines, 15% fee, result, transfers, opening/closing balance. Download or share the invoice PDF | `QList`, `QExpansionItem`, `QBtn` |
 | **Finances – Expenses** | Cost lines by month with supplier receipt photos | `QList`, `QImg` |
 
-No add, edit, delete or swipe actions anywhere. Owners log in with email and password from the start. The villa switcher (All / each villa) in the owner header scopes Home, Calendar and Finances; hidden when the owner has one villa.
+No add, edit, delete or swipe actions anywhere, except for the owner's own owner-paid expenses. Owners log in with email and password from the start. The villa switcher (All / each villa) in the owner header scopes Home, Calendar and Finances; hidden when the owner has one villa.
 
 ### 6.4 Task flow, staff cancellation (sick or unavailable) and holiday requests
 
@@ -410,7 +410,7 @@ flowchart LR
     K -- cannot make it --> CN[Cancel: see 6.4]
 ```
 
-### 12.4 Owner: read-only paths
+### 12.4 Owner paths
 
 ```mermaid
 flowchart LR

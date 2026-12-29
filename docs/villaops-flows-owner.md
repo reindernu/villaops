@@ -4,7 +4,7 @@
 >
 > **Changed 3 Dec 2026 (logins and design files).** Login is email and password for all roles. Signed owner links and magic-link login removed; passkeys remain a later option.
 >
-> **Changed 29 Nov 2026.** The owner view is now strictly **read-only**. The management company holds the money and does all the input; the owner (Reinder, for Agapanthus) supervises. The owner sees bookings, costs with receipts, the running owner balance, transfers and finalized statements with the invoice PDF, and can change nothing. Login is email and password. One villa in the MVP; the multi-villa overview is kept for stage B. The separate management invoice is gone from the MVP: the 15% fee is one line on the monthly statement PDF.
+> **Changed 29 Nov 2026.** The owner view is mostly **read-only**. The management company holds the money and does all the input; the owner (Reinder, for Agapanthus) supervises. The owner sees all confirmed expenses of their villas with receipts, the running owner balance, transfers and finalized statements with the invoice PDF. The owner adds, edits and deletes their own owner-paid expenses; everything else is read-only. Login is email and password. One villa in the MVP; the multi-villa overview is kept for stage B. The separate management invoice is gone from the MVP: the 15% fee is one line on the monthly statement PDF.
 
 All flows for the villa owner role (read-only), in Mermaid. Owners use a phone mostly and never see input screens, staff tools or other owners' data. Companion files: `villaops-flows-manager.md`, `villaops-flows-staff.md`.
 
@@ -34,7 +34,7 @@ flowchart TD
     R2 --> H
 ```
 
-- The owner role has no write endpoints at all; the policy matrix tests this.
+- The owner role has write access only for their own owner-paid expenses; the policy matrix tests this. All other owner endpoints are read-only.
 - An owner sees only their own villas. A test checks that one villa's owner never sees another villa.
 - Later: passkeys.
 
@@ -66,7 +66,7 @@ flowchart TD
     F3 --> D1["Cost lines by month, with supplier receipts"]
 ```
 
-No plus button, no edit, no delete, no swipe actions anywhere in the owner app. Tapping a villa card on Home switches the villa switcher to that villa.
+No plus button, no edit, no delete, no swipe actions anywhere in the owner app, except for their own owner-paid expenses. Tapping a villa card on Home switches the villa switcher to that villa.
 
 ---
 
@@ -137,7 +137,7 @@ flowchart TD
 
 **Expenses**
 
-- Cost lines the manager confirmed, organized by month, with supplier receipt photos if attached.
+- All confirmed expense lines for the villa, organized by month, with supplier receipt photos if attached. The owner may add, edit and delete their own owner-paid expenses.
 
 ---
 
@@ -153,7 +153,7 @@ flowchart TD
     E -->|no| G["Done"]
 ```
 
-Keeping questions outside the app avoids building a messaging feature in version 1, and keeps the owner view read-only.
+Keeping questions outside the app avoids building a messaging feature in version 1.
 
 ---
 
@@ -188,7 +188,7 @@ flowchart TD
 
 - Whether owners see guest first names in the calendar (default: no).
 - Whether the provisional month shows the fee estimate or only income and costs (default: shows the estimate, labelled).
-- **May the owner add anything** (own paid expenses, receipts, notes, flags, block dates)? Until decided: read-only.
+- **Closed:** owner adds, edits and deletes their own owner-paid expenses (built in step 4 API; screens later). Notes, flags, block dates and receipts for non-owner-paid expenses: read-only.
 - **Taxes screen and who pays PB1 for other villas.** Agapanthus: 0%, owner pays via own NPWP. Open for other villas when added.
 - **Download of the original Booking.com file.** The owner sees per-booking income lines in the statement detail. Whether the original OTA file is also downloadable by the owner is open.
 - **A separate management fee invoice.** The 15% fee is one line on the statement PDF. A separate management invoice (commission plus reimbursables plus tax on the fee) is later; see `villaops-technical-plan.md` D16.
